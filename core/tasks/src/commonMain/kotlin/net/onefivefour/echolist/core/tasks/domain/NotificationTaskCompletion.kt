@@ -2,6 +2,8 @@ package net.onefivefour.echolist.core.tasks.domain
 
 import net.onefivefour.echolist.core.notifications.domain.NotificationScheduler
 
+import net.onefivefour.echolist.core.tasks.domain.model.MainTask
+import net.onefivefour.echolist.core.tasks.domain.model.TaskList
 import net.onefivefour.echolist.core.tasks.domain.model.UpdateTaskListParams
 import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
 
@@ -33,39 +35,10 @@ suspend fun completeRecurringTaskFromNotification(
     // Dismiss the currently shown notification immediately.
     notificationScheduler.cancel(taskId)
 
-    val taskList = taskListRepository.getTaskList(taskListId).getOrElse {
+    val updated = taskListRepository.completeTaskOccurrence(taskListId, taskId, expectedDueDate).getOrElse {
         return Result.failure(it)
     }
 
-    val current = taskList.tasks.firstOrNull { it.id == taskId }
-    if (current == null) {
-        if (expectedDueDate != null) return Result.success(Unit)
-        return Result.failure(
-            IllegalStateException("Task $taskId not found in task list $taskListId")
-        )
-    }
-
-    if (current.isDone || (expectedDueDate != null && current.dueDate != expectedDueDate)) {
-        scheduleTaskNotification(notificationScheduler, current, taskList.name, taskList.id)
-        return Result.success(Unit)
-    }
-
-    val updatedTasks = taskList.tasks.map { task ->
-        if (task.id == taskId) task.copy(isDone = true) else task
-    }
-
-    val updated = taskListRepository.updateTaskList(
-        UpdateTaskListParams(
-            id = taskList.id,
-            title = taskList.name,
-            tasks = updatedTasks,
-            isAutoDelete = taskList.isAutoDelete
-        )
-    ).getOrElse {
-        return Result.failure(it)
-    }
-
-    // Reschedule the notification for the backend-computed next due date.
     updated.tasks.firstOrNull { it.id == taskId }?.let { syncedTask ->
         scheduleTaskNotification(
             scheduler = notificationScheduler,
@@ -76,4 +49,35 @@ suspend fun completeRecurringTaskFromNotification(
     }
 
     return Result.success(Unit)
+}
+
+internal suspend fun TaskListRepository.completeTaskOccurrence(
+    taskListId: String,
+    taskId: String,
+    expectedDueDate: String?
+): Result<TaskList> {
+    val taskList = getTaskList(taskListId).getOrElse { return Result.failure(it) }
+    val current = taskList.tasks.firstOrNull { it.id == taskId }
+    if (current == null && expectedDueDate == null) {
+        return Result.failure(IllegalStateException("Task $taskId not found in task list $taskListId"))
+    }
+    if (current == null || current.isDone || (expectedDueDate != null && current.dueDate != expectedDueDate)) {
+        return Result.success(taskList)
+    }
+
+    val updatedTasks = when {
+        taskList.isAutoDelete && current.recurrence.isBlank() -> taskList.tasks.filterNot { it.id == taskId }
+        else -> taskList.tasks.map { task ->
+            if (task.id == taskId) task.copy(isDone = true) else task
+        }
+    }
+
+    return updateTaskList(
+        UpdateTaskListParams(
+            id = taskList.id,
+            title = taskList.name,
+            tasks = updatedTasks,
+            isAutoDelete = taskList.isAutoDelete
+        )
+    )
 }

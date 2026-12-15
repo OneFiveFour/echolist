@@ -1,9 +1,11 @@
 package net.onefivefour.echolist.core.tasks.di
 
 import kotlinx.coroutines.Dispatchers
+import net.onefivefour.echolist.core.tasks.data.repository.DueTasksRepositoryImpl
 import net.onefivefour.echolist.core.tasks.data.repository.TaskListRepositoryImpl
 import net.onefivefour.echolist.core.tasks.data.source.network.TaskListRemoteDataSource
 import net.onefivefour.echolist.core.tasks.data.source.network.TaskListRemoteDataSourceImpl
+import net.onefivefour.echolist.core.tasks.domain.repository.DueTasksRepository
 import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
 import net.onefivefour.echolist.core.tasks.domain.completeRecurringTaskFromNotification
 import net.onefivefour.echolist.core.notifications.domain.TaskCompletionHandler
@@ -15,6 +17,7 @@ import org.koin.dsl.module
 val tasksModule = module {
     single<TaskListRemoteDataSource> { TaskListRemoteDataSourceImpl(get()) }
     single<TaskListRepository> { TaskListRepositoryImpl(get(), Dispatchers.Default, get(), get()) }
+    single<DueTasksRepository> { DueTasksRepositoryImpl(get()) }
     single<NotificationSyncHandler> {
         NotificationSyncHandler {
             get<NotificationCoordinator>().synchronize { fromDate ->
