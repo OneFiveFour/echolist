@@ -14,7 +14,7 @@ class UpcomingMainTasksRemoteDataSourceTest : FunSpec({
         val response = ListUpcomingMainTasksResponse(
             tasks = listOf(
                 UpcomingMainTask(
-                    tasklist_id = "list-1",
+                    task_list_id = "list-1",
                     task_id = "task-1",
                     title = "Übermorgen",
                     due_date = "2026-10-22"

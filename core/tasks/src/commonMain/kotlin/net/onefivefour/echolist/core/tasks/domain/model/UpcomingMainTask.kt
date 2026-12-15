@@ -8,5 +8,7 @@ data class UpcomingMainTask(
     val dueDate: LocalDate,
     val taskListId: String,
     /** Null when an older backend omits the optional field. */
-    val isRecurring: Boolean? = null
+    val isRecurring: Boolean? = null,
+    val taskListTitle: String = "",
+    val parentDir: String = ""
 )

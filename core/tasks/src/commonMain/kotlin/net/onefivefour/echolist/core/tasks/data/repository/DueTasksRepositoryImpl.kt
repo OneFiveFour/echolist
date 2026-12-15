@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.core.tasks.data.repository
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
@@ -17,18 +16,26 @@ internal class DueTasksRepositoryImpl(
     // The backend writes the whole list. Serialize overview read/modify/write operations.
     private val completionMutex = Mutex()
 
-    override suspend fun listDueTasks(): Result<List<DueTaskGroup>> = try {
+    override suspend fun listDueTasks(): Result<List<DueTaskGroup>> =
         // The global query takes an inclusive cutoff in YYYY-MM-DD. Include past dates too.
-        val entries = taskListRepository.listUpcomingMainTasks(LocalDate(0, 1, 1)).getOrThrow()
-        val groups = entries.map { it.taskListId }.distinct().map { taskListId ->
-            taskListRepository.getTaskList(taskListId).getOrThrow().toDueTaskGroup()
+        taskListRepository.listUpcomingMainTasks(LocalDate(0, 1, 1)).map { tasks ->
+            tasks.groupBy { it.taskListId }.map { (taskListId, sourceTasks) ->
+                val source = sourceTasks.first()
+                DueTaskGroup(
+                    taskListId = taskListId,
+                    taskListName = source.taskListTitle,
+                    parentDir = source.parentDir,
+                    tasks = sourceTasks.map { task ->
+                        DatedTask(
+                            id = task.taskId,
+                            title = task.title,
+                            dueDate = task.dueDate,
+                            isRecurring = task.isRecurring == true
+                        )
+                    }.sortedBy { it.dueDate }
+                )
+            }
         }
-        Result.success(groups.filter { it.tasks.isNotEmpty() })
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
 
     override suspend fun completeTask(taskListId: String, taskId: String, dueDate: LocalDate): Result<DueTaskGroup> =
         completionMutex.withLock {

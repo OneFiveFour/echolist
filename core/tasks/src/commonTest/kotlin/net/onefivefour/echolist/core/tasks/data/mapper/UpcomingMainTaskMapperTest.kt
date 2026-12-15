@@ -14,12 +14,12 @@ class UpcomingMainTaskMapperTest : FunSpec({
         val response = ListUpcomingMainTasksResponse(
             tasks = listOf(
                 ProtoUpcomingMainTask(
-                    tasklist_id = "list-1",
+                    task_list_id = "list-1",
                     task_id = "second",
                     title = "  Einkaufen 🛒  ",
                     due_date = "2028-02-29"
                 ),
-                ProtoUpcomingMainTask(tasklist_id = "list-1", task_id = "first", title = "", due_date = "2026-01-01")
+                ProtoUpcomingMainTask(task_list_id = "list-1", task_id = "first", title = "", due_date = "2026-01-01")
             )
         )
 
@@ -34,7 +34,7 @@ class UpcomingMainTaskMapperTest : FunSpec({
             val proto = ProtoUpcomingMainTask(
                 task_id = "task",
                 title = "Task",
-                tasklist_id = "list-1",
+                task_list_id = "list-1",
                 due_date = "2028-02-29",
                 is_recurring = isRecurring
             )
@@ -50,7 +50,7 @@ class UpcomingMainTaskMapperTest : FunSpec({
 
     test("accepts four-digit calendar year boundaries") {
         listOf("0000-01-01", "9999-12-31").forEach { date ->
-            val task = TaskListMapper.toDomain(ProtoUpcomingMainTask(tasklist_id = "list-1", due_date = date))
+            val task = TaskListMapper.toDomain(ProtoUpcomingMainTask(task_list_id = "list-1", due_date = date))
             task.dueDate shouldBe LocalDate.parse(date)
         }
     }
@@ -62,7 +62,7 @@ class UpcomingMainTaskMapperTest : FunSpec({
             "2026-01-01T00:00:00Z", "+10000-01-01", "-0001-01-01"
         ).forEach { date ->
             val error = shouldThrow<NetworkException.SerializationError> {
-                TaskListMapper.toDomain(ProtoUpcomingMainTask(tasklist_id = "list-1", due_date = date))
+                TaskListMapper.toDomain(ProtoUpcomingMainTask(task_list_id = "list-1", due_date = date))
             }
             error.message shouldBe "UpcomingMainTask.due_date is not a valid YYYY-MM-DD date"
             (error.cause is IllegalArgumentException) shouldBe true
@@ -74,8 +74,8 @@ class UpcomingMainTaskMapperTest : FunSpec({
             TaskListMapper.toDomain(
                 ListUpcomingMainTasksResponse(
                     tasks = listOf(
-                        ProtoUpcomingMainTask(tasklist_id = "list-1", task_id = "valid", due_date = "2026-10-20"),
-                        ProtoUpcomingMainTask(tasklist_id = "list-1", task_id = "invalid", due_date = "")
+                        ProtoUpcomingMainTask(task_list_id = "list-1", task_id = "valid", due_date = "2026-10-20"),
+                        ProtoUpcomingMainTask(task_list_id = "list-1", task_id = "invalid", due_date = "")
                     )
                 )
             )

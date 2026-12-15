@@ -32,27 +32,49 @@ class DueTasksRepositoryTest : FunSpec({
     val overdueRow = DatedTask(overdue.id, overdue.description, LocalDate(2026, 12, 10), isRecurring = false)
     val recurringRow = DatedTask(recurring.id, recurring.description, LocalDate(2026, 12, 20), isRecurring = true)
 
-    test("queries dated tasks globally and reads their source list for current open tasks and folder context") {
+    test("groups tasks and source metadata from one global query without fetching individual lists") {
+        val rootTask = UpcomingMainTask(
+            task_id = "invoice",
+            title = "Send invoice",
+            due_date = "2026-12-11",
+            task_list_id = "root",
+            is_recurring = false,
+            task_list_title = "Finance",
+            parent_dir = ""
+        )
+        val recurringTask = UpcomingMainTask(
+            task_id = recurring.id,
+            title = recurring.description,
+            due_date = recurring.due_date,
+            task_list_id = taskList.id,
+            is_recurring = true,
+            task_list_title = taskList.title,
+            parent_dir = taskList.parent_dir
+        )
+        val overdueTask = recurringTask.copy(
+            task_id = overdue.id,
+            title = overdue.description,
+            due_date = overdue.due_date,
+            is_recurring = false
+        )
         val source = FakeTaskListRemoteDataSource().apply {
             listUpcomingMainTasksResult = Result.success(
-                ListUpcomingMainTasksResponse(
-                    tasks = listOf(
-                        UpcomingMainTask(task_id = overdue.id, tasklist_id = taskList.id, due_date = overdue.due_date),
-                        UpcomingMainTask(task_id = recurring.id, tasklist_id = taskList.id, due_date = recurring.due_date)
-                    )
-                )
+                ListUpcomingMainTasksResponse(tasks = listOf(recurringTask, rootTask, overdueTask))
             )
-            getTaskListResult = Result.success(GetTaskListResponse(task_list = taskList))
         }
         val repository = DueTasksRepositoryImpl(
             TaskListRepositoryImpl(source, Dispatchers.Unconfined, FakeDirectoryChangeNotifier())
         )
 
         repository.listDueTasks().getOrThrow() shouldBe listOf(
-            DueTaskGroup(taskList.id, taskList.title, taskList.parent_dir, listOf(overdueRow, recurringRow))
+            DueTaskGroup(taskList.id, taskList.title, taskList.parent_dir, listOf(overdueRow, recurringRow)),
+            DueTaskGroup(
+                "root", "Finance", "",
+                listOf(DatedTask("invoice", "Send invoice", LocalDate(2026, 12, 11), isRecurring = false))
+            )
         )
         source.lastUpcomingRequest?.from_date shouldBe "0000-01-01"
-        source.lastGetRequest?.id shouldBe taskList.id
+        source.lastGetRequest shouldBe null
     }
 
     test("ignores an already advanced occurrence and preserves other tasks when completing the current one") {

@@ -119,9 +119,10 @@ and uses the floating back action to return to the originating folder. Remind op
 Reminders Summary. The Due dates overview groups open dated tasks by source list, shows
 each list’s folder path, and orders groups and rows by their earliest due date.
 The overview queries `core:tasks` for all dated tasks using the existing global RPC
-with an inclusive cutoff of 0000-01-01. It retrieves each matching task list once
-for its current tasks, name, and folder path. Completion refreshes the source list,
-checks the selected occurrence’s due date before writing, and uses the updated list
+with an inclusive cutoff of 0000-01-01. The response provides the task list title,
+folder path, and recurrence flag used to build the overview in one request.
+Completion refreshes the source list, checks the selected occurrence’s due date
+before writing, and uses the updated list
 from the server to reflect completion, auto-delete, and the next recurring occurrence.
 
 Folder creation and renaming share one ViewModel-owned inline editor, independent

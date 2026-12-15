@@ -21,10 +21,10 @@ class UpcomingMainTasksRepositoryTest : FunSpec({
             ListUpcomingMainTasksResponse(
                 tasks = listOf(
                     ProtoUpcomingMainTask(
-                        tasklist_id = "list-1", task_id = "later", title = "Later", due_date = "2028-03-01"
+                        task_list_id = "list-1", task_id = "later", title = "Later", due_date = "2028-03-01"
                     ),
                     ProtoUpcomingMainTask(
-                        tasklist_id = "list-1", task_id = "cutoff", title = "Leap day", due_date = "2028-02-29"
+                        task_list_id = "list-1", task_id = "cutoff", title = "Leap day", due_date = "2028-02-29"
                     )
                 )
             )
@@ -78,8 +78,8 @@ class UpcomingMainTasksRepositoryTest : FunSpec({
         source.listUpcomingMainTasksResult = Result.success(
             ListUpcomingMainTasksResponse(
                 tasks = listOf(
-                    ProtoUpcomingMainTask(tasklist_id = "list-1", task_id = "valid", due_date = "2026-10-20"),
-                    ProtoUpcomingMainTask(tasklist_id = "list-1", task_id = "invalid", due_date = "2026-02-30")
+                    ProtoUpcomingMainTask(task_list_id = "list-1", task_id = "valid", due_date = "2026-10-20"),
+                    ProtoUpcomingMainTask(task_list_id = "list-1", task_id = "invalid", due_date = "2026-02-30")
                 )
             )
         )
