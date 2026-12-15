@@ -132,16 +132,17 @@ internal fun BrowserItemCard(
                 }
 
                 Column(Modifier.weight(1f)) {
-                    if (titleContent != null) {
-                        titleContent()
-                    } else {
-                        Text(
-                            text = title,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = EchoListTheme.typography.titleSmall,
-                            color = EchoListTheme.materialColors.onSurface
-                        )
+                    when {
+                        titleContent != null -> titleContent()
+                        else -> {
+                            Text(
+                                text = title,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = EchoListTheme.typography.titleSmall,
+                                color = EchoListTheme.materialColors.onSurface
+                            )
+                        }
                     }
 
                     content()

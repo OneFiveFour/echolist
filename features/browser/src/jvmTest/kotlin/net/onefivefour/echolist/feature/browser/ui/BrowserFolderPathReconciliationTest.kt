@@ -104,10 +104,15 @@ internal class BrowserFolderPathReconciliationTest : FunSpec({
 private class BackendFolderPaths(private val parent: String, hasExistingFolder: Boolean) {
     val fake = FakeFileRemoteDataSource()
     init {
-        if (hasExistingFolder) setListing("Original", 6)
+        if (hasExistingFolder) {
+            setListing("Original", 6)
+        }
     }
 
-    fun path(name: String) = if (parent.isEmpty()) name else "$parent/$name"
+    fun path(name: String) = when {
+        parent.isEmpty() -> name
+        else -> "$parent/$name"
+    }
 
     private fun setListing(name: String, children: Int) {
         fake.listFilesResult = Result.success(

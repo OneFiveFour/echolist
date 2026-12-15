@@ -28,7 +28,10 @@ internal fun CreateItemButton(
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     val buttonRotation by animateFloatAsState(
-        targetValue = if (isMenuExpanded) 45f else 0f,
+        targetValue = when {
+            isMenuExpanded -> 45f
+            else -> 0f
+        },
         label = "buttonRotation"
     )
 

@@ -85,12 +85,15 @@ internal class BrowserViewModelPropertyTest : FunSpec({
 
                 val callsAfterEmit = repo.listFilesCallCount.get()
 
-                if (emittedPath == vmPath) {
-                    // Matching path: listFiles should have been called again
-                    callsAfterEmit shouldBe callsAfterInit + 1
-                } else {
-                    // Non-matching path: no additional listFiles call
-                    callsAfterEmit shouldBe callsAfterInit
+                when {
+                    emittedPath == vmPath -> {
+                        // Matching path: listFiles should have been called again
+                        callsAfterEmit shouldBe callsAfterInit + 1
+                    }
+                    else -> {
+                        // Non-matching path: no additional listFiles call
+                        callsAfterEmit shouldBe callsAfterInit
+                    }
                 }
             }
         }

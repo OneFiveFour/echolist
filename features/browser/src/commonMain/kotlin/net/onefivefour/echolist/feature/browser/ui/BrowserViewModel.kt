@@ -105,7 +105,9 @@ internal class BrowserViewModel(
 
     fun confirmFolderDraft() {
         val draft = uiState.value.folderDraft ?: return
-        if (!draft.canConfirm) return
+        if (!draft.canConfirm) {
+            return
+        }
 
         val name = draft.name.trim()
         val original = draft.originalEntry
@@ -191,7 +193,9 @@ internal class BrowserViewModel(
     }
 
     private suspend fun onFolderSaveFailed(exception: Throwable, draft: FolderDraft) {
-        if (exception is CancellationException) throw exception
+        if (exception is CancellationException) {
+            throw exception
+        }
         val message = exception.message ?: getString(
             when {
                 draft.isRenaming -> Res.string.folder_rename_failed
@@ -239,7 +243,9 @@ internal class BrowserViewModel(
         val isDeletionBlocked = !currentUiState.canDeleteCurrentFolder ||
             currentUiState.isDeletingFolder ||
             currentUiState.folderDraft != null
-        if (isDeletionBlocked) return
+        if (isDeletionBlocked) {
+            return
+        }
 
         viewModelScope.launch {
             uiState.update { it.copy(isDeletingFolder = true, error = null) }
@@ -270,7 +276,9 @@ internal class BrowserViewModel(
 
         val result = fileRepository.listFiles(parentDir)
 
-        if (revision != loadRevision) return
+        if (revision != loadRevision) {
+            return
+        }
 
         val entries = result.getOrNull()?.let { remoteEntries ->
             val remotePaths = remoteEntries.map { it.path }.toSet()
@@ -319,12 +327,17 @@ internal class BrowserViewModel(
 
 internal fun buildBreadcrumbs(parentDir: String, homeTitle: String): List<BreadcrumbItem> {
     val breadcrumbs = mutableListOf(BreadcrumbItem(label = homeTitle, parentDir = ""))
-    if (parentDir.isEmpty()) return breadcrumbs
+    if (parentDir.isEmpty()) {
+        return breadcrumbs
+    }
 
     val segments = parentDir.trimStart('/').trimEnd('/').split('/')
     var accumulated = ""
     for (segment in segments) {
-        accumulated = if (accumulated.isEmpty()) segment else "$accumulated/$segment"
+        accumulated = when {
+            accumulated.isEmpty() -> segment
+            else -> "$accumulated/$segment"
+        }
         breadcrumbs.add(BreadcrumbItem(label = segment, parentDir = accumulated))
     }
     return breadcrumbs
@@ -335,6 +348,9 @@ internal fun sortBrowserEntries(entries: List<FileEntry>) =
         compareBy<FileEntry> {
             it.itemType != ItemType.FOLDER
         }.thenBy {
-            if (it.itemType == ItemType.FOLDER) it.title.lowercase() else ""
+            when {
+                it.itemType == ItemType.FOLDER -> it.title.lowercase()
+                else -> ""
+            }
         }.thenBy { it.lastModified }
     )

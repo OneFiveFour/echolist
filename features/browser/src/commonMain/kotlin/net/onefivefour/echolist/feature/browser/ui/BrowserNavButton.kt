@@ -66,61 +66,64 @@ internal fun BrowserNavButton(
         .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
         .testTag("nav-$label")
 
-    if (isDesktop) {
-        Row(
-            modifier = buttonModifier
-                .fillMaxWidth()
-                .padding(horizontal = EchoListTheme.dimensions.m),
-            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(resource = icon),
-                contentDescription = null,
-                modifier = Modifier.size(EchoListTheme.dimensions.xl),
-                tint = contentColor
-            )
+    when {
+        isDesktop -> {
+            Row(
+                modifier = buttonModifier
+                    .fillMaxWidth()
+                    .padding(horizontal = EchoListTheme.dimensions.m),
+                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(resource = icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(EchoListTheme.dimensions.xl),
+                    tint = contentColor
+                )
 
-            Text(
-                text = label,
-                modifier = Modifier.weight(1f),
-                style = EchoListTheme.typography.labelLarge,
-                color = contentColor
-            )
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    style = EchoListTheme.typography.labelLarge,
+                    color = contentColor
+                )
 
-            if (badgeCount != null && badgeCount > 0) {
-                Box(
-                    Modifier
-                        .size(EchoListTheme.dimensions.xl)
-                        .background(EchoListTheme.echoListColorScheme.taskColor, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = badgeCount.toString(),
-                        style = EchoListTheme.typography.labelSmall,
-                        color = colors.onPrimary
-                    )
+                if (badgeCount != null && badgeCount > 0) {
+                    Box(
+                        Modifier
+                            .size(EchoListTheme.dimensions.xl)
+                            .background(EchoListTheme.echoListColorScheme.taskColor, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = badgeCount.toString(),
+                            style = EchoListTheme.typography.labelSmall,
+                            color = colors.onPrimary
+                        )
+                    }
                 }
             }
         }
-    } else {
-        Column(
-            modifier = buttonModifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                painter = painterResource(resource = icon),
-                contentDescription = null,
-                modifier = Modifier.size(EchoListTheme.dimensions.xl),
-                tint = contentColor
-            )
-            Text(
-                text = label,
-                modifier = Modifier.padding(top = EchoListTheme.dimensions.xxs),
-                style = EchoListTheme.typography.labelLarge,
-                color = contentColor
-            )
+        else -> {
+            Column(
+                modifier = buttonModifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    painter = painterResource(resource = icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(EchoListTheme.dimensions.xl),
+                    tint = contentColor
+                )
+                Text(
+                    text = label,
+                    modifier = Modifier.padding(top = EchoListTheme.dimensions.xxs),
+                    style = EchoListTheme.typography.labelLarge,
+                    color = contentColor
+                )
+            }
         }
     }
 }

@@ -114,7 +114,10 @@ internal fun TasksSummaryItemRow(
                 color = colors.surface,
                 border = BorderStroke(
                     dimensions.xxs,
-                    if (canComplete) taskColor else colors.outlineVariant
+                    when {
+                        canComplete -> taskColor
+                        else -> colors.outlineVariant
+                    }
                 )
             ) {
                 Box(contentAlignment = Alignment.Center) {

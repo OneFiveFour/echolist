@@ -34,7 +34,10 @@ internal object FileMapper {
         proto.entries.map { toDomain(it) }
 
     fun toDomain(proto: `file`.v1.FileEntry): FileEntry = FileEntry(
-        path = if (proto.item_type == `file`.v1.ItemType.ITEM_TYPE_FOLDER) normalizePath(proto.path) else proto.path,
+        path = when {
+            proto.item_type == `file`.v1.ItemType.ITEM_TYPE_FOLDER -> normalizePath(proto.path)
+            else -> proto.path
+        },
         title = proto.title,
         itemType = toDomain(proto.item_type),
         metadata = proto.folder_metadata?.let {

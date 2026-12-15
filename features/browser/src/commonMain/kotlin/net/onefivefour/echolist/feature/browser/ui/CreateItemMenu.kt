@@ -59,7 +59,9 @@ internal fun CreateItemMenu(
     onDismiss: () -> Unit,
     createItemCallbacks: CreateItemCallbacks
 ) {
-    if (!isExpanded) return
+    if (!isExpanded) {
+        return
+    }
 
     val dimensions = EchoListTheme.dimensions
     val colorScheme = EchoListTheme.echoListColorScheme

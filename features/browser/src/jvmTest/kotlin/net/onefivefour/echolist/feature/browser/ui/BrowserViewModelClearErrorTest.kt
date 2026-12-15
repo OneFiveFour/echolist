@@ -47,10 +47,9 @@ internal class BrowserViewModelClearErrorTest : FunSpec({
             var shouldFail = true
             val repo = object : FileRepository {
                 override suspend fun listFiles(parentDir: String): Result<List<FileEntry>> {
-                    return if (shouldFail) {
-                        Result.failure(Exception("code Unauthenticated token expired"))
-                    } else {
-                        Result.success(emptyList())
+                    return when {
+                        shouldFail -> Result.failure(Exception("code Unauthenticated token expired"))
+                        else -> Result.success(emptyList())
                     }
                 }
                 override suspend fun createFolder(params: CreateFolderParams): Result<Folder> =

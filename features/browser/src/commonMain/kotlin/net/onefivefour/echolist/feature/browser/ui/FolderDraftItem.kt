@@ -65,7 +65,10 @@ internal fun FolderDraftItem(
         mutableStateOf(
             TextFieldValue(
                 text = draft.name,
-                selection = if (draft.isRenaming) TextRange(0, draft.name.length) else TextRange(draft.name.length)
+                selection = when {
+                    draft.isRenaming -> TextRange(0, draft.name.length)
+                    else -> TextRange(draft.name.length)
+                }
             )
         )
     }
@@ -185,31 +188,37 @@ internal fun FolderDraftItem(
                         }
                 )
 
-                if (draft.isSaving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .padding(EchoListTheme.dimensions.m)
-                            .size(EchoListTheme.dimensions.xl)
-                            .semantics { contentDescription = savingLabel },
-                        color = colors.primary
-                    )
-                } else {
-                    IconButton(
-                        onClick = { confirm() },
-                        enabled = draft.canConfirm,
-                        modifier = Modifier.testTag("folder-draft-confirm")
-                    ) {
-                        Icon(
-                            Icons.Default.Check,
-                            confirmLabel,
-                            tint = if (draft.canConfirm) colors.primary else colors.onSurfaceVariant
+                when {
+                    draft.isSaving -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .padding(EchoListTheme.dimensions.m)
+                                .size(EchoListTheme.dimensions.xl)
+                                .semantics { contentDescription = savingLabel },
+                            color = colors.primary
                         )
                     }
-                    IconButton(
-                        onClick = { cancel() },
-                        modifier = Modifier.testTag("folder-draft-cancel")
-                    ) {
-                        Icon(Icons.Default.Close, cancelLabel, tint = colors.onSurfaceVariant)
+                    else -> {
+                        IconButton(
+                            onClick = { confirm() },
+                            enabled = draft.canConfirm,
+                            modifier = Modifier.testTag("folder-draft-confirm")
+                        ) {
+                            Icon(
+                                Icons.Default.Check,
+                                confirmLabel,
+                                tint = when {
+                                    draft.canConfirm -> colors.primary
+                                    else -> colors.onSurfaceVariant
+                                }
+                            )
+                        }
+                        IconButton(
+                            onClick = { cancel() },
+                            modifier = Modifier.testTag("folder-draft-cancel")
+                        ) {
+                            Icon(Icons.Default.Close, cancelLabel, tint = colors.onSurfaceVariant)
+                        }
                     }
                 }
             }

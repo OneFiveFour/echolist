@@ -21,7 +21,9 @@ internal class TasksSummaryViewModel(
     }
 
     fun retryLoad() {
-        if (uiState.value.hasLoadError) load()
+        if (uiState.value.hasLoadError) {
+            load()
+        }
     }
 
     private fun load() {
@@ -40,8 +42,12 @@ internal class TasksSummaryViewModel(
 
     fun completeTask(taskListId: String, task: DatedTask) {
         val current = uiState.value
-        if (taskListId in current.completingTaskIdsByList) return
-        if (current.groups.none { it.taskListId == taskListId && task in it.tasks }) return
+        if (taskListId in current.completingTaskIdsByList) {
+            return
+        }
+        if (current.groups.none { it.taskListId == taskListId && task in it.tasks }) {
+            return
+        }
 
         uiState.update {
             it.copy(
@@ -56,7 +62,12 @@ internal class TasksSummaryViewModel(
                 state.copy(
                     groups = when (updatedGroup) {
                         null -> state.groups
-                        else -> state.groups.map { if (it.taskListId == taskListId) updatedGroup else it }
+                        else -> state.groups.map {
+                            when {
+                                it.taskListId == taskListId -> updatedGroup
+                                else -> it
+                            }
+                        }
                             .orderedByDueDate()
                     },
                     completingTaskIdsByList = state.completingTaskIdsByList - taskListId,

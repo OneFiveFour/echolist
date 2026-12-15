@@ -102,7 +102,10 @@ internal fun DesktopBreadcrumbs(
                         painter = painterResource(resource = icon),
                         contentDescription = null,
                         modifier = Modifier.size(EchoListTheme.dimensions.l),
-                        tint = if (isCurrent) colors.onSurface else colors.onSurfaceVariant
+                        tint = when {
+                            isCurrent -> colors.onSurface
+                            else -> colors.onSurfaceVariant
+                        }
                     )
 
                     Text(

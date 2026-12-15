@@ -63,9 +63,7 @@ internal fun FileOverview(
                         .coerceAtLeast(0)
             }
             when {
-                original == null || gridState.layoutInfo.visibleItemsInfo.none { it.index == index } -> {
-                    gridState.scrollToItem(index)
-                }
+                original == null || gridState.layoutInfo.visibleItemsInfo.none { it.index == index } -> gridState.scrollToItem(index)
             }
         }
     }
@@ -112,27 +110,33 @@ internal fun FileOverview(
 
             else -> {
                 items(folders, key = { "entry:${it.path}" }) { entry ->
-                    if (folderDraft != null && entry.path == original?.path) {
-                        FolderDraftItem(
-                            draft = folderDraft,
-                            onNameChange = onFolderNameChange,
-                            onConfirm = onConfirmFolder,
-                            onCancel = onCancelFolder
-                        )
-                    } else {
-                        FolderItem(
-                            title = entry.title,
-                            metadata = entry.metadata as? FileMetadata.Folder,
-                            onClick = { onFolderClick(entry.path) },
-                            onLongClick = { onFolderLongClick(entry.path) }
-                        )
+                    when {
+                        folderDraft != null && entry.path == original?.path -> {
+                            FolderDraftItem(
+                                draft = folderDraft,
+                                onNameChange = onFolderNameChange,
+                                onConfirm = onConfirmFolder,
+                                onCancel = onCancelFolder
+                            )
+                        }
+                        else -> {
+                            FolderItem(
+                                title = entry.title,
+                                metadata = entry.metadata as? FileMetadata.Folder,
+                                onClick = { onFolderClick(entry.path) },
+                                onLongClick = { onFolderLongClick(entry.path) }
+                            )
+                        }
                     }
                 }
 
                 val files = fileEntries
                     .filter { it.itemType == ItemType.NOTE || it.itemType == ItemType.TASK_LIST }
 
-                val folderCount = folders.size + if (isCreatingFolder) 1 else 0
+                val folderCount = folders.size + when {
+                    isCreatingFolder -> 1
+                    else -> 0
+                }
                 if (hasTwoColumns && folderCount % 2 != 0 && files.isNotEmpty()) {
                     item(key = "folder-boundary") { Spacer(Modifier) }
                 }
