@@ -18,7 +18,7 @@ internal class MainTaskSettingsViewModel(
     private val mainTaskId: String,
     currentDueDate: String,
     currentRecurrence: String,
-    currentIsNotificationEnabled: Boolean,
+    isCurrentNotificationEnabled: Boolean,
     private val permissionChecker: NotificationPermissionChecker,
     private val permissionRequester: NotificationPermissionRequester,
     private val resultBus: net.onefivefour.echolist.core.tasks.domain.TaskSettingsResultSink
@@ -30,7 +30,7 @@ internal class MainTaskSettingsViewModel(
                 selectedDueDate = currentDueDate,
                 recurrenceState = rruleToRecurrenceState(currentRecurrence),
                 initialDateMillis = dueDateToUtcMillis(currentDueDate),
-                isNotificationEnabled = currentIsNotificationEnabled,
+                isNotificationEnabled = isCurrentNotificationEnabled,
                 isNotificationToggleEnabled = currentDueDate.isNotBlank()
             )
         )
@@ -42,15 +42,15 @@ internal class MainTaskSettingsViewModel(
                 selectedDueDate = dueDate,
                 isNotificationToggleEnabled = dueDate.isNotBlank(),
                 initialDateMillis = dateMillis,
-                showRecurrenceValidationErrors = false,
-                showDueDateRequiredError = false
+                shouldShowRecurrenceValidationErrors = false,
+                shouldShowDueDateRequiredError = false
             )
         }
         confirm()
     }
 
-    fun onNotificationToggleChanged(enabled: Boolean) {
-        updateReady { it.copy(isNotificationEnabled = enabled && it.isNotificationToggleEnabled) }
+    fun onNotificationToggleChanged(isEnabled: Boolean) {
+        updateReady { it.copy(isNotificationEnabled = isEnabled && it.isNotificationToggleEnabled) }
         confirm()
     }
 
@@ -64,16 +64,19 @@ internal class MainTaskSettingsViewModel(
         }
 
         updateReady { state ->
-            if (interval == RecurrenceInterval.Off) {
-                state.copy(
-                    recurrenceState = newRecurrenceState,
-                    showRecurrenceValidationErrors = false
-                )
-            } else {
-                state.copy(
-                    recurrenceState = newRecurrenceState,
-                    showRecurrenceValidationErrors = false
-                )
+            when {
+                interval == RecurrenceInterval.Off -> {
+                    state.copy(
+                        recurrenceState = newRecurrenceState,
+                        shouldShowRecurrenceValidationErrors = false
+                    )
+                }
+                else -> {
+                    state.copy(
+                        recurrenceState = newRecurrenceState,
+                        shouldShowRecurrenceValidationErrors = false
+                    )
+                }
             }
         }
         confirm()
@@ -97,12 +100,12 @@ internal class MainTaskSettingsViewModel(
         val currentState = uiState.value as? MainTaskSettingsUiState.Ready ?: return false
 
         if (currentState.recurrenceState != RecurrenceState.Off && currentState.selectedDueDate.isBlank()) {
-            updateReady { it.copy(showDueDateRequiredError = true) }
+            updateReady { it.copy(shouldShowDueDateRequiredError = true) }
             return false
         }
 
         if (!currentState.recurrenceState.hasValidDetails()) {
-            updateReady { it.copy(showRecurrenceValidationErrors = true) }
+            updateReady { it.copy(shouldShowRecurrenceValidationErrors = true) }
             return false
         }
 
@@ -128,10 +131,14 @@ internal class MainTaskSettingsViewModel(
             }
 
             val isGranted = runCatching { permissionChecker.isGranted() }.getOrDefault(false)
-            if (isGranted) return@launch
+            if (isGranted) {
+                return@launch
+            }
 
             val wasGranted = runCatching { permissionRequester.request() }.getOrDefault(false)
-            if (wasGranted) return@launch
+            if (wasGranted) {
+                return@launch
+            }
 
             updateReady { it.copy(isNotificationEnabled = false) }
 

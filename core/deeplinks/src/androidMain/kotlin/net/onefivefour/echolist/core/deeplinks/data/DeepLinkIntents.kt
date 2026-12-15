@@ -21,7 +21,9 @@ object DeepLinkIntents {
         }
 
     fun parse(intent: Intent): DeepLink? {
-        if (intent.action != ACTION && intent.action != LEGACY_ACTION) return null
+        if (intent.action != ACTION && intent.action != LEGACY_ACTION) {
+            return null
+        }
         return intent.data?.let(::fromUri)
     }
 
@@ -36,7 +38,9 @@ object DeepLinkIntents {
         .build()
 
     private fun fromUri(uri: Uri): DeepLink? {
-        if (uri.scheme != SCHEME) return null
+        if (uri.scheme != SCHEME) {
+            return null
+        }
         val host = uri.authority?.takeIf { it.isNotBlank() } ?: return null
         return DeepLink(host = host, segments = uri.pathSegments)
     }

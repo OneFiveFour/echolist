@@ -41,7 +41,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("default state: isNotificationEnabled=true when constructed with true") {
         runTest(testDispatcher) {
-            val vm = createViewModel(currentIsNotificationEnabled = true)
+            val vm = createViewModel(isCurrentNotificationEnabled = true)
 
             val state = vm.uiState.value
             state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
@@ -51,7 +51,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("default state: isNotificationEnabled=false when constructed with false") {
         runTest(testDispatcher) {
-            val vm = createViewModel(currentIsNotificationEnabled = false)
+            val vm = createViewModel(isCurrentNotificationEnabled = false)
 
             val state = vm.uiState.value
             state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
@@ -63,7 +63,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("toggle changes state to false immediately") {
         runTest(testDispatcher) {
-            val vm = createViewModel(currentIsNotificationEnabled = true)
+            val vm = createViewModel(isCurrentNotificationEnabled = true)
 
             vm.onNotificationToggleChanged(false)
 
@@ -75,7 +75,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("toggle changes state to true immediately") {
         runTest(testDispatcher) {
-            val vm = createViewModel(currentIsNotificationEnabled = false)
+            val vm = createViewModel(isCurrentNotificationEnabled = false)
 
             vm.onNotificationToggleChanged(true)
 
@@ -91,7 +91,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
         runTest(testDispatcher) {
             val resultBus = MainTaskSettingsResultBus()
             val vm = createViewModel(
-                currentIsNotificationEnabled = false,
+                isCurrentNotificationEnabled = false,
                 resultBus = resultBus
             )
 
@@ -109,7 +109,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
         runTest(testDispatcher) {
             val resultBus = MainTaskSettingsResultBus()
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 resultBus = resultBus
             )
 
@@ -128,7 +128,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
     test("turning recurrence off preserves a dated task notification preference") {
         runTest(testDispatcher) {
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "FREQ=DAILY"
             )
 
@@ -146,7 +146,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
     test("recurrence changes preserve the dated task notification preference") {
         runTest(testDispatcher) {
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "FREQ=DAILY"
             )
 
@@ -175,7 +175,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             val resultBus = MainTaskSettingsResultBus()
             var checkerCallCount = 0
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "FREQ=DAILY",
                 resultBus = resultBus,
                 permissionChecker = object : NotificationPermissionChecker {
@@ -213,16 +213,16 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("onScreenLeaving: permission not granted but requester succeeds does not re-emit") {
         runTest(testDispatcher) {
-            var requesterCalled = false
+            var wasRequesterCalled = false
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "FREQ=DAILY",
                 permissionChecker = object : NotificationPermissionChecker {
                     override suspend fun isGranted(): Boolean = false
                 },
                 permissionRequester = object : NotificationPermissionRequester {
                     override suspend fun request(): Boolean {
-                        requesterCalled = true
+                        wasRequesterCalled = true
                         return true
                     }
                 }
@@ -231,7 +231,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onScreenLeaving()
             testScheduler.advanceUntilIdle()
 
-            requesterCalled shouldBe true
+            wasRequesterCalled shouldBe true
             val state = vm.uiState.value
             state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe true
@@ -244,7 +244,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
         runTest(testDispatcher) {
             val resultBus = MainTaskSettingsResultBus()
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "FREQ=DAILY",
                 resultBus = resultBus,
                 permissionChecker = object : NotificationPermissionChecker {
@@ -275,7 +275,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
         runTest(testDispatcher) {
             val resultBus = MainTaskSettingsResultBus()
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "FREQ=DAILY",
                 resultBus = resultBus,
                 permissionChecker = object : NotificationPermissionChecker {
@@ -305,13 +305,13 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("onScreenLeaving: isNotificationEnabled=false skips permission check") {
         runTest(testDispatcher) {
-            var checkerCalled = false
+            var wasCheckerCalled = false
             val vm = createViewModel(
-                currentIsNotificationEnabled = false,
+                isCurrentNotificationEnabled = false,
                 currentRecurrence = "FREQ=DAILY",
                 permissionChecker = object : NotificationPermissionChecker {
                     override suspend fun isGranted(): Boolean {
-                        checkerCalled = true
+                        wasCheckerCalled = true
                         return true
                     }
                 }
@@ -320,7 +320,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onScreenLeaving()
             testScheduler.advanceUntilIdle()
 
-            checkerCalled shouldBe false
+            wasCheckerCalled shouldBe false
         }
     }
 
@@ -328,13 +328,13 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
     test("onScreenLeaving: one-time tasks check permission when notifications are enabled") {
         runTest(testDispatcher) {
-            var checkerCalled = false
+            var wasCheckerCalled = false
             val vm = createViewModel(
-                currentIsNotificationEnabled = true,
+                isCurrentNotificationEnabled = true,
                 currentRecurrence = "",
                 permissionChecker = object : NotificationPermissionChecker {
                     override suspend fun isGranted(): Boolean {
-                        checkerCalled = true
+                        wasCheckerCalled = true
                         return true
                     }
                 }
@@ -343,7 +343,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onScreenLeaving()
             testScheduler.advanceUntilIdle()
 
-            checkerCalled shouldBe true
+            wasCheckerCalled shouldBe true
         }
     }
 
@@ -353,7 +353,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
         runTest(testDispatcher) {
             var checkerCallCount = 0
             val vm = createViewModel(
-                currentIsNotificationEnabled = false,
+                isCurrentNotificationEnabled = false,
                 currentRecurrence = "FREQ=DAILY",
                 permissionChecker = object : NotificationPermissionChecker {
                     override suspend fun isGranted(): Boolean {
@@ -390,7 +390,7 @@ private fun createViewModel(
     mainTaskId: String = "task-1",
     currentDueDate: String = "2026-01-01",
     currentRecurrence: String = "FREQ=DAILY",
-    currentIsNotificationEnabled: Boolean = true,
+    isCurrentNotificationEnabled: Boolean = true,
     permissionChecker: NotificationPermissionChecker = object : NotificationPermissionChecker {
         override suspend fun isGranted(): Boolean = true
     },
@@ -403,7 +403,7 @@ private fun createViewModel(
         mainTaskId = mainTaskId,
         currentDueDate = currentDueDate,
         currentRecurrence = currentRecurrence,
-        currentIsNotificationEnabled = currentIsNotificationEnabled,
+        isCurrentNotificationEnabled = isCurrentNotificationEnabled,
         permissionChecker = permissionChecker,
         permissionRequester = permissionRequester,
         resultBus = resultBus

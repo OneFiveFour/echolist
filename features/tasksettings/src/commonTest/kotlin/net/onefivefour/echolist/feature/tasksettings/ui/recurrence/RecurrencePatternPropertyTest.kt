@@ -29,7 +29,10 @@ internal fun isBaseDate(state: RecurrenceState): Boolean {
  * otherwise its [RecurrenceInterval.shortLabel] is shown.
  */
 internal fun displayLabel(interval: RecurrenceInterval, selected: RecurrenceInterval): String {
-    return if (interval == selected) interval.fullLabel else interval.shortLabel
+    return when {
+        interval == selected -> interval.fullLabel
+        else -> interval.shortLabel
+    }
 }
 
 /**
@@ -38,7 +41,10 @@ internal fun displayLabel(interval: RecurrenceInterval, selected: RecurrenceInte
  * This mirrors the DailyDetailContent's onDayToggled callback behavior.
  */
 internal fun toggleDay(days: Set<DayOfWeek>, day: DayOfWeek): Set<DayOfWeek> {
-    return if (day in days) days - day else days + day
+    return when {
+        day in days -> days - day
+        else -> days + day
+    }
 }
 
 /**
@@ -80,7 +86,10 @@ internal class RecurrencePatternPropertyTest : FunSpec({
     test("Property 2: Selected vs unselected label display — fullLabel for selected, shortLabel for others") {
         checkAll(Exhaustive.collection(RecurrenceInterval.entries)) { selected ->
             RecurrenceInterval.entries.forEach { interval ->
-                val expected = if (interval == selected) interval.fullLabel else interval.shortLabel
+                val expected = when {
+                    interval == selected -> interval.fullLabel
+                    else -> interval.shortLabel
+                }
                 displayLabel(interval, selected) shouldBe expected
             }
         }
@@ -176,12 +185,15 @@ internal class RecurrencePatternPropertyTest : FunSpec({
         checkAll(PropTestConfig(iterations = 100), arbDaySet, arbDayOfWeek) { days, day ->
             val toggled = toggleDay(days, day)
 
-            if (day in days) {
-                // Day was present → should now be absent
-                (day in toggled) shouldBe false
-            } else {
-                // Day was absent → should now be present
-                (day in toggled) shouldBe true
+            when {
+                day in days -> {
+                    // Day was present → should now be absent
+                    (day in toggled) shouldBe false
+                }
+                else -> {
+                    // Day was absent → should now be present
+                    (day in toggled) shouldBe true
+                }
             }
 
             // Size must differ by exactly 1

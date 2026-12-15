@@ -56,7 +56,7 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
             mainTaskId = mainTaskId,
             currentDueDate = dueDate,
             currentRecurrence = recurrence,
-            currentIsNotificationEnabled = true,
+            isCurrentNotificationEnabled = true,
             permissionChecker = object : NotificationPermissionChecker {
                 override suspend fun isGranted(): Boolean = true
             },
@@ -179,7 +179,7 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
             viewModel.onRecurrenceDetailChanged(RecurrenceState.Weekly(everyNWeeks = null))
 
             val readyState = viewModel.uiState.value as MainTaskSettingsUiState.Ready
-            readyState.showRecurrenceValidationErrors shouldBe true
+            readyState.shouldShowRecurrenceValidationErrors shouldBe true
         }
     }
 })

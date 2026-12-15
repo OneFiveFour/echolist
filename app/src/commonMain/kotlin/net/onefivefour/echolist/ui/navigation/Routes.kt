@@ -40,7 +40,8 @@ data class MainTaskSettingsRoute(
     val taskListScreenId: String,
     val currentDueDate: String = "",
     val currentRecurrence: String = "",
-    val currentIsNotificationEnabled: Boolean = true,
+    @kotlinx.serialization.SerialName("currentIsNotificationEnabled")
+    val isCurrentNotificationEnabled: Boolean = true,
     val taskListId: String? = null
 ) : NavKey
 

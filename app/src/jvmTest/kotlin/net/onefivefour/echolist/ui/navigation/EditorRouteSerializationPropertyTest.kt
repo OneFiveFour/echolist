@@ -22,11 +22,17 @@ class EditorRouteSerializationPropertyTest : FunSpec({
             PropTestConfig(iterations = 50),
             Arb.int(0..50),
             Arb.boolean()
-        ) { index, withNoteId ->
-            val parentDir = if (index == 0) "" else "folder-$index"
+        ) { index, hasNoteId ->
+            val parentDir = when {
+                index == 0 -> ""
+                else -> "folder-$index"
+            }
             val route = EditNoteRoute(
                 parentDir = parentDir,
-                noteId = if (withNoteId) "note-id-$index" else null
+                noteId = when {
+                    hasNoteId -> "note-id-$index"
+                    else -> null
+                }
             )
             val json = Json.encodeToString(route)
             val decoded = Json.decodeFromString<EditNoteRoute>(json)

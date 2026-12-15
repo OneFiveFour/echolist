@@ -10,7 +10,7 @@ internal sealed interface MainTaskSettingsUiState {
         val initialDateMillis: Long?,
         val isNotificationEnabled: Boolean = true,
         val isNotificationToggleEnabled: Boolean = true,
-        val showRecurrenceValidationErrors: Boolean = false,
-        val showDueDateRequiredError: Boolean = false
+        val shouldShowRecurrenceValidationErrors: Boolean = false,
+        val shouldShowDueDateRequiredError: Boolean = false
     ) : MainTaskSettingsUiState
 }

@@ -13,18 +13,22 @@ import io.kotest.property.checkAll
 
 private fun arbBrowserRoute(): Arb<BrowserRoute> =
     Arb.int(0..50).map { index ->
-        if (index == 0) BrowserRoute("") else BrowserRoute("folder-$index")
+        when {
+            index == 0 -> BrowserRoute("")
+            else -> BrowserRoute("folder-$index")
+        }
     }
 
 private fun arbEditNoteRoute(): Arb<EditNoteRoute> =
     Arb.int(0..50).map { index ->
-        if (index % 2 == 0) {
-            EditNoteRoute(parentDir = "folder-$index")
-        } else {
-            EditNoteRoute(
-                parentDir = "folder-$index",
-                noteId = "note-id-$index"
-            )
+        when {
+            index % 2 == 0 -> EditNoteRoute(parentDir = "folder-$index")
+            else -> {
+                EditNoteRoute(
+                    parentDir = "folder-$index",
+                    noteId = "note-id-$index"
+                )
+            }
         }
     }
 
@@ -74,7 +78,10 @@ class BackStackPropertyTest : FunSpec({
         for (targetPath in listOf("", "Projects", "Projects/Planning")) {
             val initial = listOf<NavKey>(BrowserRoute(), BrowserRoute("Projects/Planning/Release"))
             // For Home, simulate a restored deep entry without a root route.
-            val stack = (if (targetPath.isEmpty()) initial.drop(1) else initial).toMutableList()
+            val stack = (when {
+                targetPath.isEmpty() -> initial.drop(1)
+                else -> initial
+            }).toMutableList()
             val entriesBefore = stack.toList()
 
             stack.navigateToBrowserFolder(targetPath)

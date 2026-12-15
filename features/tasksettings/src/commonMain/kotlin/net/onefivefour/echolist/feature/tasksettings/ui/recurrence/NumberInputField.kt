@@ -41,10 +41,9 @@ internal fun NumberInputField(
         contentColor = EchoListTheme.materialColors.onSurface,
         border = BorderStroke(
             width = EchoListTheme.dimensions.borderWidth,
-            color = if (isError) {
-                EchoListTheme.materialColors.error
-            } else {
-                EchoListTheme.materialColors.surfaceVariant
+            color = when {
+                isError -> EchoListTheme.materialColors.error
+                else -> EchoListTheme.materialColors.surfaceVariant
             }
         )
     ) {

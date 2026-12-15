@@ -40,7 +40,10 @@ internal fun MonthlyDetailContent(
                 isError = isMonthIntervalError
             )
 
-            LabelText(text = if (everyNMonths == 1) "month" else "months")
+            LabelText(text = when {
+                everyNMonths == 1 -> "month"
+                else -> "months"
+            })
         }
 
         Row(

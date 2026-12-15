@@ -13,14 +13,20 @@ import io.kotest.property.checkAll
 
 private fun arbBrowserRoute(): Arb<BrowserRoute> =
     Arb.int(0..50).map { index ->
-        if (index == 0) BrowserRoute("") else BrowserRoute("folder-$index")
+        when {
+            index == 0 -> BrowserRoute("")
+            else -> BrowserRoute("folder-$index")
+        }
     }
 
 private fun arbEditNoteRoute(): Arb<EditNoteRoute> =
     Arb.int(0..50).map { index ->
         EditNoteRoute(
             parentDir = "folder-$index",
-            noteId = if (index % 2 == 0) null else "note-id-$index"
+            noteId = when {
+                index % 2 == 0 -> null
+                else -> "note-id-$index"
+            }
         )
     }
 
@@ -28,13 +34,19 @@ private fun arbEditTaskListRoute(): Arb<EditTaskListRoute> =
     Arb.choice(
         Arb.int(0..50).map { index ->
             EditTaskListRoute(
-                parentDir = if (index == 0) "" else "folder-$index",
+                parentDir = when {
+                    index == 0 -> ""
+                    else -> "folder-$index"
+                },
                 taskListId = null
             )
         },
         Arb.int(0..50).map { index ->
             EditTaskListRoute(
-                parentDir = if (index == 0) "" else "folder-$index",
+                parentDir = when {
+                    index == 0 -> ""
+                    else -> "folder-$index"
+                },
                 taskListId = "task-list-$index"
             )
         }

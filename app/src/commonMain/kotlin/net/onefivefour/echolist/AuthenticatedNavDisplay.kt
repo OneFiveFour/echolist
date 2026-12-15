@@ -96,7 +96,7 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                                 mainTaskId = initial.mainTaskId,
                                 currentDueDate = initial.dueDate,
                                 currentRecurrence = initial.recurrence,
-                                currentIsNotificationEnabled = initial.isNotificationEnabled,
+                                isCurrentNotificationEnabled = initial.isNotificationEnabled,
                                 taskListScreenId = route.taskListScreenId,
                                 taskListId = taskListId
                             )
@@ -112,7 +112,7 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                         route.mainTaskId,
                         route.currentDueDate,
                         route.currentRecurrence,
-                        route.currentIsNotificationEnabled
+                        route.isCurrentNotificationEnabled
                     ),
                     onResult = mainTaskSettingsResults.senderTo(route.taskListScreenId)
                 )

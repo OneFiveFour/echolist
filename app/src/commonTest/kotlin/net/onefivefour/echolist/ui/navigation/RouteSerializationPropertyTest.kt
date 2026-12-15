@@ -48,11 +48,17 @@ class RouteSerializationPropertyTest : FunSpec({
             PropTestConfig(iterations = 25),
             Arb.int(0..50),
             Arb.boolean()
-        ) { index, withNoteId ->
-            val parentDir = if (index == 0) "" else "folder-$index"
+        ) { index, hasNoteId ->
+            val parentDir = when {
+                index == 0 -> ""
+                else -> "folder-$index"
+            }
             val route = EditNoteRoute(
                 parentDir = parentDir,
-                noteId = if (withNoteId) "note-id-$index" else null
+                noteId = when {
+                    hasNoteId -> "note-id-$index"
+                    else -> null
+                }
             )
             val encoded = json.encodeToString(kotlinx.serialization.serializer<EditNoteRoute>(), route)
             val decoded = json.decodeFromString(kotlinx.serialization.serializer<EditNoteRoute>(), encoded)
@@ -65,11 +71,17 @@ class RouteSerializationPropertyTest : FunSpec({
             PropTestConfig(iterations = 25),
             Arb.int(0..50),
             Arb.boolean()
-        ) { index, withNoteId ->
-            val parentDir = if (index == 0) "" else "folder-$index"
+        ) { index, hasNoteId ->
+            val parentDir = when {
+                index == 0 -> ""
+                else -> "folder-$index"
+            }
             val route: NavKey = EditNoteRoute(
                 parentDir = parentDir,
-                noteId = if (withNoteId) "note-id-$index" else null
+                noteId = when {
+                    hasNoteId -> "note-id-$index"
+                    else -> null
+                }
             )
             val encoded = json.encodeToString(kotlinx.serialization.serializer<NavKey>(), route)
             val decoded = json.decodeFromString(kotlinx.serialization.serializer<NavKey>(), encoded)
@@ -114,8 +126,8 @@ class RouteSerializationPropertyTest : FunSpec({
          * Validates: Requirements 2.4
          *
          * For all Boolean values v, when a MainTaskSettingsRoute is created with
-         * currentIsNotificationEnabled = v and serialized/deserialized, the resulting
-         * currentIsNotificationEnabled value must equal v.
+         * isCurrentNotificationEnabled = v and serialized/deserialized, the resulting
+         * isCurrentNotificationEnabled value must equal v.
          */
         checkAll(
             PropTestConfig(iterations = 100),
@@ -129,20 +141,20 @@ class RouteSerializationPropertyTest : FunSpec({
                 taskListScreenId = "screen",
                 currentDueDate = dueDate,
                 currentRecurrence = recurrence,
-                currentIsNotificationEnabled = isNotificationEnabled
+                isCurrentNotificationEnabled = isNotificationEnabled
             )
 
             // Direct serialization round-trip
             val encoded = json.encodeToString(kotlinx.serialization.serializer<MainTaskSettingsRoute>(), route)
             val decoded = json.decodeFromString(kotlinx.serialization.serializer<MainTaskSettingsRoute>(), encoded)
             decoded shouldBe route
-            decoded.currentIsNotificationEnabled shouldBe isNotificationEnabled
+            decoded.isCurrentNotificationEnabled shouldBe isNotificationEnabled
 
             // Polymorphic NavKey serialization round-trip
             val polyEncoded = json.encodeToString(kotlinx.serialization.serializer<NavKey>(), route)
             val polyDecoded = json.decodeFromString(kotlinx.serialization.serializer<NavKey>(), polyEncoded)
             polyDecoded shouldBe route
-            (polyDecoded as MainTaskSettingsRoute).currentIsNotificationEnabled shouldBe isNotificationEnabled
+            (polyDecoded as MainTaskSettingsRoute).isCurrentNotificationEnabled shouldBe isNotificationEnabled
         }
     }
 })

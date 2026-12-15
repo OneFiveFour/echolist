@@ -25,10 +25,9 @@ internal fun DayToggle(
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = if (isSelected) {
-            EchoListTheme.materialColors.primary
-        } else {
-            EchoListTheme.materialColors.surfaceVariant
+        color = when {
+            isSelected -> EchoListTheme.materialColors.primary
+            else -> EchoListTheme.materialColors.surfaceVariant
         },
         modifier = modifier.size(EchoListTheme.dimensions.iconSmall)
     ) {
@@ -36,10 +35,9 @@ internal fun DayToggle(
             Text(
                 text = label,
                 style = EchoListTheme.typography.labelMedium,
-                color = if (isSelected) {
-                    EchoListTheme.materialColors.onPrimary
-                } else {
-                    EchoListTheme.materialColors.onSurfaceVariant
+                color = when {
+                    isSelected -> EchoListTheme.materialColors.onPrimary
+                    else -> EchoListTheme.materialColors.onSurfaceVariant
                 }
             )
         }

@@ -33,7 +33,10 @@ internal fun WeeklyDetailContent(
             isError = isError
         )
 
-        LabelText(text = if (everyNWeeks == 1) "week" else "weeks")
+        LabelText(text = when {
+            everyNWeeks == 1 -> "week"
+            else -> "weeks"
+        })
     }
 }
 

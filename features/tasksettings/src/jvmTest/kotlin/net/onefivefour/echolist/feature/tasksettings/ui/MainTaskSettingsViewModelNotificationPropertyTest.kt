@@ -41,14 +41,14 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
 
     test("Feature: notification-permission-toggle, Property 1: Toggle-Konsistenz") {
         // **Validates: Requirements 1.3, 2.3**
-        checkAll(PropTestConfig(iterations = 100), Arb.boolean()) { enabled ->
+        checkAll(PropTestConfig(iterations = 100), Arb.boolean()) { isEnabled ->
             runTest(testDispatcher) {
                 val resultBus = MainTaskSettingsResultBus()
                 val vm = MainTaskSettingsViewModel(
                     mainTaskId = "task-1",
                     currentDueDate = "2026-01-01",
                     currentRecurrence = "FREQ=DAILY",
-                    currentIsNotificationEnabled = !enabled,
+                    isCurrentNotificationEnabled = !isEnabled,
                     permissionChecker = object : NotificationPermissionChecker {
                         override suspend fun isGranted(): Boolean = true
                     },
@@ -59,25 +59,25 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
                 )
 
                 val resultDeferred = async { resultBus.results.first() }
-                vm.onNotificationToggleChanged(enabled)
+                vm.onNotificationToggleChanged(isEnabled)
                 testScheduler.advanceUntilIdle()
 
                 val result = resultDeferred.await()
-                result.isNotificationEnabled shouldBe enabled
+                result.isNotificationEnabled shouldBe isEnabled
             }
         }
     }
 
     test("Feature: notification-permission-toggle, Property 2: Recurrence.Off erhält die Notification-Einstellung") {
         // **Validates: Requirements 1.4, 1.5**
-        checkAll(PropTestConfig(iterations = 100), Arb.boolean()) { initialNotificationEnabled ->
+        checkAll(PropTestConfig(iterations = 100), Arb.boolean()) { isNotificationInitiallyEnabled ->
             runTest(testDispatcher) {
                 val resultBus = MainTaskSettingsResultBus()
                 val vm = MainTaskSettingsViewModel(
                     mainTaskId = "task-1",
                     currentDueDate = "2026-01-01",
                     currentRecurrence = "FREQ=DAILY",
-                    currentIsNotificationEnabled = initialNotificationEnabled,
+                    isCurrentNotificationEnabled = isNotificationInitiallyEnabled,
                     permissionChecker = object : NotificationPermissionChecker {
                         override suspend fun isGranted(): Boolean = true
                     },
@@ -91,7 +91,7 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
 
                 val state = vm.uiState.value
                 state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
-                state.isNotificationEnabled shouldBe initialNotificationEnabled
+                state.isNotificationEnabled shouldBe isNotificationInitiallyEnabled
                 state.isNotificationToggleEnabled shouldBe true
             }
         }
@@ -99,18 +99,21 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
 
     test("Feature: notification-permission-toggle, Property 3: Berechtigungsprüfungs-Guard (onScreenLeaving)") {
         // **Validates: Requirements 3.1, 3.4**
-        checkAll(PropTestConfig(iterations = 100), Arb.boolean(), Arb.boolean()) { notificationEnabled, recurrenceOff ->
+        checkAll(PropTestConfig(iterations = 100), Arb.boolean(), Arb.boolean()) { isNotificationEnabled, isRecurrenceDisabled ->
             runTest(testDispatcher) {
-                var checkerCalled = false
+                var wasCheckerCalled = false
                 val resultBus = MainTaskSettingsResultBus()
                 val vm = MainTaskSettingsViewModel(
                     mainTaskId = "task-1",
                     currentDueDate = "2026-01-01",
-                    currentRecurrence = if (recurrenceOff) "" else "FREQ=DAILY",
-                    currentIsNotificationEnabled = notificationEnabled,
+                    currentRecurrence = when {
+                        isRecurrenceDisabled -> ""
+                        else -> "FREQ=DAILY"
+                    },
+                    isCurrentNotificationEnabled = isNotificationEnabled,
                     permissionChecker = object : NotificationPermissionChecker {
                         override suspend fun isGranted(): Boolean {
-                            checkerCalled = true
+                            wasCheckerCalled = true
                             return true
                         }
                     },
@@ -123,8 +126,8 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
                 vm.onScreenLeaving()
                 testScheduler.advanceUntilIdle()
 
-                val shouldCallChecker = notificationEnabled
-                checkerCalled shouldBe shouldCallChecker
+                val shouldCallChecker = isNotificationEnabled
+                wasCheckerCalled shouldBe shouldCallChecker
             }
         }
     }
@@ -137,20 +140,22 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
         checkAll(
             PropTestConfig(iterations = 100),
             Arb.boolean()
-        ) { requesterThrows ->
+        ) { shouldRequesterThrow ->
             runTest(testDispatcher) {
                 val resultBus = MainTaskSettingsResultBus()
                 val vm = MainTaskSettingsViewModel(
                     mainTaskId = "task-1",
                     currentDueDate = "2026-01-15",
                     currentRecurrence = "FREQ=DAILY",
-                    currentIsNotificationEnabled = true,
+                    isCurrentNotificationEnabled = true,
                     permissionChecker = object : NotificationPermissionChecker {
                         override suspend fun isGranted(): Boolean = false
                     },
                     permissionRequester = object : NotificationPermissionRequester {
                         override suspend fun request(): Boolean {
-                            if (requesterThrows) throw RuntimeException("Permission dialog failed")
+                            if (shouldRequesterThrow) {
+                                throw RuntimeException("Permission dialog failed")
+                            }
                             return false
                         }
                     },

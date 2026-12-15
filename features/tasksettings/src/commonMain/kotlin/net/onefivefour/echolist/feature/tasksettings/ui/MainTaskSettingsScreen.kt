@@ -102,7 +102,7 @@ private fun MainTaskSettingsContent(
 
             RecurrenceDetail(
                 recurrenceState = uiState.recurrenceState,
-                showValidationErrors = uiState.showRecurrenceValidationErrors,
+                shouldShowValidationErrors = uiState.shouldShowRecurrenceValidationErrors,
                 onRecurrenceDetailChanged = onRecurrenceDetailChanged
             )
         }
@@ -133,7 +133,7 @@ private fun MainTaskSettingsContent(
             }
         }
 
-        AnimatedVisibility(visible = uiState.showDueDateRequiredError) {
+        AnimatedVisibility(visible = uiState.shouldShowDueDateRequiredError) {
             Text(
                 text = "A due date is required when recurrence is active.",
                 style = EchoListTheme.typography.bodySmall,
@@ -147,7 +147,7 @@ private fun MainTaskSettingsContent(
 @Composable
 private fun RecurrenceDetail(
     recurrenceState: RecurrenceState,
-    showValidationErrors: Boolean,
+    shouldShowValidationErrors: Boolean,
     onRecurrenceDetailChanged: (RecurrenceState) -> Unit
 ) {
     val hasDetail = recurrenceState is RecurrenceState.Daily ||
@@ -165,10 +165,9 @@ private fun RecurrenceDetail(
                     DailyDetailContent(
                         selectedDays = recurrenceState.selectedDays,
                         onDayToggled = { day, checked ->
-                            val updatedDays = if (checked) {
-                                recurrenceState.selectedDays + day
-                            } else {
-                                recurrenceState.selectedDays - day
+                            val updatedDays = when {
+                                checked -> recurrenceState.selectedDays + day
+                                else -> recurrenceState.selectedDays - day
                             }
                             onRecurrenceDetailChanged(recurrenceState.copy(selectedDays = updatedDays))
                         }
@@ -181,7 +180,7 @@ private fun RecurrenceDetail(
                         onWeekCountChanged = { newCount ->
                             onRecurrenceDetailChanged(recurrenceState.copy(everyNWeeks = newCount))
                         },
-                        isError = showValidationErrors && !isValidPositiveInt(recurrenceState.everyNWeeks)
+                        isError = shouldShowValidationErrors && !isValidPositiveInt(recurrenceState.everyNWeeks)
                     )
                 }
 
@@ -196,8 +195,8 @@ private fun RecurrenceDetail(
                             onRecurrenceDetailChanged(recurrenceState.copy(dayOfMonth = newDay))
                         },
                         isMonthIntervalError =
-                        showValidationErrors && !isValidPositiveInt(recurrenceState.everyNMonths),
-                        isDayOfMonthError = showValidationErrors && !isValidDayOfMonth(recurrenceState.dayOfMonth)
+                        shouldShowValidationErrors && !isValidPositiveInt(recurrenceState.everyNMonths),
+                        isDayOfMonthError = shouldShowValidationErrors && !isValidDayOfMonth(recurrenceState.dayOfMonth)
                     )
                 }
             }

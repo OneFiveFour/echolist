@@ -31,19 +31,17 @@ internal fun RecurrenceIntervalPicker(
             Surface(
                 onClick = { onIntervalSelected(interval) },
                 shape = EchoListTheme.shapes.small,
-                color = if (isSelected) {
-                    EchoListTheme.materialColors.primary
-                } else {
-                    EchoListTheme.materialColors.surfaceVariant
+                color = when {
+                    isSelected -> EchoListTheme.materialColors.primary
+                    else -> EchoListTheme.materialColors.surfaceVariant
                 }
             ) {
                 Text(
                     text = interval.fullLabel,
                     style = EchoListTheme.typography.labelMedium,
-                    color = if (isSelected) {
-                        EchoListTheme.materialColors.onPrimary
-                    } else {
-                        EchoListTheme.materialColors.onSurfaceVariant
+                    color = when {
+                        isSelected -> EchoListTheme.materialColors.onPrimary
+                        else -> EchoListTheme.materialColors.onSurfaceVariant
                     },
                     modifier = Modifier.padding(
                         horizontal = EchoListTheme.dimensions.l,

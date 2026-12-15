@@ -13,7 +13,9 @@ internal class NotificationAccount(private val storage: SecureStorage) : Notific
     private val migrationAccountId = Uuid.random().toString()
 
     override fun currentAccountId(): String? {
-        if (storage.get(StorageKeys.ACCESS_TOKEN) == null) return null
+        if (storage.get(StorageKeys.ACCESS_TOKEN) == null) {
+            return null
+        }
         return storage.get(StorageKeys.NOTIFICATION_ACCOUNT_ID) ?: migrationAccountId.also {
             storage.put(StorageKeys.NOTIFICATION_ACCOUNT_ID, it)
         }
