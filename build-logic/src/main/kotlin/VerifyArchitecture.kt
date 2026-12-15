@@ -3,20 +3,30 @@ import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.MapProperty
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.workers.WorkerExecutor
+import javax.inject.Inject
 
-abstract class VerifyArchitecture : DefaultTask() {
+abstract class VerifyArchitecture @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
     @get:Input
     abstract val dependencies: MapProperty<String, List<String>>
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val kotlinSources: ConfigurableFileCollection
+
+    @get:Classpath
+    abstract val kotlinParserClasspath: ConfigurableFileCollection
 
     @get:Internal
     abstract val repository: DirectoryProperty
@@ -27,14 +37,16 @@ abstract class VerifyArchitecture : DefaultTask() {
         val graph = dependencies.get()
         graph.forEach { (module, targets) ->
             targets.forEach { target ->
-                val allowed = when {
+                val isAllowed = when {
                     module.startsWith(":features:") -> target.startsWith(":core:")
                     module.startsWith(":core:") -> target.startsWith(":core:")
                     module == ":app" -> target.startsWith(":core:") || target.startsWith(":features:")
                     module.startsWith(":apps:") -> target == ":app" || target.startsWith(":core:")
                     else -> false
                 }
-                if (!allowed) failures += "Forbidden project dependency: $module -> $target"
+                if (!isAllowed) {
+                    failures += "Forbidden project dependency: $module -> $target"
+                }
             }
         }
         val visited = mutableSetOf<String>()
@@ -44,7 +56,9 @@ abstract class VerifyArchitecture : DefaultTask() {
                 failures += "Dependency cycle: ${(visiting + module).joinToString(" -> ")}"
                 return
             }
-            if (!visited.add(module)) return
+            if (!visited.add(module)) {
+                return
+            }
             visiting += module
             graph[module].orEmpty().forEach(::visit)
             visiting -= module
@@ -81,7 +95,16 @@ abstract class VerifyArchitecture : DefaultTask() {
                 }
             }
         }
-        if (failures.isNotEmpty()) throw GradleException(failures.joinToString("\n"))
+        if (failures.isNotEmpty()) {
+            throw GradleException(failures.joinToString("\n"))
+        }
+        val styleChecks = workers.classLoaderIsolation { classpath.from(kotlinParserClasspath) }
+        styleChecks.submit(CheckKotlinSourceStyle::class.java) {
+            repository.set(this@VerifyArchitecture.repository)
+            sources.from(kotlinSources)
+        }
+        styleChecks.await()
+
         logger.lifecycle("Architecture verified: ${graph.size} projects, ${sources.files.size} production Kotlin files.")
     }
 

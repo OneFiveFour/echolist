@@ -57,7 +57,7 @@ platform apps ------------------> core (platform integration only)
 - `ui` depends on domain contracts, not data implementations. `data` implements domain contracts; `di` connects both.
 - Domain packages do not import Compose, platform UI, Koin, Ktor, SQLDelight, generated protocol messages, `data`, `di` or `ui`.
 - Feature implementation types are `internal`. Runtime dependencies use `implementation`; dependencies appearing in public entrypoints use `api` where needed.
-- `verifyArchitecture` checks Gradle project dependencies, cycles and production import boundaries. It is attached to root `check` and release validation. Kotlin visibility provides an additional boundary.
+- `verifyArchitecture` checks Gradle project dependencies, cycles, production import boundaries and Kotlin conditional and Boolean naming rules in production code and tests. It is attached to root `check` and release validation. Kotlin visibility provides an additional boundary. The Boolean naming check uses explicit types and source-level inference for common Kotlin, Compose and Kotest patterns. It does not resolve every inferred type from external APIs or generic calls.
 
 Principal core dependencies:
 

@@ -19,7 +19,9 @@ kotlin {
     wasmJs { browser() }
     sourceSets {
         all {
-            if (name.endsWith("Test")) languageSettings.optIn("io.kotest.common.ExperimentalKotest")
+            if (name.endsWith("Test")) {
+                languageSettings.optIn("io.kotest.common.ExperimentalKotest")
+            }
         }
         commonTest.dependencies {
             implementation(catalog.findLibrary("kotlin-test").get())
