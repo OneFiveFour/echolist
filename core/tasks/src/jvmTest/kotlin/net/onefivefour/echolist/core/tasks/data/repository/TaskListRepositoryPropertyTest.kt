@@ -107,7 +107,7 @@ class TaskListRepositoryPropertyTest : FunSpec({
         override suspend fun listTaskLists(request: ListTaskListsRequest): ListTaskListsResponse =
             throw exception
         override suspend fun listMainTasksSummary(
-            request: tasks.v1.ListMainTaskPeekReqeust
+            request: tasks.v1.ListMainTaskPeekRequest
         ): tasks.v1.ListMainTaskPeekResponse = throw exception
         override suspend fun listUpcomingMainTasks(
             request: tasks.v1.ListUpcomingMainTasksRequest

@@ -11,7 +11,7 @@ import tasks.v1.MainTaskPeek as ProtoMainTasksSummary
 
 class MainTasksSummaryMapperTest : FunSpec({
     test("maps peek entries preserving server order and grouping") {
-        val response = ListMainTasksSummaryResponse(
+        val response = ListMainTaskPeekResponse(
             tasks = listOf(
                 ProtoMainTasksSummary(
                     main_task_id = "task-2",
@@ -43,7 +43,7 @@ class MainTasksSummaryMapperTest : FunSpec({
     }
 
     test("maps an empty response to an empty list") {
-        TaskListMapper.toDomain(ListMainTasksSummaryResponse()) shouldBe emptyList()
+        TaskListMapper.toDomain(ListMainTaskPeekResponse()) shouldBe emptyList()
     }
 
     test("rejects non-empty invalid due dates") {
