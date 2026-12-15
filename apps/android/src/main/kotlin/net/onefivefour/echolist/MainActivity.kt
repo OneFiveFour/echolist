@@ -30,28 +30,28 @@ class MainActivity : ComponentActivity() {
 
     private val permissionBridge: PermissionResultBridge by inject()
 
-    private var showRationaleDialog by mutableStateOf(false)
-    private var showSettingsDialog by mutableStateOf(false)
-    private var awaitingSettingsReturn by mutableStateOf(false)
+    private var shouldShowRationaleDialog by mutableStateOf(false)
+    private var shouldShowSettingsDialog by mutableStateOf(false)
+    private var isAwaitingSettingsReturn by mutableStateOf(false)
     private var deepLink by mutableStateOf<DeepLink?>(null)
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            permissionBridge.deliverResult(true)
-        } else {
-            // Check if permanently denied (shouldShowRationale is false after denial)
-            val permanentlyDenied = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                !ActivityCompat.shouldShowRequestPermissionRationale(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                )
+    ) { isGranted ->
+        when {
+            isGranted -> permissionBridge.deliverResult(true)
+            else -> {
+                // Check if permanently denied (shouldShowRationale is false after denial)
+                val isPermanentlyDenied = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !ActivityCompat.shouldShowRequestPermissionRationale(
+                        this,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    )
 
-            if (permanentlyDenied) {
-                showSettingsDialog = true
-            } else {
-                permissionBridge.deliverResult(false)
+                when {
+                    isPermanentlyDenied -> shouldShowSettingsDialog = true
+                    else -> permissionBridge.deliverResult(false)
+                }
             }
         }
     }
@@ -60,20 +60,20 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
 
-        deepLink = if (savedInstanceState == null) {
-            DeepLinkIntents.parse(intent)
-        } else {
-            savedInstanceState.getString(STATE_DEEP_LINK)?.let(DeepLinkIntents::parse)
+        deepLink = when {
+            savedInstanceState == null -> DeepLinkIntents.parse(intent)
+            else -> savedInstanceState.getString(STATE_DEEP_LINK)?.let(DeepLinkIntents::parse)
         }
 
         setContent {
-            val systemBarStyle = if (isSystemInDarkTheme()) {
-                SystemBarStyle.dark(scrim = Color.TRANSPARENT)
-            } else {
-                SystemBarStyle.light(
-                    scrim = Color.TRANSPARENT,
-                    darkScrim = Color.TRANSPARENT
-                )
+            val systemBarStyle = when {
+                isSystemInDarkTheme() -> SystemBarStyle.dark(scrim = Color.TRANSPARENT)
+                else -> {
+                    SystemBarStyle.light(
+                        scrim = Color.TRANSPARENT,
+                        darkScrim = Color.TRANSPARENT
+                    )
+                }
             }
 
             enableEdgeToEdge(
@@ -93,29 +93,29 @@ class MainActivity : ComponentActivity() {
                 onDeepLinkConsumed = { deepLink = null }
             ) {
                 // Rationale dialog — explains why notifications are needed
-                if (showRationaleDialog) {
+                if (shouldShowRationaleDialog) {
                     NotificationRationaleDialog(
                         onConfirm = {
-                            showRationaleDialog = false
+                            shouldShowRationaleDialog = false
                             launchPermissionRequest()
                         },
                         onDismiss = {
-                            showRationaleDialog = false
+                            shouldShowRationaleDialog = false
                             permissionBridge.deliverResult(false)
                         }
                     )
                 }
 
                 // Settings redirect dialog — user permanently denied permission
-                if (showSettingsDialog) {
+                if (shouldShowSettingsDialog) {
                     NotificationSettingsDialog(
                         onOpenSettings = {
-                            showSettingsDialog = false
-                            awaitingSettingsReturn = true
+                            shouldShowSettingsDialog = false
+                            isAwaitingSettingsReturn = true
                             openAppNotificationSettings()
                         },
                         onDismiss = {
-                            showSettingsDialog = false
+                            shouldShowSettingsDialog = false
                             permissionBridge.deliverResult(false)
                         }
                     )
@@ -138,15 +138,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // After returning from app notification settings, check if permission was granted
-        if (awaitingSettingsReturn) {
-            awaitingSettingsReturn = false
+        if (isAwaitingSettingsReturn) {
+            isAwaitingSettingsReturn = false
             val isLessThanSdk33 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-            val granted = isLessThanSdk33 ||
+            val isGranted = isLessThanSdk33 ||
                 ContextCompat.checkSelfPermission(
                     this,
                     Manifest.permission.POST_NOTIFICATIONS
                 ) == PackageManager.PERMISSION_GRANTED
-            permissionBridge.deliverResult(granted)
+            permissionBridge.deliverResult(isGranted)
         }
     }
 
@@ -179,16 +179,15 @@ class MainActivity : ComponentActivity() {
         )
 
         when {
-            shouldShowRationale -> showRationaleDialog = true
+            shouldShowRationale -> shouldShowRationaleDialog = true
             else -> launchPermissionRequest()
         }
     }
 
     private fun launchPermissionRequest() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            permissionBridge.deliverResult(true)
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else -> permissionBridge.deliverResult(true)
         }
     }
 

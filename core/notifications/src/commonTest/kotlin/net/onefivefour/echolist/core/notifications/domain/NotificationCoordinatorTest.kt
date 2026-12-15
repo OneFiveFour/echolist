@@ -79,9 +79,9 @@ class NotificationCoordinatorTest : FunSpec({
     test("preview respects permission and disabled reminders") {
         val fixture = ReminderFixture()
         fixture.coordinator.synchronize { Result.success(listOf(fixture.task("2026-10-23"))) }
-        fixture.permission = false
+        fixture.hasPermission = false
         fixture.coordinator.preview("task") shouldBe false
-        fixture.permission = true
+        fixture.hasPermission = true
         fixture.coordinator.setEnabled("task", false)
         fixture.coordinator.preview("task") shouldBe false
         fixture.platform.shown.size shouldBe 0
@@ -169,11 +169,11 @@ class NotificationCoordinatorTest : FunSpec({
 
     test("denied permission keeps an occurrence pending until permission is restored") {
         val fixture = ReminderFixture()
-        fixture.permission = false
+        fixture.hasPermission = false
         fixture.coordinator.synchronize { Result.success(listOf(fixture.task("2026-10-20"))) }
         fixture.platform.shown.size shouldBe 0
         fixture.store.state.reminders.single().deliveredDates shouldBe emptySet()
-        fixture.permission = true
+        fixture.hasPermission = true
         fixture.coordinator.restore()
         fixture.platform.shown.size shouldBe 1
     }
@@ -254,7 +254,7 @@ class NotificationCoordinatorTest : FunSpec({
         fixture.instant = Instant.parse("2026-10-21T12:00:00Z")
         fixture.coordinator.deliver("account", "task", "2026-10-21")
         fixture.platform.shown.size shouldBe 0
-        fixture.background.stopped shouldBe true
+        fixture.background.isStopped shouldBe true
     }
 
     test("account changes reject old responses and isolate preferences for identical task IDs") {
@@ -353,19 +353,21 @@ private class RecordingReminderPlatform : ReminderPlatform {
         dismissed.add(reminder)
     }
     override suspend fun show(reminder: Reminder): Boolean {
-        if (canShow) shown.add(reminder)
+        if (canShow) {
+            shown.add(reminder)
+        }
         return canShow
     }
 }
 
 private class FakeReminderBackground : ReminderBackgroundScheduler {
-    var stopped = false
+    var isStopped = false
     override fun start() {
-        stopped = false
+        isStopped = false
     }
     override fun requestSync() = Unit
     override fun stop() {
-        stopped = true
+        isStopped = true
     }
 }
 
@@ -376,13 +378,13 @@ private class ReminderFixture {
     var instant = Instant.parse("2026-10-20T12:00:00Z")
     var zone: TimeZone = TimeZone.UTC
     var account: String? = "account"
-    var permission = true
+    var hasPermission = true
     val coordinator = newCoordinator()
     fun newCoordinator() = NotificationCoordinator(
         store,
         platform,
         object : NotificationPermissionChecker {
-            override suspend fun isGranted() = permission
+            override suspend fun isGranted() = hasPermission
         },
         NotificationAccountProvider { account },
         background,

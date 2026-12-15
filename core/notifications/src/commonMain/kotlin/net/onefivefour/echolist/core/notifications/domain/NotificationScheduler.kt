@@ -6,7 +6,7 @@ package net.onefivefour.echolist.core.notifications.domain
  */
 interface NotificationScheduler {
     /** Device-local preference; independent of recurrence and the backend task payload. */
-    suspend fun setEnabled(taskId: String, enabled: Boolean) {}
+    suspend fun setEnabled(taskId: String, isEnabled: Boolean) {}
 
     /** A policy observation may be stale; persistent implementations check their authoritative state first. */
     suspend fun cancelWhenIneligible(taskId: String) = cancel(taskId)

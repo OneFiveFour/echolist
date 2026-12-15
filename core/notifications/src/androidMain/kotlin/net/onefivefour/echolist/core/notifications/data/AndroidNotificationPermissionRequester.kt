@@ -27,7 +27,9 @@ class AndroidNotificationPermissionRequester(
         }
 
         // Already granted — no need to ask
-        if (isGranted()) return true
+        if (isGranted()) {
+            return true
+        }
 
         // Delegate to the Activity via the bridge.
         // The Activity will determine the right UI to show (rationale, system dialog, or settings).

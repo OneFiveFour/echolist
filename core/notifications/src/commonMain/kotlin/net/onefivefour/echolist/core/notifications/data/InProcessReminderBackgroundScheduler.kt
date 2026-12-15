@@ -22,16 +22,20 @@ internal class InProcessReminderBackgroundScheduler(
     private var job: Job? = null
 
     override fun start() {
-        if (job?.isActive == true) return
+        if (job?.isActive == true) {
+            return
+        }
         job = scope.launch {
             var syncedDay = ""
             while (true) {
                 try {
                     restore()
                     val today = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()
-                    val requested = requests.tryReceive().isSuccess
-                    if (requested || syncedDay != today) {
-                        if (sync().isSuccess) syncedDay = today
+                    val hasRequestedSync = requests.tryReceive().isSuccess
+                    if (hasRequestedSync || syncedDay != today) {
+                        if (sync().isSuccess) {
+                            syncedDay = today
+                        }
                     }
                 } catch (error: CancellationException) {
                     throw error

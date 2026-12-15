@@ -9,8 +9,13 @@ internal data class ReminderPreview(val reminders: List<Reminder>, val reminder:
             taskId: String,
             task: UpcomingReminder?
         ): ReminderPreview? {
-            if (task != null && (task.taskId != taskId || task.taskListId.isBlank())) return null
-            val records = if (task == null) reminders else ReminderReconciler.merge(reminders, account, listOf(task))
+            if (task != null && (task.taskId != taskId || task.taskListId.isBlank())) {
+                return null
+            }
+            val records = when {
+                task == null -> reminders
+                else -> ReminderReconciler.merge(reminders, account, listOf(task))
+            }
             val reminder = records.firstOrNull {
                 it.accountId == account && it.taskId == taskId && it.isActive
             } ?: return null

@@ -14,12 +14,13 @@ internal class ReminderRefreshWorker(context: Context, parameters: WorkerParamet
         val coordinator = koin.get<NotificationCoordinator>()
         coordinator.refreshSession()
         val outcome = koin.get<NotificationSyncHandler>().synchronize()
-        if (outcome.isSuccess) {
-            Result.success()
-        } else {
-            coordinator.refreshSession()
-            coordinator.restore()
-            Result.retry()
+        when {
+            outcome.isSuccess -> Result.success()
+            else -> {
+                coordinator.refreshSession()
+                coordinator.restore()
+                Result.retry()
+            }
         }
     } catch (error: CancellationException) {
         throw error

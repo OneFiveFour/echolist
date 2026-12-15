@@ -13,5 +13,5 @@ internal class PersistentNotificationScheduler(
 
     override suspend fun cancelWhenIneligible(taskId: String) = coordinator.cancelWhenIneligible(taskId)
 
-    override suspend fun setEnabled(taskId: String, enabled: Boolean) = coordinator.setEnabled(taskId, enabled)
+    override suspend fun setEnabled(taskId: String, isEnabled: Boolean) = coordinator.setEnabled(taskId, isEnabled)
 }

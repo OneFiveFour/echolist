@@ -21,10 +21,9 @@ class TaskReminderReceiver : BroadcastReceiver() {
         val result = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                if (account == null || task == null || date == null) {
-                    AndroidReminderBackgroundScheduler(context).enqueueRefresh().await()
-                } else {
-                    GlobalContext.get().get<NotificationCoordinator>().deliver(account, task, date)
+                when {
+                    account == null || task == null || date == null -> AndroidReminderBackgroundScheduler(context).enqueueRefresh().await()
+                    else -> GlobalContext.get().get<NotificationCoordinator>().deliver(account, task, date)
                 }
             } catch (_: Exception) {
                 Log.w("EchoListReminders", "Unable to deliver reminder; background reconciliation will retry")

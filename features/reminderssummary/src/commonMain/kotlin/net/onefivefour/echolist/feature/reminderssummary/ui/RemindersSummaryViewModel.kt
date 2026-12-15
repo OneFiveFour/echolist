@@ -45,7 +45,9 @@ internal class RemindersSummaryViewModel(
     }
 
     fun load() {
-        if (uiState.value.currentlyChangingTaskIds.isNotEmpty()) return
+        if (uiState.value.currentlyChangingTaskIds.isNotEmpty()) {
+            return
+        }
         uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             try {
@@ -78,10 +80,9 @@ internal class RemindersSummaryViewModel(
                 notifications.setEnabled(taskId, isEnabled)
                 uiState.update { current ->
                     current.copy(
-                        enabledTaskIds = if (isEnabled) {
-                            current.enabledTaskIds + taskId
-                        } else {
-                            current.enabledTaskIds - taskId
+                        enabledTaskIds = when {
+                            isEnabled -> current.enabledTaskIds + taskId
+                            else -> current.enabledTaskIds - taskId
                         }
                     )
                 }

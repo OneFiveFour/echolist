@@ -19,11 +19,15 @@ class AndroidNotificationPermissionChecker(
     private val context: Context
 ) : NotificationPermissionChecker {
     override suspend fun isGranted(): Boolean {
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            return false
+        }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = manager.getNotificationChannel(AndroidReminderPlatform.CHANNEL)
-            if (channel?.importance == NotificationManager.IMPORTANCE_NONE) return false
+            if (channel?.importance == NotificationManager.IMPORTANCE_NONE) {
+                return false
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             return ContextCompat.checkSelfPermission(

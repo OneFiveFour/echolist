@@ -68,9 +68,13 @@ internal class AndroidReminderPlatform(private val context: Context) : ReminderP
                 )
             )
             val channel = notifications.getNotificationChannel(CHANNEL)
-            if (channel.importance == NotificationManager.IMPORTANCE_NONE) return false
+            if (channel.importance == NotificationManager.IMPORTANCE_NONE) {
+                return false
+            }
         }
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            return false
+        }
         val done = Intent(context, TaskDoneReceiver::class.java).apply {
             action = TaskDoneReceiver.ACTION_MARK_DONE
             data = identity("done", reminder)
@@ -96,7 +100,7 @@ internal class AndroidReminderPlatform(private val context: Context) : ReminderP
         val publicVersion = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("EchoList")
             .setContentText("You have a task reminder").build()
-        val sameOccurrence = notifications.activeNotifications.any {
+        val isSameOccurrence = notifications.activeNotifications.any {
             it.tag == reminder.key && it.id == 0 && it.notification.extras.getString(DUE_MARKER) == reminder.dueDate
         }
         val notification = NotificationCompat.Builder(context, CHANNEL)
@@ -104,7 +108,7 @@ internal class AndroidReminderPlatform(private val context: Context) : ReminderP
             .setContentTitle(reminder.title.take(100)).setContentText(reminder.body.take(300))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicVersion)
             .setContentIntent(openPending)
-            .setAutoCancel(true).setOnlyAlertOnce(sameOccurrence).setGroup("echolist_task_reminders")
+            .setAutoCancel(true).setOnlyAlertOnce(isSameOccurrence).setGroup("echolist_task_reminders")
             .addExtras(Bundle().apply { putString(DUE_MARKER, reminder.dueDate) })
             .addAction(android.R.drawable.checkbox_on_background, "Done", donePending).build()
         return try {

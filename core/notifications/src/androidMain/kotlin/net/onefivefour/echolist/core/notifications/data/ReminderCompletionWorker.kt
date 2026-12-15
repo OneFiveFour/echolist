@@ -18,20 +18,26 @@ internal class ReminderCompletionWorker(context: Context, parameters: WorkerPara
             val list = inputData.getString("list") ?: return Result.failure()
             val date = inputData.getString("date") ?: return Result.failure()
             val koin = GlobalContext.get()
-            if (!koin.get<NotificationCoordinator>().isCurrentOccurrence(account, task, date)) {
-                Log.i("EchoListReminders", "Task completion skipped: account or occurrence changed")
-                Result.success()
-            } else {
-                val outcome = koin.get<TaskCompletionHandler>().completeOccurrence(list, task, date)
-                if (outcome.isSuccess) {
-                    Log.i("EchoListReminders", "Task completion handler succeeded")
+            when {
+                !koin.get<NotificationCoordinator>().isCurrentOccurrence(account, task, date) -> {
+                    Log.i("EchoListReminders", "Task completion skipped: account or occurrence changed")
                     Result.success()
-                } else {
-                    Log.w(
-                        "EchoListReminders",
-                        "Task completion failed; retrying (${outcome.exceptionOrNull()?.javaClass?.simpleName})"
-                    )
-                    Result.retry()
+                }
+                else -> {
+                    val outcome = koin.get<TaskCompletionHandler>().completeOccurrence(list, task, date)
+                    when {
+                        outcome.isSuccess -> {
+                            Log.i("EchoListReminders", "Task completion handler succeeded")
+                            Result.success()
+                        }
+                        else -> {
+                            Log.w(
+                                "EchoListReminders",
+                                "Task completion failed; retrying (${outcome.exceptionOrNull()?.javaClass?.simpleName})"
+                            )
+                            Result.retry()
+                        }
+                    }
                 }
             }
         } catch (error: CancellationException) {

@@ -231,6 +231,6 @@ private class TaskReminderFixture {
         ) =
             coordinator.schedule(taskId, taskListId, title, body, dueDateIso)
         override suspend fun cancel(taskId: String) = coordinator.cancel(taskId)
-        override suspend fun setEnabled(taskId: String, enabled: Boolean) = coordinator.setEnabled(taskId, enabled)
+        override suspend fun setEnabled(taskId: String, isEnabled: Boolean) = coordinator.setEnabled(taskId, isEnabled)
     }
 }

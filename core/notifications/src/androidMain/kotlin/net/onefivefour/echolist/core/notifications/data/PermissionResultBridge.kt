@@ -19,7 +19,7 @@ class PermissionResultBridge {
     /**
      * Called by the requester. Suspends until the Activity handles the permission flow.
      *
-     * @return true if permission was ultimately granted, false otherwise.
+     * @return true if permission was ultimately isGranted, false otherwise.
      */
     suspend fun awaitPermission(): Boolean {
         val deferred = CompletableDeferred<Boolean>()
@@ -31,8 +31,8 @@ class PermissionResultBridge {
     /**
      * Called by the Activity after the permission result is known.
      */
-    fun deliverResult(granted: Boolean) {
-        pendingResult?.complete(granted)
+    fun deliverResult(isGranted: Boolean) {
+        pendingResult?.complete(isGranted)
         pendingResult = null
     }
 

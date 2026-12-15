@@ -111,7 +111,7 @@ class RemindersSummaryViewModelTest : FunSpec({
     test("denied system permission keeps the preference enabled and shows a useful message") {
         runTest(dispatcher) {
             val fixture = NotificationFixture()
-            fixture.permissionGranted = false
+            fixture.isPermissionGranted = false
             val vm = fixture.viewModel()
             advanceUntilIdle()
             vm.setEnabled("task", true)
@@ -133,7 +133,7 @@ class RemindersSummaryViewModelTest : FunSpec({
             vm.load()
             advanceUntilIdle()
             vm.uiState.value.error shouldBe null
-            fixture.failWrites = true
+            fixture.shouldFailWrites = true
             vm.setEnabled("task", false)
             advanceUntilIdle()
             vm.uiState.value.error shouldBe NotificationError.Save
@@ -168,20 +168,20 @@ private class NotificationFixture {
         override suspend fun deleteTaskList(taskListId: String): Result<Unit> = error("Unexpected delete")
     }
     var snapshot = ReminderState()
-    var failWrites = false
-    var permissionGranted = true
+    var shouldFailWrites = false
+    var isPermissionGranted = true
     var permissionRequests = 0
     var syncCount = 0
     val scheduled = mutableMapOf<String, Reminder>()
     val dismissed = mutableListOf<String>()
     val permission = object : NotificationPermissionChecker {
-        override suspend fun isGranted() = permissionGranted
+        override suspend fun isGranted() = isPermissionGranted
     }
     val coordinator = NotificationCoordinator(
         object : ReminderStore {
             override suspend fun read() = snapshot
             override suspend fun write(state: ReminderState) {
-                check(!failWrites) { "Storage unavailable" }
+                check(!shouldFailWrites) { "Storage unavailable" }
                 snapshot = state
             }
         },
@@ -214,7 +214,7 @@ private class NotificationFixture {
             object : NotificationPermissionRequester {
                 override suspend fun request(): Boolean {
                     permissionRequests++
-                    return permissionGranted
+                    return isPermissionGranted
                 }
             },
             NotificationSyncHandler {

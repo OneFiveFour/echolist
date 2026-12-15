@@ -16,7 +16,9 @@ import net.onefivefour.echolist.core.notifications.domain.reminderKey
 /** The persistent worker survives process death and waits for connectivity. */
 class TaskDoneReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_MARK_DONE) return
+        if (intent.action != ACTION_MARK_DONE) {
+            return
+        }
         val account = intent.getStringExtra(TaskReminderReceiver.EXTRA_ACCOUNT_ID)
         val date = intent.getStringExtra(TaskReminderReceiver.EXTRA_DUE_DATE)
         val task = intent.getStringExtra(EXTRA_TASK_ID)

@@ -60,11 +60,12 @@ internal object ReminderReconciler {
     ): ReminderChanges {
         val removed = mutableListOf<Reminder>()
         val retained = reminders.map {
-            if (shouldRemove(it)) {
-                removed.add(it)
-                it.copy(isActive = false)
-            } else {
-                it
+            when {
+                shouldRemove(it) -> {
+                    removed.add(it)
+                    it.copy(isActive = false)
+                }
+                else -> it
             }
         }
         return ReminderChanges(merge(retained, account, tasks), removed)

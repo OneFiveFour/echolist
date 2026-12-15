@@ -37,7 +37,9 @@ class NotificationCoordinator(
             pendingMutations--
             val state = store.read()
             store.write(state.copy(revision = state.revision + 1))
-            if (pendingMutations == 0) restoreLocked()
+            if (pendingMutations == 0) {
+                restoreLocked()
+            }
         }
         backgroundScheduler.requestSync()
     }
@@ -68,12 +70,12 @@ class NotificationCoordinator(
         store.read().preferences[reminderKey(account, taskId)] ?: true
     }
 
-    suspend fun setEnabled(taskId: String, enabled: Boolean): Unit = mutex.withLock {
+    suspend fun setEnabled(taskId: String, isEnabled: Boolean): Unit = mutex.withLock {
         val account = accounts.currentAccountId() ?: return@withLock
         val state = store.read()
         val key = reminderKey(account, taskId)
-        store.write(state.copy(preferences = state.preferences + (key to enabled), revision = state.revision + 1))
-        if (!enabled) {
+        store.write(state.copy(preferences = state.preferences + (key to isEnabled), revision = state.revision + 1))
+        if (!isEnabled) {
             state.reminders.firstOrNull { it.key == key }?.let {
                 platform.cancelPending(it)
                 platform.dismiss(it)
@@ -90,7 +92,9 @@ class NotificationCoordinator(
     ): Unit = mutex.withLock {
         val account = accounts.currentAccountId() ?: return@withLock
         val state = store.read()
-        if (state.activeAccount != account || expectedAccount != account) return@withLock
+        if (state.activeAccount != account || expectedAccount != account) {
+            return@withLock
+        }
         val changes = ReminderReconciler.replaceTaskList(state.reminders, account, taskListId, tasks)
         changes.removed.forEach {
             platform.cancelPending(it)
@@ -107,7 +111,9 @@ class NotificationCoordinator(
         mutex.withLock {
             val account = accounts.currentAccountId() ?: return@withLock
             val state = store.read()
-            if (state.activeAccount != account) return@withLock
+            if (state.activeAccount != account) {
+                return@withLock
+            }
             val records = state.reminders.toMutableList()
             val old = records.firstOrNull { it.key == reminderKey(account, taskId) }
             if (old != null) {
@@ -139,7 +145,12 @@ class NotificationCoordinator(
         platform.dismiss(old)
         store.write(
             state.copy(
-                reminders = state.reminders.map { if (it.key == old.key) it.copy(isActive = false) else it },
+                reminders = state.reminders.map {
+                    when {
+                        it.key == old.key -> it.copy(isActive = false)
+                        else -> it
+                    }
+                },
                 revision = state.revision + 1
             )
         )
@@ -168,19 +179,26 @@ class NotificationCoordinator(
         resolve: (suspend () -> Result<UpcomingReminder?>)? = null
     ): Boolean {
         val snapshot = mutex.withLock {
-            if (pendingMutations != 0) return false
+            if (pendingMutations != 0) {
+                return false
+            }
             val state = store.read()
-            if (state.activeAccount == null || state.activeAccount != accounts.currentAccountId()) return false
+            if (state.activeAccount == null || state.activeAccount != accounts.currentAccountId()) {
+                return false
+            }
             state
         }
         // Network access runs outside the coordinator lock. Reject stale responses below.
-        val task = if (resolve != null) {
-            resolve().getOrElse {
-                if (it is CancellationException) throw it
-                return false
-            } ?: return false
-        } else {
-            null
+        val task = when {
+            resolve != null -> {
+                resolve().getOrElse {
+                    if (it is CancellationException) {
+                        throw it
+                    }
+                    return false
+                } ?: return false
+            }
+            else -> null
         }
         return mutex.withLock {
             val state = store.read()
@@ -224,51 +242,54 @@ class NotificationCoordinator(
             store.read()
         }
         val account = snapshot.activeAccount
-        if (account == null) {
-            Result.success(Unit)
-        } else {
-            // The backend excludes completed tasks. Fetch the complete open-task snapshot, including
-            // backdated tasks created on another device before our last successful synchronization.
-            // A moving "today"/checkpoint cutoff cannot discover those tasks reliably.
-            val todayUtc = clock.todayIn(TimeZone.UTC)
-            val from = LocalDate(0, 1, 1)
-            val response = fetch(from)
-            response.fold(
-                onSuccess = { tasks ->
-                    mutex.withLock {
-                        val state = store.read()
-                        check(
-                            accounts.currentAccountId() == account && state.activeAccount == account &&
-                                state.revision == snapshot.revision && pendingMutations == 0
-                        ) {
-                            "Notification state changed during synchronization"
-                        }
-                        val changes = ReminderReconciler.replaceSnapshot(state.reminders, account, tasks, from)
-                        // Keep already displayed reminders until the user handles them.
-                        changes.removed.forEach { platform.cancelPending(it) }
-                        store.write(
-                            state.copy(
-                                reminders = changes.reminders,
-                                syncDates = state.syncDates + (account to todayUtc.toString()),
-                                lastSuccessUtc = state.lastSuccessUtc + (account to clock.now().toString()),
-                                lastError = null,
-                                revision = state.revision + 1
+        when {
+            account == null -> Result.success(Unit)
+            else -> {
+                // The backend excludes completed tasks. Fetch the complete open-task snapshot, including
+                // backdated tasks created on another device before our last successful synchronization.
+                // A moving "today"/checkpoint cutoff cannot discover those tasks reliably.
+                val todayUtc = clock.todayIn(TimeZone.UTC)
+                val from = LocalDate(0, 1, 1)
+                val response = fetch(from)
+                response.fold(
+                    onSuccess = { tasks ->
+                        mutex.withLock {
+                            val state = store.read()
+                            check(
+                                accounts.currentAccountId() == account && state.activeAccount == account &&
+                                    state.revision == snapshot.revision && pendingMutations == 0
+                            ) {
+                                "Notification state changed during synchronization"
+                            }
+                            val changes = ReminderReconciler.replaceSnapshot(state.reminders, account, tasks, from)
+                            // Keep already displayed reminders until the user handles them.
+                            changes.removed.forEach { platform.cancelPending(it) }
+                            store.write(
+                                state.copy(
+                                    reminders = changes.reminders,
+                                    syncDates = state.syncDates + (account to todayUtc.toString()),
+                                    lastSuccessUtc = state.lastSuccessUtc + (account to clock.now().toString()),
+                                    lastError = null,
+                                    revision = state.revision + 1
+                                )
                             )
-                        )
-                        restoreLocked()
+                            restoreLocked()
+                        }
+                        Result.success(Unit)
+                    },
+                    onFailure = { error ->
+                        if (error is CancellationException) {
+                            throw error
+                        }
+                        mutex.withLock {
+                            val state = store.read()
+                            store.write(state.copy(lastError = "Notification synchronization failed"))
+                            restoreLocked() // Offline catch-up uses known reminders without deleting anything.
+                        }
+                        Result.failure(error)
                     }
-                    Result.success(Unit)
-                },
-                onFailure = { error ->
-                    if (error is CancellationException) throw error
-                    mutex.withLock {
-                        val state = store.read()
-                        store.write(state.copy(lastError = "Notification synchronization failed"))
-                        restoreLocked() // Offline catch-up uses known reminders without deleting anything.
-                    }
-                    Result.failure(error)
-                }
-            )
+                )
+            }
         }
     } catch (error: CancellationException) {
         throw error
@@ -277,10 +298,14 @@ class NotificationCoordinator(
     }
 
     private suspend fun restoreLocked() {
-        if (pendingMutations != 0) return
+        if (pendingMutations != 0) {
+            return
+        }
         val state = store.read()
         val account = accounts.currentAccountId()
-        if (account == null || state.activeAccount != account) return
+        if (account == null || state.activeAccount != account) {
+            return
+        }
         state.reminders
             .filter { it.accountId == account }
             .forEach { reminder ->
@@ -293,7 +318,9 @@ class NotificationCoordinator(
     }
 
     private suspend fun deliverLocked(state: ReminderState, reminder: Reminder) {
-        if (pendingMutations != 0) return
+        if (pendingMutations != 0) {
+            return
+        }
         if (!ReminderDeliveryPolicy.canDeliver(
                 state,
                 reminder,
@@ -302,17 +329,20 @@ class NotificationCoordinator(
         ) {
             return
         }
-        if (!permission.isGranted()) return // Keep the occurrence pending for permission restoration.
+        if (!permission.isGranted()) {
+            return
+        } // Keep the occurrence pending for permission restoration.
         if (platform.show(reminder)) {
             store.write(
                 state.copy(
                     reminders = state.reminders.map {
-                        if (it.key == reminder.key) {
-                            it.copy(
-                                deliveredDates = it.deliveredDates + reminder.dueDate
-                            )
-                        } else {
-                            it
+                        when {
+                            it.key == reminder.key -> {
+                                it.copy(
+                                    deliveredDates = it.deliveredDates + reminder.dueDate
+                                )
+                            }
+                            else -> it
                         }
                     }
                 )
