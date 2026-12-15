@@ -10,9 +10,11 @@ import net.onefivefour.echolist.feature.browser.ui.CreateItemCallbacks
 
 @Composable
 internal fun PhoneBrowserNavigation(
-    createItemCallbacks: CreateItemCallbacks,
+    createItemCallbacks: CreateItemCallbacks?,
     navToTasksSummary: () -> Unit,
-    navToRemindersSummary: () -> Unit
+    navToRemindersSummary: () -> Unit,
+    onBrowse: () -> Unit = {},
+    isDueSelected: Boolean = false
 ) {
     Box(
         Modifier
@@ -21,7 +23,9 @@ internal fun PhoneBrowserNavigation(
         BottomNavigation(
             createItemCallbacks = createItemCallbacks,
             onOpenRemindersSummary = navToRemindersSummary,
-            navigateToTasksSummary = navToTasksSummary
+            navigateToTasksSummary = navToTasksSummary,
+            onBrowse = onBrowse,
+            isDueSelected = isDueSelected
         )
     }
 }

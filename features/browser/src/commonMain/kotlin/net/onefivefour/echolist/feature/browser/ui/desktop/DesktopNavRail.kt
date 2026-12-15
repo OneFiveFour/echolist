@@ -24,7 +24,6 @@ import net.onefivefour.echolist.feature.browser.resources.nav_browse
 import net.onefivefour.echolist.feature.browser.resources.nav_due
 import net.onefivefour.echolist.feature.browser.resources.nav_reminders
 import net.onefivefour.echolist.feature.browser.ui.BrowserNavButton
-import net.onefivefour.echolist.feature.browser.ui.BrowserUiState
 import net.onefivefour.echolist.feature.browser.ui.browserPreviewState
 import org.jetbrains.compose.resources.stringResource
 
@@ -33,8 +32,9 @@ internal fun DesktopNavRail(
     colors: ColorScheme,
     navToTasksSummary: () -> Unit,
     navToRemindersSummary: () -> Unit,
-    browserUiState: BrowserUiState,
-    onFolderClick: (String) -> Unit
+    onBrowse: () -> Unit = {},
+    isDueSelected: Boolean = false,
+    sidebarContent: @Composable () -> Unit = {}
 ) {
     Surface(
         color = colors.surface,
@@ -55,17 +55,16 @@ internal fun DesktopNavRail(
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_browse),
                 icon = Res.drawable.browser_browse,
-                isSelected = true,
+                isSelected = !isDueSelected,
                 isDesktop = true,
-                onClick = {}
+                onClick = onBrowse
             )
             Spacer(Modifier.height(EchoListTheme.dimensions.xs))
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_due),
                 icon = Res.drawable.browser_due,
-                isSelected = false,
+                isSelected = isDueSelected,
                 isDesktop = true,
-                // The badge stays hidden until the backend supplies a global due-task count.
                 onClick = navToTasksSummary
             )
             Spacer(Modifier.height(EchoListTheme.dimensions.xs))
@@ -78,10 +77,7 @@ internal fun DesktopNavRail(
             )
             Spacer(Modifier.height(EchoListTheme.dimensions.xxl))
 
-            DesktopBreadcrumbs(
-                breadcrumbs = browserUiState.breadcrumbs,
-                onFolderClick = onFolderClick
-            )
+            sidebarContent()
         }
     }
 }
@@ -93,9 +89,9 @@ private fun DesktopNavRailPreview() {
         DesktopNavRail(
             colors = EchoListTheme.materialColors,
             navToTasksSummary = {},
-            navToRemindersSummary = {},
-            browserUiState = browserPreviewState,
-            onFolderClick = {}
-        )
+            navToRemindersSummary = {}
+        ) {
+            DesktopBreadcrumbs(breadcrumbs = browserPreviewState.breadcrumbs, onFolderClick = {})
+        }
     }
 }

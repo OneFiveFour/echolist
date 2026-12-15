@@ -1,5 +1,18 @@
 <resources>
-    <string name="tasks_summary_title">Due</string>
-    <string name="tasks_summary_empty">No open tasks in this folder</string>
-    <string name="navigate_back">Navigate back</string>
+    <string name="tasks_summary_title">Due dates</string>
+    <string name="tasks_summary_scope">Across all folders</string>
+    <string name="tasks_summary_empty">No open tasks with a due date.</string>
+    <string name="tasks_summary_load_error">Couldn’t load due tasks.</string>
+    <string name="tasks_summary_completion_error">Couldn’t complete this task. Try again.</string>
+    <string name="tasks_summary_retry">Retry</string>
+    <string name="tasks_summary_root">Home</string>
+    <string name="tasks_summary_recurring">Recurring</string>
+    <string name="tasks_summary_complete">Complete %1$s</string>
+    <string name="tasks_summary_overdue">%1$s overdue</string>
+    <string name="tasks_summary_due_soon">%1$s due soon</string>
+    <string name="tasks_summary_upcoming">%1$s upcoming</string>
+    <string name="tasks_summary_due_status">%1$s · %2$s</string>
+    <string name="tasks_summary_status_overdue">Overdue</string>
+    <string name="tasks_summary_status_soon">Due soon</string>
+    <string name="tasks_summary_status_upcoming">Upcoming</string>
 </resources>

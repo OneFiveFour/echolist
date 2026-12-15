@@ -114,9 +114,15 @@ and use the same spacing and icon sizes in both presentations. `BrowserLayout`
 owns adaptive outer spacing and reserves scrollable space for floating actions. Empty loaded folders use the shared
 `EmptyFolderContent` illustration and explanation, with adaptive spacing and scrolling
 in short windows. It has no action of its own; items are created through the regular
-plus button and its folder/note/task-list menu. Loading and error states take precedence. Due opens the separate Tasks Summary screen for the current directory;
-Remind opens Reminders Summary. Tasks Summary owns its UI, ViewModel and tests,
-loads on entry without visibility/toggle state, and reuses TaskListRepository in core:tasks.
+plus button and its folder/note/task-list menu. Loading and error states take precedence. Due opens the cross-folder Due dates overview. It shares the browser’s adaptive navigation
+and uses the floating back action to return to the originating folder. Remind opens
+Reminders Summary. The Due dates overview groups open dated tasks by source list, shows
+each list’s folder path, and orders groups and rows by their earliest due date.
+The overview queries `core:tasks` for all dated tasks using the existing global RPC
+with an inclusive cutoff of 0000-01-01. It retrieves each matching task list once
+for its current tasks, name, and folder path. Completion refreshes the source list,
+checks the selected occurrence’s due date before writing, and uses the updated list
+from the server to reflect completion, auto-delete, and the next recurring occurrence.
 
 Folder creation and renaming share one ViewModel-owned inline editor, independent
 of loaded entries. Creation inserts a blank draft at the start of the folder grid,

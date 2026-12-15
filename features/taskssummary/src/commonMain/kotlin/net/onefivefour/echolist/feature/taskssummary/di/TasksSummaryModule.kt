@@ -5,5 +5,5 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val tasksSummaryModule = module {
-    viewModel { params -> TasksSummaryViewModel(parentDir = params.get(), taskListRepository = get()) }
+    viewModel { TasksSummaryViewModel(dueTasksRepository = get()) }
 }

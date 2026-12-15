@@ -1,13 +1,14 @@
 package net.onefivefour.echolist.feature.browser.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -62,7 +63,7 @@ internal fun BrowserNavButton(
         .height(EchoListTheme.dimensions.buttonMinHeight)
         .clip(EchoListTheme.shapes.medium)
         .background(containerColor)
-        .clickable(onClick = onClick)
+        .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
         .testTag("nav-$label")
 
     if (isDesktop) {

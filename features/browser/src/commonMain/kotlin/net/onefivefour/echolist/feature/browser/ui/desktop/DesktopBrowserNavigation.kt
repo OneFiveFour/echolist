@@ -14,19 +14,25 @@ import androidx.compose.foundation.layout.width
 
 @Composable
 internal fun DesktopBrowserNavigation(
-    browserUiState: BrowserUiState,
+    browserUiState: BrowserUiState?,
     navToTasksSummary: () -> Unit,
     navToRemindersSummary: () -> Unit,
-    onFolderClick: (String) -> Unit
+    onFolderClick: (String) -> Unit = {},
+    onBrowse: () -> Unit = {},
+    isDueSelected: Boolean = false
 ) {
     Row {
         DesktopNavRail(
             colors = EchoListTheme.materialColors,
             navToTasksSummary = navToTasksSummary,
             navToRemindersSummary = navToRemindersSummary,
-            browserUiState = browserUiState,
-            onFolderClick = onFolderClick
-        )
+            onBrowse = onBrowse,
+            isDueSelected = isDueSelected
+        ) {
+            if (browserUiState != null) {
+                DesktopBreadcrumbs(breadcrumbs = browserUiState.breadcrumbs, onFolderClick = onFolderClick)
+            }
+        }
         Box(
             Modifier
                 .width(EchoListTheme.dimensions.borderWidth)

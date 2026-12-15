@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 import net.onefivefour.echolist.feature.browser.ui.BrowserFeature
+import net.onefivefour.echolist.feature.browser.ui.DueNavigationFeature
 import net.onefivefour.echolist.feature.note.ui.NoteFeature
 import net.onefivefour.echolist.feature.reminderssummary.ui.RemindersSummaryFeature
 import net.onefivefour.echolist.feature.tasklist.ui.TaskListFeature
@@ -38,11 +39,14 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
             rememberViewModelStoreNavEntryDecorator()
         ),
         entryProvider = entryProvider {
-            entry<TasksSummaryRoute> { route ->
-                TasksSummaryFeature(
-                    parentDir = route.parentDir,
-                    onBack = { backStack.removeLastOrNull() }
-                )
+            entry<TasksSummaryRoute> {
+                val onBack: () -> Unit = { backStack.removeLastOrNull() }
+                DueNavigationFeature(
+                    onBrowse = onBack,
+                    navToRemindersSummary = { backStack.add(RemindersSummaryRoute) }
+                ) {
+                    TasksSummaryFeature(onBack = onBack)
+                }
             }
             entry<BrowserRoute> { browserRoute ->
                 BrowserFeature(
@@ -64,7 +68,7 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
             }
 
             entry<RemindersSummaryRoute> {
-                RemindersSummaryFeature()
+                RemindersSummaryFeature(onBack = { backStack.removeLastOrNull() })
             }
 
             entry<EditNoteRoute> { route ->

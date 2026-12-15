@@ -1,6 +1,7 @@
 package net.onefivefour.echolist.feature.reminderssummary.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagForDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgency
+import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
 import net.onefivefour.echolist.core.tasks.domain.model.DueDateUrgency
@@ -41,14 +43,23 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 @Composable
-fun RemindersSummaryFeature() {
+fun RemindersSummaryFeature(onBack: () -> Unit) {
     val viewModel = koinViewModel<RemindersSummaryViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    RemindersSummary(
-        state = state,
-        onToggle = viewModel::setEnabled,
-        onRetry = viewModel::load
-    )
+    val dimensions = EchoListTheme.dimensions
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().padding(bottom = dimensions.buttonMinHeight + dimensions.l * 2)) {
+            RemindersSummary(
+                state = state,
+                onToggle = viewModel::setEnabled,
+                onRetry = viewModel::load
+            )
+        }
+        ElBackButton(
+            onBack = onBack,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = dimensions.l, bottom = dimensions.l)
+        )
+    }
 }
 
 @Composable

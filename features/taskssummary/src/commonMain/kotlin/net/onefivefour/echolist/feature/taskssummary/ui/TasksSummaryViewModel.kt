@@ -6,14 +6,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.onefivefour.echolist.core.tasks.domain.model.MainTasksSummary
-import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
+import net.onefivefour.echolist.core.tasks.domain.model.DatedTask
+import net.onefivefour.echolist.core.tasks.domain.model.DueTaskGroup
+import net.onefivefour.echolist.core.tasks.domain.repository.DueTasksRepository
 
 internal class TasksSummaryViewModel(
-    private val parentDir: String,
-    private val taskListRepository: TaskListRepository
+    private val dueTasksRepository: DueTasksRepository
 ) : ViewModel() {
-
     val uiState: StateFlow<TasksSummaryUiState>
         field = MutableStateFlow(TasksSummaryUiState())
 
@@ -21,25 +20,49 @@ internal class TasksSummaryViewModel(
         load()
     }
 
+    fun retryLoad() {
+        if (uiState.value.hasLoadError) load()
+    }
+
     private fun load() {
-        uiState.update { it.copy(isLoading = true, error = null) }
+        uiState.update { it.copy(isLoading = true, hasLoadError = false) }
         viewModelScope.launch {
-            val result = taskListRepository.listMainTasksSummary(parentDir)
-            uiState.update { current ->
-                result.fold(
-                    onSuccess = { tasks ->
-                        current.copy(
-                            isLoading = false,
-                            groups = groupVisibleTasks(tasks),
-                            error = null
-                        )
+            val result = dueTasksRepository.listDueTasks()
+            uiState.update {
+                it.copy(
+                    isLoading = false,
+                    groups = result.getOrDefault(emptyList()).orderedByDueDate(),
+                    hasLoadError = result.isFailure
+                )
+            }
+        }
+    }
+
+    fun completeTask(taskListId: String, task: DatedTask) {
+        val current = uiState.value
+        if (taskListId in current.completingTaskIdsByList) return
+        if (current.groups.none { it.taskListId == taskListId && task in it.tasks }) return
+
+        uiState.update {
+            it.copy(
+                completingTaskIdsByList = it.completingTaskIdsByList + (taskListId to task.id),
+                failedTaskIdsByList = it.failedTaskIdsByList - taskListId
+            )
+        }
+        viewModelScope.launch {
+            val result = dueTasksRepository.completeTask(taskListId, task.id, task.dueDate)
+            uiState.update { state ->
+                val updatedGroup = result.getOrNull()
+                state.copy(
+                    groups = when (updatedGroup) {
+                        null -> state.groups
+                        else -> state.groups.map { if (it.taskListId == taskListId) updatedGroup else it }
+                            .orderedByDueDate()
                     },
-                    onFailure = { exception ->
-                        current.copy(
-                            isLoading = false,
-                            groups = emptyList(),
-                            error = exception.message
-                        )
+                    completingTaskIdsByList = state.completingTaskIdsByList - taskListId,
+                    failedTaskIdsByList = when {
+                        result.isFailure -> state.failedTaskIdsByList + (taskListId to task.id)
+                        else -> state.failedTaskIdsByList
                     }
                 )
             }
@@ -47,35 +70,5 @@ internal class TasksSummaryViewModel(
     }
 }
 
-/**
- * Groups summary entries by task list, preserving the server's grouping and order,
- * hides done tasks, and drops task lists that have no visible tasks left.
- */
-internal fun groupVisibleTasks(tasks: List<MainTasksSummary>): List<TasksSummaryGroup> {
-    val visible = tasks.filterNot { it.isDone }
-    val groups = mutableListOf<TasksSummaryGroup>()
-    val indexByListId = mutableMapOf<String, Int>()
-    for (task in visible) {
-        val row = TasksSummaryRow(
-            mainTaskId = task.mainTaskId,
-            description = task.description,
-            isDone = task.isDone,
-            dueDate = task.dueDate
-        )
-        val existingIndex = indexByListId[task.taskListId]
-        if (existingIndex == null) {
-            indexByListId[task.taskListId] = groups.size
-            groups.add(
-                TasksSummaryGroup(
-                    taskListId = task.taskListId,
-                    taskListName = task.taskListName,
-                    tasks = listOf(row)
-                )
-            )
-        } else {
-            val group = groups[existingIndex]
-            groups[existingIndex] = group.copy(tasks = group.tasks + row)
-        }
-    }
-    return groups
-}
+private fun List<DueTaskGroup>.orderedByDueDate(): List<DueTaskGroup> =
+    filter { it.tasks.isNotEmpty() }.sortedBy { it.tasks.first().dueDate }

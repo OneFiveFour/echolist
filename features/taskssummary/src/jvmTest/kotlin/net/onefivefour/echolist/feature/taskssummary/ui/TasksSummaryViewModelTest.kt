@@ -4,80 +4,87 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
-import net.onefivefour.echolist.core.tasks.domain.model.CreateTaskListParams
-import net.onefivefour.echolist.core.tasks.domain.model.MainTask
-import net.onefivefour.echolist.core.tasks.domain.model.MainTasksSummary
-import net.onefivefour.echolist.core.tasks.domain.model.TaskList
-import net.onefivefour.echolist.core.tasks.domain.model.TaskListEntry
-import net.onefivefour.echolist.core.tasks.domain.model.UpcomingMainTask
-import net.onefivefour.echolist.core.tasks.domain.model.UpdateTaskListParams
-import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
+import net.onefivefour.echolist.core.tasks.domain.model.DatedTask
+import net.onefivefour.echolist.core.tasks.domain.model.DueTaskGroup
+import net.onefivefour.echolist.core.tasks.domain.repository.DueTasksRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TasksSummaryViewModelTest : FunSpec({
     val dispatcher = StandardTestDispatcher()
     beforeSpec { Dispatchers.setMain(dispatcher) }
     afterSpec { Dispatchers.resetMain() }
+    val task = DatedTask("task", "Water plants", LocalDate(2026, 12, 14), isRecurring = true)
+    val home = DueTaskGroup("home", "Plants", "Personal / Home", listOf(task))
+    val other = DueTaskGroup("work", "Launch", "Projects", listOf(task.copy(id = "other", dueDate = LocalDate(2026, 12, 18))))
 
-    test("initialization loads, groups and hides done tasks for the current directory") {
+    test("sorts source lists by their earliest date and replaces a completed recurrence using the server result") {
         runTest(dispatcher) {
-            val repository = FakeSummaryRepository(
-                Result.success(
-                    listOf(
-                        MainTasksSummary("a", "A", false, LocalDate(2026, 1, 1), "l1", "List 1"),
-                        MainTasksSummary("b", "B", true, null, "l1", "List 1")
-                    )
-                )
-            )
-            val viewModel = TasksSummaryViewModel(parentDir = "projects", taskListRepository = repository)
+            val repository = FakeDueTasksRepository(Result.success(listOf(other, home)))
+            val nextOccurrence = task.copy(dueDate = LocalDate(2026, 12, 21))
+            val updated = home.copy(tasks = listOf(nextOccurrence))
+            repository.completionResult = Result.success(updated)
+            val viewModel = TasksSummaryViewModel(repository)
+            advanceUntilIdle()
+            viewModel.uiState.value.groups shouldBe listOf(home, other)
 
+            viewModel.completeTask(home.taskListId, task)
+            viewModel.completeTask(home.taskListId, task)
             advanceUntilIdle()
 
-            val state = viewModel.uiState.first()
-            state.isLoading shouldBe false
-            repository.requestedParentDir shouldBe "projects"
-            state.groups shouldBe listOf(
-                TasksSummaryGroup("l1", "List 1", listOf(TasksSummaryRow("a", "A", false, LocalDate(2026, 1, 1))))
-            )
+            repository.completedDates shouldBe listOf(task.dueDate)
+            viewModel.uiState.value.groups shouldBe listOf(other, updated)
         }
     }
 
-    test("surfaces an error message on failure") {
+    test("keeps a failed task available for retry and removes its group after the last task is completed") {
         runTest(dispatcher) {
-            val repository = FakeSummaryRepository(Result.failure(IllegalStateException("boom")))
-            val viewModel = TasksSummaryViewModel(parentDir = "", taskListRepository = repository)
-
+            val repository = FakeDueTasksRepository(Result.success(listOf(home)))
+            val viewModel = TasksSummaryViewModel(repository)
             advanceUntilIdle()
 
-            val state = viewModel.uiState.first()
-            state.isLoading shouldBe false
-            state.error shouldBe "boom"
+            viewModel.completeTask(home.taskListId, task)
+            advanceUntilIdle()
+            viewModel.uiState.value.failedTaskIdsByList shouldBe mapOf(home.taskListId to task.id)
+            viewModel.uiState.value.groups shouldBe listOf(home)
+
+            repository.completionResult = Result.success(home.copy(tasks = emptyList()))
+            viewModel.completeTask(home.taskListId, task)
+            advanceUntilIdle()
+            viewModel.uiState.value.failedTaskIdsByList shouldBe emptyMap()
+            viewModel.uiState.value.groups shouldBe emptyList()
+        }
+    }
+
+    test("retries a failed load") {
+        runTest(dispatcher) {
+            val repository = FakeDueTasksRepository(Result.failure(IllegalStateException("offline")))
+            val viewModel = TasksSummaryViewModel(repository)
+            advanceUntilIdle()
+            viewModel.uiState.value.hasLoadError shouldBe true
+
+            repository.listResult = Result.success(listOf(home))
+            viewModel.retryLoad()
+            advanceUntilIdle()
+            viewModel.uiState.value.hasLoadError shouldBe false
+            viewModel.uiState.value.groups shouldBe listOf(home)
         }
     }
 })
 
-private class FakeSummaryRepository(
-    private val result: Result<List<MainTasksSummary>>
-) : TaskListRepository {
-    var requestedParentDir: String? = null
+private class FakeDueTasksRepository(var listResult: Result<List<DueTaskGroup>>) : DueTasksRepository {
+    var completionResult: Result<DueTaskGroup> = Result.failure(IllegalStateException("offline"))
+    val completedDates = mutableListOf<LocalDate>()
 
-    override suspend fun listMainTasksSummary(parentDir: String): Result<List<MainTasksSummary>> {
-        requestedParentDir = parentDir
-        return result
+    override suspend fun listDueTasks(): Result<List<DueTaskGroup>> = listResult
+
+    override suspend fun completeTask(taskListId: String, taskId: String, dueDate: LocalDate): Result<DueTaskGroup> {
+        completedDates.add(dueDate)
+        return completionResult
     }
-
-    override suspend fun createTaskList(params: CreateTaskListParams): Result<TaskList> = error("unused")
-    override suspend fun getTaskList(taskListId: String): Result<TaskList> = error("unused")
-    override suspend fun getMainTask(mainTaskId: String): Result<MainTask> = error("unused")
-    override suspend fun listTaskLists(parentDir: String): Result<List<TaskListEntry>> = error("unused")
-    override suspend fun listUpcomingMainTasks(fromDate: LocalDate): Result<List<UpcomingMainTask>> = error("unused")
-    override suspend fun updateTaskList(params: UpdateTaskListParams): Result<TaskList> = error("unused")
-    override suspend fun deleteTaskList(taskListId: String): Result<Unit> = error("unused")
 }

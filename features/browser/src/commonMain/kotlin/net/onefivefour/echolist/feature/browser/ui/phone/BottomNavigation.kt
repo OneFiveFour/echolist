@@ -25,9 +25,11 @@ import androidx.compose.foundation.layout.padding
 
 @Composable
 internal fun BottomNavigation(
-    createItemCallbacks: CreateItemCallbacks,
+    createItemCallbacks: CreateItemCallbacks?,
     onOpenRemindersSummary: () -> Unit,
-    navigateToTasksSummary: () -> Unit
+    navigateToTasksSummary: () -> Unit,
+    onBrowse: () -> Unit = {},
+    isDueSelected: Boolean = false
 ) {
     Surface(
         modifier = Modifier.padding(bottom = EchoListTheme.dimensions.m),
@@ -49,15 +51,15 @@ internal fun BottomNavigation(
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_browse),
                 icon = Res.drawable.browser_browse,
-                isSelected = true,
+                isSelected = !isDueSelected,
                 isDesktop = false,
-                onClick = {},
+                onClick = onBrowse,
                 modifier = Modifier.weight(1f)
             )
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_due),
                 icon = Res.drawable.browser_due,
-                isSelected = false,
+                isSelected = isDueSelected,
                 isDesktop = false,
                 onClick = navigateToTasksSummary,
                 modifier = Modifier.weight(1f)
@@ -70,7 +72,9 @@ internal fun BottomNavigation(
                 onClick = onOpenRemindersSummary,
                 modifier = Modifier.weight(1f)
             )
-            CreateItemButton(createItemCallbacks)
+            if (createItemCallbacks != null) {
+                CreateItemButton(createItemCallbacks)
+            }
         }
     }
 }
