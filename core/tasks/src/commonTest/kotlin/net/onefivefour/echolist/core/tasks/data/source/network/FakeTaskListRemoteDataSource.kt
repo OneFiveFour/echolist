@@ -1,5 +1,7 @@
 package net.onefivefour.echolist.core.tasks.data.source.network
 
+import tasks.v1.CompleteTaskRequest
+import tasks.v1.CompleteTaskResponse
 import tasks.v1.CreateTaskListRequest
 import tasks.v1.CreateTaskListResponse
 import tasks.v1.DeleteTaskListRequest
@@ -29,6 +31,9 @@ internal class FakeTaskListRemoteDataSource : TaskListRemoteDataSource {
     var updateTaskListResult: Result<UpdateTaskListResponse> = Result.success(UpdateTaskListResponse())
     var deleteTaskListResult: Result<DeleteTaskListResponse> = Result.success(DeleteTaskListResponse())
 
+    var completeTaskResult: Result<CompleteTaskResponse> = Result.success(CompleteTaskResponse())
+
+    var lastCompleteRequest: CompleteTaskRequest? = null
     var lastCreateRequest: CreateTaskListRequest? = null
     var lastGetRequest: GetTaskListRequest? = null
     var lastGetMainTaskRequest: GetMainTaskRequest? = null
@@ -51,6 +56,11 @@ internal class FakeTaskListRemoteDataSource : TaskListRemoteDataSource {
     override suspend fun getMainTask(request: GetMainTaskRequest): GetMainTaskResponse {
         lastGetMainTaskRequest = request
         return getMainTaskResult.getOrThrow()
+    }
+
+    override suspend fun completeTask(request: CompleteTaskRequest): CompleteTaskResponse {
+        lastCompleteRequest = request
+        return completeTaskResult.getOrThrow()
     }
 
     override suspend fun listTaskLists(request: ListTaskListsRequest): ListTaskListsResponse {

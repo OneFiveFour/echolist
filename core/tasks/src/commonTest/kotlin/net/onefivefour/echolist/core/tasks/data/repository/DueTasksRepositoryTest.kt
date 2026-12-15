@@ -8,11 +8,13 @@ import net.onefivefour.echolist.core.tasks.data.source.network.FakeTaskListRemot
 import net.onefivefour.echolist.core.tasks.domain.model.DatedTask
 import net.onefivefour.echolist.core.tasks.domain.model.DueTaskGroup
 import net.onefivefour.echolist.data.FakeDirectoryChangeNotifier
+import tasks.v1.CompleteTaskRequest
+import tasks.v1.CompleteTaskResponse
+import tasks.v1.CompleteTaskResponse.Outcome
 import tasks.v1.GetTaskListResponse
 import tasks.v1.ListUpcomingMainTasksResponse
 import tasks.v1.MainTask
 import tasks.v1.TaskList
-import tasks.v1.UpdateTaskListResponse
 import tasks.v1.UpcomingMainTask
 
 class DueTasksRepositoryTest : FunSpec({
@@ -79,38 +81,37 @@ class DueTasksRepositoryTest : FunSpec({
 
     test("ignores an already advanced occurrence and preserves other tasks when completing the current one") {
         val nextDate = LocalDate(2026, 12, 27)
+        val advancedTask = recurring.copy(due_date = nextDate.toString())
         val source = FakeTaskListRemoteDataSource().apply {
             getTaskListResult = Result.success(GetTaskListResponse(task_list = taskList))
-            updateTaskListResult = Result.success(
-                UpdateTaskListResponse(
-                    task_list = taskList.copy(tasks = listOf(overdue, recurring.copy(due_date = nextDate.toString())))
-                )
-            )
+            completeTaskResult = Result.success(CompleteTaskResponse(outcome = Outcome.NO_CHANGE, task = recurring))
         }
         val notifier = FakeDirectoryChangeNotifier()
         val repository = DueTasksRepositoryImpl(TaskListRepositoryImpl(source, Dispatchers.Unconfined, notifier))
 
-        repository.completeTask(taskList.id, recurring.id, LocalDate(2026, 12, 13)).getOrThrow()
-        source.lastUpdateRequest shouldBe null
+        repository.completeTask(taskList.id, recurring.id, LocalDate(2026, 12, 13)).getOrThrow().tasks shouldBe
+            listOf(overdueRow, recurringRow)
+        source.lastCompleteRequest?.expected_due_date shouldBe "2026-12-13"
+        notifier.emissions shouldBe emptyList()
 
+        source.completeTaskResult = Result.success(
+            CompleteTaskResponse(outcome = Outcome.COMPLETED, task = advancedTask, parent_dir = taskList.parent_dir)
+        )
+        source.getTaskListResult = Result.success(
+            GetTaskListResponse(task_list = taskList.copy(tasks = listOf(overdue, advancedTask)))
+        )
         repository.completeTask(taskList.id, recurring.id, recurringRow.dueDate).getOrThrow().tasks shouldBe
             listOf(overdueRow, recurringRow.copy(dueDate = nextDate))
-        val update = requireNotNull(source.lastUpdateRequest)
-        update.is_auto_delete shouldBe true
-        update.tasks shouldBe taskList.tasks.map {
-            when {
-                it.id == recurring.id -> it.copy(is_done = true)
-                else -> it
-            }
-        }
+        source.lastCompleteRequest shouldBe CompleteTaskRequest(taskList.id, recurring.id, "2026-12-20")
+        source.lastUpdateRequest shouldBe null
         notifier.emissions shouldBe listOf("Personal/Home")
     }
 
     test("honors auto-delete for a completed one-time task") {
         val remainingTasks = taskList.tasks.filterNot { it.id == overdue.id }
         val source = FakeTaskListRemoteDataSource().apply {
-            getTaskListResult = Result.success(GetTaskListResponse(task_list = taskList))
-            updateTaskListResult = Result.success(UpdateTaskListResponse(task_list = taskList.copy(tasks = remainingTasks)))
+            getTaskListResult = Result.success(GetTaskListResponse(task_list = taskList.copy(tasks = remainingTasks)))
+            completeTaskResult = Result.success(CompleteTaskResponse(outcome = Outcome.DELETED))
         }
         val repository = DueTasksRepositoryImpl(
             TaskListRepositoryImpl(source, Dispatchers.Unconfined, FakeDirectoryChangeNotifier())
@@ -118,6 +119,8 @@ class DueTasksRepositoryTest : FunSpec({
 
         repository.completeTask(taskList.id, overdue.id, overdueRow.dueDate).getOrThrow().tasks shouldBe
             listOf(recurringRow)
-        source.lastUpdateRequest?.tasks shouldBe remainingTasks
+        source.lastCompleteRequest?.task_id shouldBe overdue.id
+        source.lastGetRequest?.id shouldBe taskList.id
+        source.lastUpdateRequest shouldBe null
     }
 })

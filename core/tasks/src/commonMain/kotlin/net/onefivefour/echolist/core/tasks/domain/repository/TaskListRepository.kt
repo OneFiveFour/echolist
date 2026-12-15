@@ -13,6 +13,7 @@ interface TaskListRepository {
     suspend fun createTaskList(params: CreateTaskListParams): Result<TaskList>
     suspend fun getTaskList(taskListId: String): Result<TaskList>
     suspend fun getMainTask(mainTaskId: String): Result<MainTask>
+    suspend fun completeTask(taskListId: String, taskId: String, expectedDueDate: String? = null): Result<Unit>
     suspend fun listTaskLists(parentDir: String): Result<List<TaskListEntry>>
     suspend fun listMainTasksSummary(parentDir: String): Result<List<MainTasksSummary>>
     suspend fun listUpcomingMainTasks(fromDate: LocalDate): Result<List<UpcomingMainTask>>

@@ -18,6 +18,8 @@ import net.onefivefour.echolist.core.tasks.domain.model.CreateTaskListParams
 import net.onefivefour.echolist.core.tasks.domain.model.MainTask
 import net.onefivefour.echolist.core.tasks.domain.model.SubTask
 import net.onefivefour.echolist.core.tasks.domain.model.UpdateTaskListParams
+import tasks.v1.CompleteTaskRequest
+import tasks.v1.CompleteTaskResponse
 import tasks.v1.CreateTaskListRequest
 import tasks.v1.CreateTaskListResponse
 import tasks.v1.DeleteTaskListRequest
@@ -104,6 +106,8 @@ class TaskListRepositoryPropertyTest : FunSpec({
             throw exception
         override suspend fun getMainTask(request: GetMainTaskRequest): GetMainTaskResponse =
             throw exception
+        override suspend fun completeTask(request: CompleteTaskRequest): CompleteTaskResponse = throw exception
+
         override suspend fun listTaskLists(request: ListTaskListsRequest): ListTaskListsResponse =
             throw exception
         override suspend fun listMainTasksSummary(

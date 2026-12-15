@@ -32,6 +32,15 @@ internal object ReminderReconciler {
         }
     }
 
+    fun replaceTask(
+        reminders: List<Reminder>,
+        account: String,
+        taskId: String,
+        reminder: UpcomingReminder?
+    ): ReminderChanges = reconcile(reminders, account, listOfNotNull(reminder)) {
+        reminder == null && it.accountId == account && it.taskId == taskId
+    }
+
     fun merge(reminders: List<Reminder>, account: String, tasks: List<UpcomingReminder>): List<Reminder> {
         val records = reminders.toMutableList()
         tasks.forEach { task ->

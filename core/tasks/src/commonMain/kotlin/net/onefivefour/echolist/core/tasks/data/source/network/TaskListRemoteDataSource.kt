@@ -1,5 +1,7 @@
 package net.onefivefour.echolist.core.tasks.data.source.network
 
+import tasks.v1.CompleteTaskRequest
+import tasks.v1.CompleteTaskResponse
 import tasks.v1.CreateTaskListRequest
 import tasks.v1.CreateTaskListResponse
 import tasks.v1.DeleteTaskListRequest
@@ -21,6 +23,7 @@ internal interface TaskListRemoteDataSource {
     suspend fun createTaskList(request: CreateTaskListRequest): CreateTaskListResponse
     suspend fun getTaskList(request: GetTaskListRequest): GetTaskListResponse
     suspend fun getMainTask(request: GetMainTaskRequest): GetMainTaskResponse
+    suspend fun completeTask(request: CompleteTaskRequest): CompleteTaskResponse
     suspend fun listTaskLists(request: ListTaskListsRequest): ListTaskListsResponse
     suspend fun listMainTasksSummary(request: ListMainTaskPeekRequest): ListMainTaskPeekResponse
     suspend fun listUpcomingMainTasks(request: ListUpcomingMainTasksRequest): ListUpcomingMainTasksResponse

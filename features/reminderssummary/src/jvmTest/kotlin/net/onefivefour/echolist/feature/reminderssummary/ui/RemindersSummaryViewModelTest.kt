@@ -157,6 +157,12 @@ private class NotificationFixture {
         }
         override suspend fun createTaskList(params: CreateTaskListParams): Result<TaskList> = error("Unexpected create")
         override suspend fun getTaskList(taskListId: String): Result<TaskList> = error("Unexpected task-list fetch")
+        override suspend fun completeTask(
+            taskListId: String,
+            taskId: String,
+            expectedDueDate: String?
+        ): Result<Unit> = error("Unexpected task completion")
+
         override suspend fun getMainTask(mainTaskId: String): Result<MainTask> = error("Unexpected task fetch")
         override suspend fun listTaskLists(
             parentDir: String

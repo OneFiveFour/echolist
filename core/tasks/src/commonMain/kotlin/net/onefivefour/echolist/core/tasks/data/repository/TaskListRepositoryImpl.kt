@@ -18,6 +18,8 @@ import net.onefivefour.echolist.core.tasks.domain.model.TaskListEntry
 import net.onefivefour.echolist.core.tasks.domain.model.UpcomingMainTask
 import net.onefivefour.echolist.core.tasks.domain.model.UpdateTaskListParams
 import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
+import tasks.v1.CompleteTaskRequest
+import tasks.v1.CompleteTaskResponse.Outcome
 import tasks.v1.DeleteTaskListRequest
 import tasks.v1.GetMainTaskRequest
 import tasks.v1.GetTaskListRequest
@@ -81,6 +83,46 @@ internal class TaskListRepositoryImpl(
                 Result.failure(e)
             }
         }
+
+    override suspend fun completeTask(
+        taskListId: String,
+        taskId: String,
+        expectedDueDate: String?
+    ): Result<Unit> = withContext(dispatcher) {
+        val accountId = notifications?.beginMutation()
+        try {
+            val response = networkDataSource.completeTask(
+                CompleteTaskRequest(
+                    task_list_id = taskListId,
+                    task_id = taskId,
+                    expected_due_date = expectedDueDate
+                )
+            )
+            check(response.outcome != Outcome.OUTCOME_UNSPECIFIED) { "CompleteTask returned no outcome" }
+            checkAccount(accountId)
+            val task = response.task?.let(TaskListMapper::toDomain)
+            val dueDate = task?.dueDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val reminder = when {
+                task == null || task.isDone || dueDate == null -> null
+                else -> UpcomingReminder(task.id, taskListId, task.description, dueDate)
+            }
+            notifications?.replaceTaskReminder(taskId, reminder, expectedAccount = accountId)
+
+            when (response.outcome) {
+                Outcome.COMPLETED, Outcome.DELETED -> response.parent_dir?.let { parentDir ->
+                    directoryChangeNotifier.notifyChanged(normalizePath(parentDir))
+                }
+                else -> Unit
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            notifications?.endMutation()
+        }
+    }
 
     override suspend fun listTaskLists(parentDir: String): Result<List<TaskListEntry>> =
         withContext(dispatcher) {

@@ -1,6 +1,8 @@
 package net.onefivefour.echolist.core.tasks.data.source.network
 
 import net.onefivefour.echolist.core.networking.data.client.ConnectRpcClient
+import tasks.v1.CompleteTaskRequest
+import tasks.v1.CompleteTaskResponse
 import tasks.v1.CreateTaskListRequest
 import tasks.v1.CreateTaskListResponse
 import tasks.v1.DeleteTaskListRequest
@@ -46,6 +48,15 @@ internal class TaskListRemoteDataSourceImpl(
             request = request,
             requestSerializer = { GetMainTaskRequest.ADAPTER.encode(it) },
             responseDeserializer = { GetMainTaskResponse.ADAPTER.decode(it) }
+        ).getOrThrow()
+    }
+
+    override suspend fun completeTask(request: CompleteTaskRequest): CompleteTaskResponse {
+        return client.call(
+            path = "/tasks.v1.TaskListService/CompleteTask",
+            request = request,
+            requestSerializer = { CompleteTaskRequest.ADAPTER.encode(it) },
+            responseDeserializer = { CompleteTaskResponse.ADAPTER.decode(it) }
         ).getOrThrow()
     }
 

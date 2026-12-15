@@ -50,6 +50,12 @@ internal class TaskSettingsPersistenceTest : FunSpec({
                 ?: Result.failure(NoSuchElementException("TaskList not found: $taskListId"))
         }
 
+        override suspend fun completeTask(
+            taskListId: String,
+            taskId: String,
+            expectedDueDate: String?
+        ): Result<Unit> = error("Unexpected task completion")
+
         override suspend fun getMainTask(mainTaskId: String): Result<MainTask> {
             val task = taskLists.values
                 .flatMap { it.tasks }

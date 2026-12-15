@@ -106,6 +106,25 @@ class NotificationCoordinator(
         backgroundScheduler.requestSync()
     }
 
+    suspend fun replaceTaskReminder(
+        taskId: String,
+        reminder: UpcomingReminder?,
+        expectedAccount: String?
+    ): Unit = mutex.withLock {
+        val account = accounts.currentAccountId() ?: return@withLock
+        val state = store.read()
+        if (state.activeAccount != account || expectedAccount != account) {
+            return@withLock
+        }
+        val changes = ReminderReconciler.replaceTask(state.reminders, account, taskId, reminder)
+        changes.removed.forEach {
+            platform.cancelPending(it)
+            platform.dismiss(it)
+        }
+        store.write(state.copy(reminders = changes.reminders, revision = state.revision + 1))
+        restoreLocked()
+    }
+
     suspend fun schedule(taskId: String, taskListId: String, title: String, body: String, dueDate: String) {
         LocalDate.parse(dueDate)
         mutex.withLock {

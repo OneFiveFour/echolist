@@ -18,6 +18,8 @@ import net.onefivefour.echolist.core.tasks.domain.previewTaskNotification
 import net.onefivefour.echolist.core.tasks.domain.model.MainTask
 import net.onefivefour.echolist.core.tasks.domain.model.UpdateTaskListParams
 import net.onefivefour.echolist.data.FakeDirectoryChangeNotifier
+import tasks.v1.CompleteTaskResponse
+import tasks.v1.CompleteTaskResponse.Outcome
 import tasks.v1.GetTaskListResponse
 import tasks.v1.UpdateTaskListResponse
 
@@ -89,7 +91,8 @@ class TaskReminderIntegrationTest : FunSpec({
             "task",
             expectedDueDate = "2095-01-01"
         ).getOrThrow()
-        fixture.source.lastUpdateRequest!!.tasks.single().is_done shouldBe true
+        fixture.source.lastCompleteRequest?.task_id shouldBe "task"
+        fixture.source.lastUpdateRequest shouldBe null
     }
 
     test("Done completes an overdue one-time task without delivering its reminder again") {
@@ -97,8 +100,10 @@ class TaskReminderIntegrationTest : FunSpec({
         val task = tasks.v1.MainTask(id = "task", description = "Task", due_date = "2020-01-01")
         val list = tasks.v1.TaskList(id = "list", title = "List", tasks = listOf(task))
         val completedList = list.copy(tasks = listOf(task.copy(is_done = true)))
-        fixture.source.getTaskListResult = Result.success(GetTaskListResponse(task_list = list))
-        fixture.source.updateTaskListResult = Result.success(UpdateTaskListResponse(task_list = completedList))
+        fixture.source.getTaskListResult = Result.success(GetTaskListResponse(task_list = completedList))
+        fixture.source.completeTaskResult = Result.success(
+            CompleteTaskResponse(outcome = Outcome.COMPLETED, task = completedList.tasks.single(), parent_dir = "")
+        )
         fixture.coordinator.refreshSession()
         fixture.coordinator.schedule("task", "list", "Title", "Task", task.due_date)
         fixture.shown.size shouldBe 1
@@ -111,7 +116,10 @@ class TaskReminderIntegrationTest : FunSpec({
             expectedDueDate = task.due_date
         ).getOrThrow()
 
-        fixture.source.lastUpdateRequest!!.tasks.single().is_done shouldBe true
+        fixture.source.lastCompleteRequest?.task_id shouldBe "task"
+        fixture.source.lastGetRequest shouldBe null
+        fixture.source.lastUpdateRequest shouldBe null
+        fixture.directoryChangeNotifier.emissions shouldBe listOf("")
         fixture.state.reminders.single().isActive shouldBe false
         fixture.coordinator.restore()
         fixture.shown.size shouldBe 1
@@ -152,28 +160,36 @@ class TaskReminderIntegrationTest : FunSpec({
 
     test("retrying an older Done action never completes the next recurring occurrence") {
         val fixture = TaskReminderFixture()
+        val nextTask = tasks.v1.MainTask(id = "task", due_date = "2095-01-01", recurrence = "FREQ=DAILY")
+        fixture.source.completeTaskResult = Result.success(CompleteTaskResponse(outcome = Outcome.NO_CHANGE, task = nextTask))
+        fixture.source.getTaskListResult = Result.failure(IllegalStateException("List fetch unavailable"))
+        fixture.coordinator.refreshSession()
+
         completeRecurringTaskFromNotification(
             fixture.repository, fixture.scheduler, "list", "task",
             expectedDueDate = "2094-01-01"
-        ).isSuccess shouldBe true
+        ).getOrThrow()
+
+        fixture.source.lastCompleteRequest?.expected_due_date shouldBe "2094-01-01"
+        fixture.source.lastGetRequest shouldBe null
         fixture.source.lastUpdateRequest shouldBe null
+        fixture.scheduled.values.single().dueDate shouldBe nextTask.due_date
     }
 
-    test("a Done retry for an already completed one-time task does not send another update") {
+    test("a Done retry for an already completed one-time task does not schedule another reminder") {
         val fixture = TaskReminderFixture()
-        fixture.source.getTaskListResult = Result.success(
-            GetTaskListResponse(
-                task_list = tasks.v1.TaskList(
-                    id = "list", title = "List",
-                    tasks = listOf(tasks.v1.MainTask(id = "task", due_date = "2095-01-01", is_done = true))
-                )
-            )
-        )
+        val task = tasks.v1.MainTask(id = "task", due_date = "2095-01-01", is_done = true)
+        fixture.source.completeTaskResult = Result.success(CompleteTaskResponse(outcome = Outcome.NO_CHANGE, task = task))
+        fixture.coordinator.refreshSession()
+
         completeRecurringTaskFromNotification(
             fixture.repository, fixture.scheduler, "list", "task",
             expectedDueDate = "2095-01-01"
-        ).isSuccess shouldBe true
+        ).getOrThrow()
+
+        fixture.source.lastCompleteRequest?.expected_due_date shouldBe "2095-01-01"
         fixture.source.lastUpdateRequest shouldBe null
+        fixture.scheduled.size shouldBe 0
     }
 })
 
@@ -218,9 +234,13 @@ private class TaskReminderFixture {
             tasks = listOf(tasks.v1.MainTask(id = "task", description = "Task", due_date = "2095-01-01"))
         )
         getTaskListResult = Result.success(GetTaskListResponse(task_list = list))
+        completeTaskResult = Result.success(
+            CompleteTaskResponse(outcome = Outcome.COMPLETED, task = list.tasks.single().copy(is_done = true))
+        )
         updateTaskListResult = Result.success(UpdateTaskListResponse(task_list = list))
     }
-    val repository = TaskListRepositoryImpl(source, Dispatchers.Unconfined, FakeDirectoryChangeNotifier(), coordinator)
+    val directoryChangeNotifier = FakeDirectoryChangeNotifier()
+    val repository = TaskListRepositoryImpl(source, Dispatchers.Unconfined, directoryChangeNotifier, coordinator)
     val scheduler = object : NotificationScheduler {
         override suspend fun schedule(
             taskId: String,

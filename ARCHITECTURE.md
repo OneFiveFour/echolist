@@ -124,9 +124,12 @@ each list’s folder path, and orders groups and rows by their earliest due date
 The overview queries `core:tasks` for all dated tasks using the existing global RPC
 with an inclusive cutoff of 0000-01-01. The response provides the task list title,
 folder path, and recurrence flag used to build the overview in one request.
-Completion refreshes the source list, checks the selected occurrence’s due date
-before writing, and uses the updated list
-from the server to reflect completion, auto-delete, and the next recurring occurrence.
+Completion sends the selected occurrence's due date to `TaskListService/CompleteTask`.
+The backend checks it and completes the task atomically. The repository reconciles
+the task's reminder directly from the RPC response and signals the affected
+browser directory using the returned parent path after a change. The due dates
+overview reloads the source list for its group. Completion from a notification
+needs only the completion RPC.
 
 Folder creation and renaming share one ViewModel-owned inline editor, independent
 of loaded entries. Creation inserts a blank draft at the start of the folder grid,
