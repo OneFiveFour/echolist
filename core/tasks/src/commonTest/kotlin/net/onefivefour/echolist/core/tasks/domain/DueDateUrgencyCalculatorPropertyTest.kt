@@ -63,8 +63,14 @@ class DueDateUrgencyCalculatorPropertyTest : FunSpec({
         "Feature: recurrence-reminders, Property 2: for fixed today, earlier due dates have equal or greater severity"
     ) {
         checkAll(PropTestConfig(iterations = 100), arbLocalDate, arbLocalDate, arbLocalDate) { date1, date2, today ->
-            val dueDate1 = if (date1 <= date2) date1 else date2
-            val dueDate2 = if (date1 <= date2) date2 else date1
+            val dueDate1 = when {
+                date1 <= date2 -> date1
+                else -> date2
+            }
+            val dueDate2 = when {
+                date1 <= date2 -> date2
+                else -> date1
+            }
 
             val urgency1 = DueDateUrgencyCalculator.computeUrgency(dueDate1, today)
             val urgency2 = DueDateUrgencyCalculator.computeUrgency(dueDate2, today)
@@ -89,12 +95,12 @@ class DueDateUrgencyCalculatorPropertyTest : FunSpec({
             // If the string happens to be a valid date, the result depends on computation.
             // If it's invalid, result must be Normal.
             val parsedDate = runCatching { LocalDate.parse(dateStr) }.getOrNull()
-            if (parsedDate == null) {
-                urgency shouldBe DueDateUrgency.Normal
-            }
-            // If it IS a valid date, the urgency should still match computation
-            else {
-                urgency shouldBe DueDateUrgencyCalculator.computeUrgency(parsedDate, today)
+            when {
+                parsedDate == null -> urgency shouldBe DueDateUrgency.Normal
+                else -> {
+                    // A valid date should still match the calculated urgency.
+                    urgency shouldBe DueDateUrgencyCalculator.computeUrgency(parsedDate, today)
+                }
             }
         }
     }
@@ -104,12 +110,13 @@ class DueDateUrgencyCalculatorPropertyTest : FunSpec({
         val blankStrings = listOf("", " ", "  ", "\t", "\n", "   \t\n  ")
 
         blankStrings.forEach { dateStr ->
-            val urgency = if (dateStr.isBlank()) {
-                DueDateUrgency.Normal
-            } else {
-                runCatching { LocalDate.parse(dateStr) }
-                    .map { DueDateUrgencyCalculator.computeUrgency(it, today) }
-                    .getOrDefault(DueDateUrgency.Normal)
+            val urgency = when {
+                dateStr.isBlank() -> DueDateUrgency.Normal
+                else -> {
+                    runCatching { LocalDate.parse(dateStr) }
+                        .map { DueDateUrgencyCalculator.computeUrgency(it, today) }
+                        .getOrDefault(DueDateUrgency.Normal)
+                }
             }
             urgency shouldBe DueDateUrgency.Normal
         }

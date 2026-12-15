@@ -27,7 +27,9 @@ internal class UiMainTask(
 
     fun toDomain(): MainTask? {
         val trimmedDescription = descriptionState.text.toString().trim()
-        if (trimmedDescription.isBlank()) return null
+        if (trimmedDescription.isBlank()) {
+            return null
+        }
 
         val normalizedRecurrence = recurrenceState.text.toString().singleLine()
         val normalizedDueDate = dueDateState.text.toString().trim()

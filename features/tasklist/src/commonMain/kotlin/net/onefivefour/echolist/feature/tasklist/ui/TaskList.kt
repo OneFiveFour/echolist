@@ -55,7 +55,9 @@ internal fun TaskList(
     LaunchedEffect(focusedMainTaskId) {
         val id = focusedMainTaskId ?: return@LaunchedEffect
         val index = mainTasks.indexOfFirst { it.id == id }
-        if (index < 0) return@LaunchedEffect
+        if (index < 0) {
+            return@LaunchedEffect
+        }
 
         delay(KEYBOARD_SETTLE_DELAY_MS)
 
@@ -100,7 +102,7 @@ internal fun TaskList(
                 onMainTaskKeyboardAction = onMainTaskKeyboardAction,
                 shouldFocusMainTask = mainTaskToFocus?.mainTaskId == mainTask.id,
                 onMainTaskFocusHandled = onFocusHandled,
-                showAddFirstSubTask = mainTask.subTasks.isEmpty() &&
+                shouldShowAddFirstSubTask = mainTask.subTasks.isEmpty() &&
                     focusedMainTaskId == mainTask.id,
                 onAddFirstSubTask = { onAddSubTask(mainTask.id) },
                 focusedSubTaskId = subTaskToFocus?.id?.takeIf { subTaskToFocus.mainTaskId == mainTask.id },

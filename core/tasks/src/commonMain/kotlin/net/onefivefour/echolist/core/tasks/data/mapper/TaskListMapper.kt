@@ -96,19 +96,20 @@ internal object TaskListMapper {
         proto.tasks.map { toDomain(it) }
 
     fun toDomain(proto: tasks.v1.MainTaskPeek): MainTasksSummary {
-        val dueDate = if (proto.due_date.isEmpty()) {
-            null
-        } else {
-            try {
-                require(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}").matches(proto.due_date)) {
-                    "Expected YYYY-MM-DD"
+        val dueDate = when {
+            proto.due_date.isEmpty() -> null
+            else -> {
+                try {
+                    require(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}").matches(proto.due_date)) {
+                        "Expected YYYY-MM-DD"
+                    }
+                    LocalDate.parse(proto.due_date)
+                } catch (e: IllegalArgumentException) {
+                    throw NetworkException.SerializationError(
+                        "MainTasksSummary.due_date is not a valid YYYY-MM-DD date",
+                        e
+                    )
                 }
-                LocalDate.parse(proto.due_date)
-            } catch (e: IllegalArgumentException) {
-                throw NetworkException.SerializationError(
-                    "MainTasksSummary.due_date is not a valid YYYY-MM-DD date",
-                    e
-                )
             }
         }
         return MainTasksSummary(

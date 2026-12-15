@@ -68,7 +68,10 @@ internal suspend fun TaskListRepository.completeTaskOccurrence(
     val updatedTasks = when {
         taskList.isAutoDelete && current.recurrence.isBlank() -> taskList.tasks.filterNot { it.id == taskId }
         else -> taskList.tasks.map { task ->
-            if (task.id == taskId) task.copy(isDone = true) else task
+            when {
+                task.id == taskId -> task.copy(isDone = true)
+                else -> task
+            }
         }
     }
 

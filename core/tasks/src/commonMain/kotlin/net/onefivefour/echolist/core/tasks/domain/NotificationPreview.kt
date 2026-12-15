@@ -15,10 +15,9 @@ suspend fun previewTaskNotification(
     repository.getTaskList(taskListId).map { list ->
         val task = list.tasks.firstOrNull { it.id == taskId }
         val date = task?.dueDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        if (list.id != taskListId || task == null || task.isDone || !task.isNotificationEnabled || date == null) {
-            null
-        } else {
-            UpcomingReminder(task.id, list.id, task.description, date)
+        when {
+            list.id != taskListId || task == null || task.isDone || !task.isNotificationEnabled || date == null -> null
+            else -> UpcomingReminder(task.id, list.id, task.description, date)
         }
     }
 }

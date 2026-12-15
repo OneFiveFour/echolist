@@ -60,7 +60,7 @@ internal fun MainTaskCard(
     onNavigateToSettings: () -> Unit,
     shouldFocusMainTask: Boolean,
     onMainTaskFocusHandled: () -> Unit,
-    showAddFirstSubTask: Boolean,
+    shouldShowAddFirstSubTask: Boolean,
     onAddFirstSubTask: () -> Unit,
     focusedSubTaskId: String?,
     onSubTaskFocusHandled: () -> Unit,
@@ -167,28 +167,31 @@ internal fun MainTaskCard(
                 }
             }
 
-            if (mainTask.subTasks.isNotEmpty()) {
-                Column {
-                    mainTask.subTasks.forEachIndexed { subTaskIndex, subTask ->
-                        SubTaskRow(
-                            subTask = subTask,
-                            shouldRequestFocus = focusedSubTaskId == subTask.id,
-                            onFocusHandled = onSubTaskFocusHandled,
-                            onKeyboardAction = onSubTaskKeyboardAction,
-                            onFocusLost = onFieldFocusLost,
-                            onCheckedChange = { isChecked ->
-                                onSubTaskCheckedChange(subTaskIndex, isChecked)
-                            }
-                        )
+            when {
+                mainTask.subTasks.isNotEmpty() -> {
+                    Column {
+                        mainTask.subTasks.forEachIndexed { subTaskIndex, subTask ->
+                            SubTaskRow(
+                                subTask = subTask,
+                                shouldRequestFocus = focusedSubTaskId == subTask.id,
+                                onFocusHandled = onSubTaskFocusHandled,
+                                onKeyboardAction = onSubTaskKeyboardAction,
+                                onFocusLost = onFieldFocusLost,
+                                onCheckedChange = { isChecked ->
+                                    onSubTaskCheckedChange(subTaskIndex, isChecked)
+                                }
+                            )
+                        }
                     }
                 }
-            } else if (showAddFirstSubTask) {
-                TextButton(onClick = onAddFirstSubTask) {
-                    Text(
-                        text = "Add first subtask",
-                        style = EchoListTheme.typography.labelMedium,
-                        color = EchoListTheme.materialColors.primary
-                    )
+                shouldShowAddFirstSubTask -> {
+                    TextButton(onClick = onAddFirstSubTask) {
+                        Text(
+                            text = "Add first subtask",
+                            style = EchoListTheme.typography.labelMedium,
+                            color = EchoListTheme.materialColors.primary
+                        )
+                    }
                 }
             }
         }
@@ -232,7 +235,7 @@ private fun MainTaskCardPreview() {
             onNavigateToSettings = {},
             shouldFocusMainTask = false,
             onMainTaskFocusHandled = {},
-            showAddFirstSubTask = false,
+            shouldShowAddFirstSubTask = false,
             onAddFirstSubTask = {},
             focusedSubTaskId = null,
             onSubTaskFocusHandled = {},
@@ -260,7 +263,7 @@ private fun MainTaskCardEmptyPreview() {
             onNavigateToSettings = {},
             shouldFocusMainTask = false,
             onMainTaskFocusHandled = {},
-            showAddFirstSubTask = true,
+            shouldShowAddFirstSubTask = true,
             onAddFirstSubTask = {},
             focusedSubTaskId = null,
             onSubTaskFocusHandled = {},
@@ -288,7 +291,7 @@ private fun MainTaskCardNoDueDatePreview() {
             onNavigateToSettings = {},
             shouldFocusMainTask = false,
             onMainTaskFocusHandled = {},
-            showAddFirstSubTask = false,
+            shouldShowAddFirstSubTask = false,
             onAddFirstSubTask = {},
             focusedSubTaskId = null,
             onSubTaskFocusHandled = {},

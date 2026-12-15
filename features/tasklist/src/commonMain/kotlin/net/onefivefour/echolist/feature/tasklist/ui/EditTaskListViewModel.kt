@@ -44,9 +44,9 @@ internal class EditTaskListViewModel(
     private val uiMainTasks = mutableStateListOf<UiMainTask>()
     private var persistedTaskListId: String? = (mode as? EditTaskListMode.Edit)?.taskListId
     private var lastSuccessfulSnapshot: SyncSnapshot? = null
-    private var syncQueued = false
+    private var isSyncQueued = false
     private var syncJob: Job? = null
-    private var skipNextScreenLeftCleanup = false
+    private var shouldSkipNextScreenLeftCleanup = false
     private val pendingCompletionTaskIds = mutableSetOf<String>()
 
     val taskListId: String? get() = persistedTaskListId
@@ -103,7 +103,9 @@ internal class EditTaskListViewModel(
     }
 
     fun onRemoveMainTask(index: Int) {
-        if (index !in uiMainTasks.indices) return
+        if (index !in uiMainTasks.indices) {
+            return
+        }
         val removedTaskId = uiMainTasks[index].id
         uiMainTasks.removeAt(index)
         viewModelScope.launch(Dispatchers.Default) {
@@ -116,18 +118,21 @@ internal class EditTaskListViewModel(
         val task = uiMainTasks.getOrNull(index) ?: return
 
         // Block re-taps on recurring tasks until the sync response arrives
-        if (task.id in pendingCompletionTaskIds) return
+        if (task.id in pendingCompletionTaskIds) {
+            return
+        }
 
         val isRecurring = task.recurrenceState.text.isNotEmpty()
 
-        if (uiState.value.isAutoDelete && isChecked && !isRecurring) {
-            uiMainTasks.removeAt(index)
-        } else {
-            task.isDone = isChecked
-            if (isRecurring && isChecked) {
-                pendingCompletionTaskIds.add(task.id)
+        when {
+            uiState.value.isAutoDelete && isChecked && !isRecurring -> uiMainTasks.removeAt(index)
+            else -> {
+                task.isDone = isChecked
+                if (isRecurring && isChecked) {
+                    pendingCompletionTaskIds.add(task.id)
+                }
+                sortTasks()
             }
-            sortTasks()
         }
 
         requestSync()
@@ -142,7 +147,9 @@ internal class EditTaskListViewModel(
 
     fun onRemoveSubTask(mainTaskIndex: Int, subTaskIndex: Int) {
         val task = uiMainTasks.getOrNull(mainTaskIndex) ?: return
-        if (subTaskIndex !in task.subTasks.indices) return
+        if (subTaskIndex !in task.subTasks.indices) {
+            return
+        }
 
         task.subTasks.removeAt(subTaskIndex)
         requestSync()
@@ -150,13 +157,16 @@ internal class EditTaskListViewModel(
 
     fun onSubTaskCheckedChange(mainTaskIndex: Int, subTaskIndex: Int, isChecked: Boolean) {
         val task = uiMainTasks.getOrNull(mainTaskIndex) ?: return
-        if (subTaskIndex !in task.subTasks.indices) return
+        if (subTaskIndex !in task.subTasks.indices) {
+            return
+        }
 
-        if (uiState.value.isAutoDelete && isChecked) {
-            task.subTasks.removeAt(subTaskIndex)
-        } else {
-            task.subTasks[subTaskIndex].isDone = isChecked
-            sortTasks()
+        when {
+            uiState.value.isAutoDelete && isChecked -> task.subTasks.removeAt(subTaskIndex)
+            else -> {
+                task.subTasks[subTaskIndex].isDone = isChecked
+                sortTasks()
+            }
         }
 
         requestSync()
@@ -172,12 +182,12 @@ internal class EditTaskListViewModel(
     }
 
     fun onSettingsNavigationStarted() {
-        skipNextScreenLeftCleanup = true
+        shouldSkipNextScreenLeftCleanup = true
     }
 
     fun onScreenLeft() {
-        if (skipNextScreenLeftCleanup) {
-            skipNextScreenLeftCleanup = false
+        if (shouldSkipNextScreenLeftCleanup) {
+            shouldSkipNextScreenLeftCleanup = false
             return
         }
 
@@ -244,8 +254,10 @@ internal class EditTaskListViewModel(
     }
 
     private fun requestSync() {
-        syncQueued = true
-        if (syncJob?.isActive == true) return
+        isSyncQueued = true
+        if (syncJob?.isActive == true) {
+            return
+        }
 
         syncJob = viewModelScope.launch {
             processSyncQueue()
@@ -253,8 +265,8 @@ internal class EditTaskListViewModel(
     }
 
     private suspend fun processSyncQueue() {
-        while (syncQueued) {
-            syncQueued = false
+        while (isSyncQueued) {
+            isSyncQueued = false
 
             val snapshot = buildSyncSnapshot() ?: continue
             if (snapshot == lastSuccessfulSnapshot) {
@@ -290,7 +302,9 @@ internal class EditTaskListViewModel(
                     // Apply backend-computed changes for recurring tasks that were just completed
                     if (pendingCompletionTaskIds.isNotEmpty()) {
                         for (serverTask in taskList.tasks) {
-                            if (serverTask.id !in pendingCompletionTaskIds) continue
+                            if (serverTask.id !in pendingCompletionTaskIds) {
+                                continue
+                            }
                             val uiTask = uiMainTasks.firstOrNull { it.id == serverTask.id } ?: continue
                             uiTask.isDone = serverTask.isDone
                             uiTask.dueDateState.setTextAndPlaceCursorAtEnd(serverTask.dueDate)
@@ -314,10 +328,9 @@ internal class EditTaskListViewModel(
                     // the backend does not persist this field (it defaults to true in the mapper).
                     val tasksWithLocalNotificationState = taskList.tasks.map { serverTask ->
                         val localTask = uiMainTasks.firstOrNull { it.id == serverTask.id }
-                        if (localTask != null) {
-                            serverTask.copy(isNotificationEnabled = localTask.isNotificationEnabled)
-                        } else {
-                            serverTask
+                        when {
+                            localTask != null -> serverTask.copy(isNotificationEnabled = localTask.isNotificationEnabled)
+                            else -> serverTask
                         }
                     }
 
@@ -351,10 +364,9 @@ internal class EditTaskListViewModel(
         val normalizedTasks = uiMainTasks.mapNotNull { it.toDomain() }.sortedTasks()
 
         if (trimmedTitle.isBlank()) {
-            if (persistedTaskListId != null) {
-                uiState.update { it.copy(error = titleRequiredMessage, isSaving = false) }
-            } else {
-                uiState.update { it.copy(error = null, isSaving = false) }
+            when {
+                persistedTaskListId != null -> uiState.update { it.copy(error = titleRequiredMessage, isSaving = false) }
+                else -> uiState.update { it.copy(error = null, isSaving = false) }
             }
             return null
         }
@@ -415,7 +427,9 @@ internal class EditTaskListViewModel(
 
     private fun validateDrafts(): String? {
         uiMainTasks.forEach { task ->
-            if (task.descriptionState.text.toString().trim().isBlank()) return@forEach
+            if (task.descriptionState.text.toString().trim().isBlank()) {
+                return@forEach
+            }
 
             val recurrence = task.recurrenceState.text.toString()
             val dueDate = task.dueDateState.text.toString().trim()
@@ -454,10 +468,9 @@ internal class EditTaskListViewModel(
             // Merge local isNotificationEnabled into the snapshot so that diff-checks
             // against buildSyncSnapshot() don't trigger re-syncs for this on-device-only field.
             val localTask = this@EditTaskListViewModel.uiMainTasks.firstOrNull { it.id == serverTask.id }
-            if (localTask != null) {
-                serverTask.copy(isNotificationEnabled = localTask.isNotificationEnabled)
-            } else {
-                serverTask
+            when {
+                localTask != null -> serverTask.copy(isNotificationEnabled = localTask.isNotificationEnabled)
+                else -> serverTask
             }
         }.sortedTasks(),
         isAutoDelete = isAutoDelete

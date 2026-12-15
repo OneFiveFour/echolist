@@ -10,8 +10,12 @@ import net.onefivefour.echolist.core.tasks.domain.model.OpenTaskListDestination
 class TaskListDeepLinkTarget : DeepLinkTarget {
 
     override fun resolve(link: DeepLink): DeepLinkDestination? {
-        if (link.host != ReminderDeepLink.HOST) return null
-        if (link.segments.size != 3 || link.segments.any { it.isBlank() }) return null
+        if (link.host != ReminderDeepLink.HOST) {
+            return null
+        }
+        if (link.segments.size != 3 || link.segments.any { it.isBlank() }) {
+            return null
+        }
         return OpenTaskListDestination(accountId = link.segments[0], taskListId = link.segments[1])
     }
 }

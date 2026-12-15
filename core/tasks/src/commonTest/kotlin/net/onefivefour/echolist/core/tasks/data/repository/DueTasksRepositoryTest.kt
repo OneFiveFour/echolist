@@ -97,7 +97,12 @@ class DueTasksRepositoryTest : FunSpec({
             listOf(overdueRow, recurringRow.copy(dueDate = nextDate))
         val update = requireNotNull(source.lastUpdateRequest)
         update.is_auto_delete shouldBe true
-        update.tasks shouldBe taskList.tasks.map { if (it.id == recurring.id) it.copy(is_done = true) else it }
+        update.tasks shouldBe taskList.tasks.map {
+            when {
+                it.id == recurring.id -> it.copy(is_done = true)
+                else -> it
+            }
+        }
         notifier.emissions shouldBe listOf("Personal/Home")
     }
 

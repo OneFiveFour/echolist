@@ -52,11 +52,11 @@ fun TaskListFeature(
                 mainTaskId,
                 currentDueDate,
                 currentRecurrence,
-                currentIsNotificationEnabled ->
+                isCurrentNotificationEnabled ->
             viewModel.onSettingsNavigationStarted()
             navToMainTaskSettings(
                 viewModel.taskListId,
-                TaskSettingsChanges(mainTaskId, currentDueDate, currentRecurrence, currentIsNotificationEnabled)
+                TaskSettingsChanges(mainTaskId, currentDueDate, currentRecurrence, isCurrentNotificationEnabled)
             )
         },
         onDeleteClick = viewModel::onDeleteClick

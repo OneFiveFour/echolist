@@ -40,7 +40,9 @@ internal fun rememberEditTaskListScreenController(
     var focusedMainTaskId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(clearFocusRequest) {
-        if (clearFocusRequest == 0) return@LaunchedEffect
+        if (clearFocusRequest == 0) {
+            return@LaunchedEffect
+        }
 
         // Wait for the composition that removes the focused row, then focus a non-text sink so no
         // other text field picks up focus as a fallback.
@@ -80,12 +82,10 @@ internal fun rememberEditTaskListScreenController(
         resolvedFocusTarget = resolvedFocusTarget,
         onFocusHandled = { pendingFocusTarget = null },
         onMainTaskDescriptionFocusChanged = { mainTaskId, isFocused ->
-            focusedMainTaskId = if (isFocused) {
-                mainTaskId
-            } else if (focusedMainTaskId == mainTaskId) {
-                null
-            } else {
-                focusedMainTaskId
+            focusedMainTaskId = when {
+                isFocused -> mainTaskId
+                focusedMainTaskId == mainTaskId -> null
+                else -> focusedMainTaskId
             }
         },
         onAddMainTaskAndFocus = {

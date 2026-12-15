@@ -34,7 +34,10 @@ internal fun TaskDescriptionField(
     BasicTextField(
         state = state,
         modifier = modifier
-            .then(if (focusRequester == null) Modifier else Modifier.focusRequester(focusRequester))
+            .then(when {
+                focusRequester == null -> Modifier
+                else -> Modifier.focusRequester(focusRequester)
+            })
             .onFocusChanged { focusState ->
                 if (hasFocus && !focusState.isFocused) {
                     onFocusLost?.invoke()
@@ -44,7 +47,10 @@ internal fun TaskDescriptionField(
             },
         textStyle = EchoListTheme.typography.bodyLarge.copy(
             color = EchoListTheme.materialColors.onSurface,
-            textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None
+            textDecoration = when {
+                isDone -> TextDecoration.LineThrough
+                else -> TextDecoration.None
+            }
         ),
         cursorBrush = SolidColor(EchoListTheme.materialColors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),

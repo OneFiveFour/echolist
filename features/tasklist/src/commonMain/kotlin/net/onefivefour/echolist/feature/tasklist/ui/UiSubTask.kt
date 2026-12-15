@@ -16,7 +16,9 @@ internal class UiSubTask(
 
     fun toDomain(): SubTask? {
         val trimmedDescription = descriptionState.text.toString().trim()
-        if (trimmedDescription.isBlank()) return null
+        if (trimmedDescription.isBlank()) {
+            return null
+        }
 
         return SubTask(
             id = id,

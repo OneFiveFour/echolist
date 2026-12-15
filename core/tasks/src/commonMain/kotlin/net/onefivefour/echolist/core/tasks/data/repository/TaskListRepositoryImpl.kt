@@ -199,10 +199,9 @@ internal class TaskListRepositoryImpl(
             taskList.id,
             result.tasks.mapNotNull { task ->
                 val date = runCatching { LocalDate.parse(task.dueDate) }.getOrNull()
-                if (task.isDone || date == null) {
-                    null
-                } else {
-                    UpcomingReminder(task.id, taskList.id, task.description, date)
+                when {
+                    task.isDone || date == null -> null
+                    else -> UpcomingReminder(task.id, taskList.id, task.description, date)
                 }
             },
             expectedAccount = accountId

@@ -53,7 +53,7 @@ internal fun EditTaskListScreen(
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         EditTitle(
             textFieldState = uiState.titleState,
-            requestFocus = uiState.isCreateMode,
+            shouldRequestFocus = uiState.isCreateMode,
             onNext = controller.onTitleKeyboardAction,
             onFocusLost = onFieldFocusLost
         )

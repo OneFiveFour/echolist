@@ -30,13 +30,14 @@ internal fun resolveFocusTarget(
 }
 
 internal fun resolveTitleKeyboardAction(mainTasks: List<UiMainTask>): KeyboardActionResolution =
-    if (mainTasks.isEmpty()) {
-        KeyboardActionResolution(
-            focusTarget = FocusTarget.LastMainTask,
-            mutation = KeyboardMutation.AddMainTask
-        )
-    } else {
-        KeyboardActionResolution(shouldClearFocus = true)
+    when {
+        mainTasks.isEmpty() -> {
+            KeyboardActionResolution(
+                focusTarget = FocusTarget.LastMainTask,
+                mutation = KeyboardMutation.AddMainTask
+            )
+        }
+        else -> KeyboardActionResolution(shouldClearFocus = true)
     }
 
 internal fun resolveMainTaskKeyboardAction(
@@ -44,7 +45,9 @@ internal fun resolveMainTaskKeyboardAction(
     currentMainTaskId: String
 ): KeyboardActionResolution? {
     val currentIndex = mainTasks.indexOfFirst { it.id == currentMainTaskId }
-    if (currentIndex == -1) return null
+    if (currentIndex == -1) {
+        return null
+    }
 
     val nextMainTask = mainTasks.getOrNull(currentIndex + 1)
     if (nextMainTask != null) {
@@ -53,16 +56,19 @@ internal fun resolveMainTaskKeyboardAction(
         )
     }
 
-    return if (mainTasks[currentIndex].descriptionState.isBlank()) {
-        KeyboardActionResolution(
-            mutation = KeyboardMutation.RemoveMainTask(currentMainTaskId),
-            shouldClearFocus = true
-        )
-    } else {
-        KeyboardActionResolution(
-            focusTarget = FocusTarget.LastMainTask,
-            mutation = KeyboardMutation.AddMainTask
-        )
+    return when {
+        mainTasks[currentIndex].descriptionState.isBlank() -> {
+            KeyboardActionResolution(
+                mutation = KeyboardMutation.RemoveMainTask(currentMainTaskId),
+                shouldClearFocus = true
+            )
+        }
+        else -> {
+            KeyboardActionResolution(
+                focusTarget = FocusTarget.LastMainTask,
+                mutation = KeyboardMutation.AddMainTask
+            )
+        }
     }
 }
 
@@ -73,7 +79,9 @@ internal fun resolveSubTaskKeyboardAction(
 ): KeyboardActionResolution? {
     val mainTask = mainTasks.firstOrNull { it.id == mainTaskId } ?: return null
     val currentIndex = mainTask.subTasks.indexOfFirst { it.id == currentSubTaskId }
-    if (currentIndex == -1) return null
+    if (currentIndex == -1) {
+        return null
+    }
 
     val nextSubTask = mainTask.subTasks.getOrNull(currentIndex + 1)
     if (nextSubTask != null) {
@@ -82,16 +90,19 @@ internal fun resolveSubTaskKeyboardAction(
         )
     }
 
-    return if (mainTask.subTasks[currentIndex].descriptionState.isBlank()) {
-        KeyboardActionResolution(
-            mutation = KeyboardMutation.RemoveSubTask(mainTaskId, currentSubTaskId),
-            shouldClearFocus = true
-        )
-    } else {
-        KeyboardActionResolution(
-            focusTarget = FocusTarget.LastSubTask(mainTaskId),
-            mutation = KeyboardMutation.AddSubTask(mainTaskId)
-        )
+    return when {
+        mainTask.subTasks[currentIndex].descriptionState.isBlank() -> {
+            KeyboardActionResolution(
+                mutation = KeyboardMutation.RemoveSubTask(mainTaskId, currentSubTaskId),
+                shouldClearFocus = true
+            )
+        }
+        else -> {
+            KeyboardActionResolution(
+                focusTarget = FocusTarget.LastSubTask(mainTaskId),
+                mutation = KeyboardMutation.AddSubTask(mainTaskId)
+            )
+        }
     }
 }
 

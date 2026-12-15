@@ -18,13 +18,14 @@ fun RecurrenceRule.toRrule(): String = when (this) {
     is RecurrenceRule.Off -> ""
 
     is RecurrenceRule.Daily -> {
-        if (selectedDays.isEmpty()) {
-            "FREQ=DAILY"
-        } else {
-            val byDay = selectedDays
-                .sortedBy { it.ordinal }
-                .joinToString(",") { dayOfWeekToRrule.getValue(it) }
-            "FREQ=DAILY;BYDAY=$byDay"
+        when {
+            selectedDays.isEmpty() -> "FREQ=DAILY"
+            else -> {
+                val byDay = selectedDays
+                    .sortedBy { it.ordinal }
+                    .joinToString(",") { dayOfWeekToRrule.getValue(it) }
+                "FREQ=DAILY;BYDAY=$byDay"
+            }
         }
     }
 
@@ -43,7 +44,9 @@ fun RecurrenceRule.toRrule(): String = when (this) {
 }
 
 fun rruleToRecurrenceRule(rrule: String): RecurrenceRule {
-    if (rrule.isBlank()) return RecurrenceRule.Off
+    if (rrule.isBlank()) {
+        return RecurrenceRule.Off
+    }
 
     return runCatching {
         val parts = rrule.split(";").associate { part ->
@@ -54,13 +57,14 @@ fun rruleToRecurrenceRule(rrule: String): RecurrenceRule {
         when (parts["FREQ"]) {
             "DAILY" -> {
                 val byDay = parts["BYDAY"]
-                if (byDay.isNullOrBlank()) {
-                    RecurrenceRule.Daily()
-                } else {
-                    val days = byDay.split(",")
-                        .mapNotNull { rruleToDayOfWeek[it.trim()] }
-                        .toSet()
-                    RecurrenceRule.Daily(selectedDays = days)
+                when {
+                    byDay.isNullOrBlank() -> RecurrenceRule.Daily()
+                    else -> {
+                        val days = byDay.split(",")
+                            .mapNotNull { rruleToDayOfWeek[it.trim()] }
+                            .toSet()
+                        RecurrenceRule.Daily(selectedDays = days)
+                    }
                 }
             }
 
