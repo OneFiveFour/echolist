@@ -128,13 +128,16 @@ class AuthInterceptorPropertyTest : FunSpec({
 
             val mockEngine = MockEngine { request ->
                 requestCount++
-                if (requestCount == 1) {
-                    // First request: return 401
-                    respond(content = "unauthorized", status = HttpStatusCode.Unauthorized)
-                } else {
-                    // Retry: capture the new auth header
-                    retryAuthHeader = request.headers[HttpHeaders.Authorization]
-                    respond(content = "ok", status = HttpStatusCode.OK)
+                when {
+                    requestCount == 1 -> {
+                        // First request: return 401
+                        respond(content = "unauthorized", status = HttpStatusCode.Unauthorized)
+                    }
+                    else -> {
+                        // Retry: capture the new auth header
+                        retryAuthHeader = request.headers[HttpHeaders.Authorization]
+                        respond(content = "ok", status = HttpStatusCode.OK)
+                    }
                 }
             }
 
@@ -253,13 +256,16 @@ class AuthInterceptorPropertyTest : FunSpec({
         }
         val client = HttpClient(
             MockEngine { request ->
-                if (request.headers[HttpHeaders.Authorization] == "Bearer expired") {
-                    initialRequests++
-                    if (initialRequests == 2) bothStarted.complete(Unit)
-                    bothStarted.await()
-                    respond("unauthorized", HttpStatusCode.Unauthorized)
-                } else {
-                    respond("ok", HttpStatusCode.OK)
+                when {
+                    request.headers[HttpHeaders.Authorization] == "Bearer expired" -> {
+                        initialRequests++
+                        if (initialRequests == 2) {
+                            bothStarted.complete(Unit)
+                        }
+                        bothStarted.await()
+                        respond("unauthorized", HttpStatusCode.Unauthorized)
+                    }
+                    else -> respond("ok", HttpStatusCode.OK)
                 }
             }
         ) {

@@ -14,10 +14,14 @@ open class FakeAuthRepository(
 
     var loginResult: Result<Unit> = Result.success(Unit)
 
-    private var authenticated = storage?.get(StorageKeys.ACCESS_TOKEN) != null
+    private var isAuthenticated = storage?.get(StorageKeys.ACCESS_TOKEN) != null
 
     open override suspend fun login(baseUrl: String, username: String, password: String): Result<Unit> {
-        return loginResult.also { if (it.isSuccess) authenticated = true }
+        return loginResult.also {
+            if (it.isSuccess) {
+                isAuthenticated = true
+            }
+        }
     }
 
     override suspend fun refreshToken(): Result<String> {
@@ -25,17 +29,20 @@ open class FakeAuthRepository(
     }
 
     override suspend fun logout(): Result<Unit> {
-        authenticated = false
+        isAuthenticated = false
         return Result.success(Unit)
     }
 
-    override fun isAuthenticated(): Boolean = authenticated
+    override fun isAuthenticated(): Boolean = isAuthenticated
 
     override fun clearAuth() {
-        authenticated = false
+        isAuthenticated = false
     }
 
-    override fun getAccessToken(): String? = if (authenticated) "fake_token" else null
+    override fun getAccessToken(): String? = when {
+        isAuthenticated -> "fake_token"
+        else -> null
+    }
 
     override fun getBaseUrl(): String? = storage?.get(
         StorageKeys.BACKEND_URL

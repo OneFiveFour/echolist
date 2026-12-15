@@ -78,7 +78,10 @@ internal fun LoginErrorSummary(messages: List<String>, modifier: Modifier = Modi
             )
         }
         Text(
-            if (messages.size == 1) messages.single() else messages.joinToString("\n") { "• $it" },
+            when {
+                messages.size == 1 -> messages.single()
+                else -> messages.joinToString("\n") { "• $it" }
+            },
             style = EchoListTheme.typography.bodySmall,
             color = colors.error,
             modifier = Modifier.weight(1f)

@@ -22,19 +22,14 @@ internal object AuthErrorMapper {
             "internal" -> AuthError.ServerError(errorResponse.message)
             else -> when (exception) {
                 is NetworkException.ClientError -> {
-                    if (exception.code == 401) {
-                        AuthError.InvalidCredentials(message)
-                    } else {
-                        AuthError.Unknown(message)
+                    when {
+                        exception.code == 401 -> AuthError.InvalidCredentials(message)
+                        else -> AuthError.Unknown(message)
                     }
                 }
-                is NetworkException.ServerError -> {
-                    AuthError.ServerError(message)
-                }
+                is NetworkException.ServerError -> AuthError.ServerError(message)
                 is NetworkException.NetworkError,
-                is NetworkException.TimeoutError -> {
-                    AuthError.NetworkError(message)
-                }
+                is NetworkException.TimeoutError -> AuthError.NetworkError(message)
                 else -> AuthError.Unknown(message)
             }
         }

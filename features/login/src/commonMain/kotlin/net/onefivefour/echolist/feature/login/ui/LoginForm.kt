@@ -109,7 +109,10 @@ internal fun LoginForm(
         Text(
             stringResource(Res.string.login_heading),
             modifier = Modifier.semantics { testTag = "login-heading" },
-            style = if (isDesktop) typography.headlineLarge else typography.headlineMedium,
+            style = when {
+                isDesktop -> typography.headlineLarge
+                else -> typography.headlineMedium
+            },
             color = colors.onBackground
         )
 
@@ -178,7 +181,10 @@ internal fun LoginForm(
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(onDone = { keyboard?.hide(); onLoginClick() }),
-                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                visualTransformation = when {
+                    isPasswordVisible -> VisualTransformation.None
+                    else -> PasswordVisualTransformation()
+                },
                 leadingIcon = { LoginFieldIcon(Res.drawable.login_password) },
                 trailingIcon = {
                     val description = stringResource(
@@ -197,18 +203,21 @@ internal fun LoginForm(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (isPasswordVisible) {
-                            Icon(
-                                painter = painterResource(resource = Res.drawable.visibility_off),
-                                contentDescription = null,
-                                modifier = Modifier.size(EchoListTheme.dimensions.l),
-                                tint = colors.onSurfaceVariant
-                            )
-                        } else {
-                            LoginFieldIcon(
-                                resource = Res.drawable.login_visibility,
-                                tint = colors.onSurfaceVariant
-                            )
+                        when {
+                            isPasswordVisible -> {
+                                Icon(
+                                    painter = painterResource(resource = Res.drawable.visibility_off),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(EchoListTheme.dimensions.l),
+                                    tint = colors.onSurfaceVariant
+                                )
+                            }
+                            else -> {
+                                LoginFieldIcon(
+                                    resource = Res.drawable.login_visibility,
+                                    tint = colors.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 },
@@ -243,17 +252,20 @@ internal fun LoginForm(
                     ),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (loginUiState.isLoading) {
-                        CircularProgressIndicator(
-                            Modifier.size(EchoListTheme.dimensions.l), color = colors.onPrimary,
-                            strokeWidth = EchoListTheme.dimensions.xxs, trackColor = colors.onPrimary.copy(alpha = 0.13f)
-                        )
-                    } else {
-                        Icon(
-                            painterResource(Res.drawable.login_arrow_forward),
-                            contentDescription = null,
-                            modifier = Modifier.size(EchoListTheme.dimensions.xl)
-                        )
+                    when {
+                        loginUiState.isLoading -> {
+                            CircularProgressIndicator(
+                                Modifier.size(EchoListTheme.dimensions.l), color = colors.onPrimary,
+                                strokeWidth = EchoListTheme.dimensions.xxs, trackColor = colors.onPrimary.copy(alpha = 0.13f)
+                            )
+                        }
+                        else -> {
+                            Icon(
+                                painterResource(Res.drawable.login_arrow_forward),
+                                contentDescription = null,
+                                modifier = Modifier.size(EchoListTheme.dimensions.xl)
+                            )
+                        }
                     }
                 }
             }

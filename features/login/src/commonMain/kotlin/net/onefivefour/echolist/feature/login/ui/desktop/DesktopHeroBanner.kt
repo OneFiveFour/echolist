@@ -99,7 +99,10 @@ internal fun DesktopHeroBanner(modifier: Modifier = Modifier) {
                     withStyle(SpanStyle(color = Color(0xFF91D5C9))) { append(accent) }
                 },
                 style = headingStyle,
-                color = if (isDarkTheme) Color(0xFFE8ECE9) else Color(0xFFF4F8F6)
+                color = when {
+                    isDarkTheme -> Color(0xFFE8ECE9)
+                    else -> Color(0xFFF4F8F6)
+                }
             )
             Spacer(Modifier.size(28.dp))
 

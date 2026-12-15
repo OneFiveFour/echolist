@@ -114,7 +114,10 @@ class AuthRepositoryLogoutTest : FunSpec({
         val storage = storedSession()
         var attempts = 0
         val client = RecordingClient {
-            if (attempts++ == 0) Result.failure(NetworkException.NetworkError("offline")) else Result.success(Unit)
+            when {
+                attempts++ == 0 -> Result.failure(NetworkException.NetworkError("offline"))
+                else -> Result.success(Unit)
+            }
         }
         val repo = repository(storage, client)
 
@@ -149,20 +152,23 @@ class AuthRepositoryLogoutTest : FunSpec({
                     responseDeserializer: (ByteArray) -> Res
                 ): Result<Res> {
                     val bytes = requestSerializer(request)
-                    return if (path.endsWith("RefreshToken")) {
-                        calls += path to auth.v1.RefreshTokenRequest.ADAPTER.decode(bytes).refresh_token
-                        refreshStarted.complete(Unit)
-                        releaseRefresh.await()
-                        Result.success(
-                            responseDeserializer(
-                                auth.v1.RefreshTokenResponse.ADAPTER.encode(
-                                    auth.v1.RefreshTokenResponse(access_token = "access-2", refresh_token = "refresh-2")
+                    return when {
+                        path.endsWith("RefreshToken") -> {
+                            calls += path to auth.v1.RefreshTokenRequest.ADAPTER.decode(bytes).refresh_token
+                            refreshStarted.complete(Unit)
+                            releaseRefresh.await()
+                            Result.success(
+                                responseDeserializer(
+                                    auth.v1.RefreshTokenResponse.ADAPTER.encode(
+                                        auth.v1.RefreshTokenResponse(access_token = "access-2", refresh_token = "refresh-2")
+                                    )
                                 )
                             )
-                        )
-                    } else {
-                        calls += path to auth.v1.LogoutRequest.ADAPTER.decode(bytes).refresh_token
-                        Result.success(responseDeserializer(auth.v1.LogoutResponse.ADAPTER.encode(auth.v1.LogoutResponse())))
+                        }
+                        else -> {
+                            calls += path to auth.v1.LogoutRequest.ADAPTER.decode(bytes).refresh_token
+                            Result.success(responseDeserializer(auth.v1.LogoutResponse.ADAPTER.encode(auth.v1.LogoutResponse())))
+                        }
                     }
                 }
             }

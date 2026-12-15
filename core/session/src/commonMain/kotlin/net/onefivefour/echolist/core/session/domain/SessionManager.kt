@@ -20,7 +20,10 @@ class SessionManager(
 
     val authState: StateFlow<AuthState>
         field = MutableStateFlow<AuthState>(
-            if (authRepository.isAuthenticated()) AuthState.Authenticated else AuthState.Unauthenticated
+            when {
+                authRepository.isAuthenticated() -> AuthState.Authenticated
+                else -> AuthState.Unauthenticated
+            }
         )
 
     val logoutState: StateFlow<LogoutState>
@@ -31,9 +34,7 @@ class SessionManager(
         scope.launch {
             authEventBus.events.collect { event ->
                 when (event) {
-                    AuthEvent.ReAuthRequired -> {
-                        authState.value = AuthState.Unauthenticated
-                    }
+                    AuthEvent.ReAuthRequired -> authState.value = AuthState.Unauthenticated
 
                     AuthEvent.LoggedOut -> {
                         clearSessionData()
@@ -59,7 +60,9 @@ class SessionManager(
     }
 
     fun logout() {
-        if (logoutState.value == LogoutState.InProgress) return
+        if (logoutState.value == LogoutState.InProgress) {
+            return
+        }
         logoutState.value = LogoutState.InProgress
 
         scope.launch {
@@ -67,7 +70,9 @@ class SessionManager(
                 // Tokens are already cleared; this stops requests in flight and resets local data.
                 onSuccess = { authEventBus.emit(AuthEvent.LoggedOut) },
                 onFailure = { failure ->
-                    if (failure is CancellationException) throw failure
+                    if (failure is CancellationException) {
+                        throw failure
+                    }
                     logoutState.value = LogoutState.Failed
                 }
             )

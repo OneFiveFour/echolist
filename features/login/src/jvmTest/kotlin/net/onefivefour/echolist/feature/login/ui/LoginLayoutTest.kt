@@ -60,7 +60,10 @@ class LoginLayoutTest : FunSpec({
                         }
                     }.use { scene ->
                         scene.render().use { image ->
-                            val target = File("build/login-$name-${if (isDarkTheme) "dark" else "light"}.png")
+                            val target = File("build/login-$name-${when {
+                                isDarkTheme -> "dark"
+                                else -> "light"
+                            }}.png")
                             target.parentFile.mkdirs()
                             target.writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
@@ -128,14 +131,19 @@ class LoginLayoutTest : FunSpec({
                             scene.render().use { image ->
                                 val buttonBounds = requireNotNull(scene.nodes().tagged("login-connect")).boundsInRoot
                                 val rendered = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(requireNotNull(image.encodeToData()).bytes))
-                                val expectedColor = if (isDarkTheme) EchoListDefaultTheme.materialColorSchemeDark.primary
-                                    else EchoListDefaultTheme.materialColorSchemeLight.primary
+                                val expectedColor = when {
+                                    isDarkTheme -> EchoListDefaultTheme.materialColorSchemeDark.primary
+                                    else -> EchoListDefaultTheme.materialColorSchemeLight.primary
+                                }
                                 rendered.getRGB((buttonBounds.left + 10).toInt(), buttonBounds.center.y.toInt()) shouldBe expectedColor.toArgb()
                             }
                             val nodes = scene.nodes()
                             anchors.forEach { tag -> requireNotNull(nodes.tagged(tag)).boundsInRoot shouldBe restingBounds[tag] }
                             val hasErrors = nextState.backendUrlError != null || nextState.authError != null
-                            nodes.count { it.config.getOrNull(SemanticsProperties.TestTag) == "login-error-icon" } shouldBe if (hasErrors) 1 else 0
+                            nodes.count { it.config.getOrNull(SemanticsProperties.TestTag) == "login-error-icon" } shouldBe when {
+                                hasErrors -> 1
+                                else -> 0
+                            }
                             if (nextState.backendUrlError != null) {
                                 val summary = nodes.mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString { text -> text.text } }
                                     .single { it.contains("Server address is required") }

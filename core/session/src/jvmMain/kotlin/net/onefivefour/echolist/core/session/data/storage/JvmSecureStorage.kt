@@ -42,7 +42,9 @@ class JvmSecureStorage(
     }
 
     private fun loadFromDisk() {
-        if (!Files.exists(storagePath)) return
+        if (!Files.exists(storagePath)) {
+            return
+        }
 
         try {
             Files.newInputStream(storagePath, READ).use(properties::load)

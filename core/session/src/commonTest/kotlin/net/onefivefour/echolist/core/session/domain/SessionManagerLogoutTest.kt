@@ -26,7 +26,11 @@ class SessionManagerLogoutTest : FunSpec({
 
         override suspend fun logout(): Result<Unit> {
             logoutCalls++
-            return logoutResult.also { if (it.isSuccess) clearAuth() }
+            return logoutResult.also {
+                if (it.isSuccess) {
+                    clearAuth()
+                }
+            }
         }
 
         override fun observeExternalLogout() = externalLogouts

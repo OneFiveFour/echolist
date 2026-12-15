@@ -52,32 +52,38 @@ val AuthInterceptor = createClientPlugin("AuthInterceptor", ::AuthInterceptorCon
             // Another request may already have refreshed while this one waited.
             val currentToken = authRepository.getAccessToken()
             val sentToken = originalCall.request.headers[HttpHeaders.Authorization]
-            if (currentToken != null && "Bearer $currentToken" != sentToken) {
-                Result.success(currentToken)
-            } else {
-                authRepository.refreshToken().also { result ->
-                    val failure = result.exceptionOrNull()
-                    if (failure is CancellationException) throw failure
-                    if (failure is NetworkException.ClientError && failure.code == 401) {
-                        authRepository.clearAuth()
-                        authEventBus.emit(AuthEvent.ReAuthRequired)
+            when {
+                currentToken != null && "Bearer $currentToken" != sentToken -> Result.success(currentToken)
+                else -> {
+                    authRepository.refreshToken().also { result ->
+                        val failure = result.exceptionOrNull()
+                        if (failure is CancellationException) {
+                            throw failure
+                        }
+                        if (failure is NetworkException.ClientError && failure.code == 401) {
+                            authRepository.clearAuth()
+                            authEventBus.emit(AuthEvent.ReAuthRequired)
+                        }
                     }
                 }
             }
         }
 
-        return if (refreshResult.isSuccess) {
-            // Retry with the new token
-            val newToken = refreshResult.getOrThrow()
-            val retryRequest = HttpRequestBuilder().apply {
-                takeFrom(request)
-                headers.remove(HttpHeaders.Authorization)
-                header(HttpHeaders.Authorization, "Bearer $newToken")
+        return when {
+            refreshResult.isSuccess -> {
+                // Retry with the new token
+                val newToken = refreshResult.getOrThrow()
+                val retryRequest = HttpRequestBuilder().apply {
+                    takeFrom(request)
+                    headers.remove(HttpHeaders.Authorization)
+                    header(HttpHeaders.Authorization, "Bearer $newToken")
+                }
+                proceed(retryRequest)
             }
-            proceed(retryRequest)
-        } else {
-            // A timeout, offline device or unavailable backend does not log out.
-            originalCall
+            else -> {
+                // A timeout, offline device or unavailable backend does not log out.
+                originalCall
+            }
         }
     }
 

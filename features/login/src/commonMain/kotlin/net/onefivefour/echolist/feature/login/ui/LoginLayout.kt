@@ -36,7 +36,10 @@ internal fun LoginLayout(
             DesktopHeroBanner(Modifier.fillMaxWidth(0.44f).fillMaxHeight())
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
-            val layout = if (isDesktop) desktopLoginFormLayout() else phoneLoginFormLayout()
+            val layout = when {
+                isDesktop -> desktopLoginFormLayout()
+                else -> phoneLoginFormLayout()
+            }
             LoginFormContainer(scrollState, maxHeight, layout, content)
         }
     }
