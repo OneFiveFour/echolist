@@ -68,14 +68,15 @@ fun EchoListTheme(
     content: @Composable () -> Unit
 ) {
     val isKoinStarted = runCatching { KoinPlatform.getKoin() }.isSuccess
-    val resolvedThemeManager = themeManager ?: if (isKoinStarted) {
-        koinInject<ThemeManager>()
-    } else {
-        // use default theme for previews where we cannot use Koin
-        ThemeManager(
-            availableThemes = listOf(EchoListDefaultTheme),
-            initialTheme = EchoListDefaultTheme
-        )
+    val resolvedThemeManager = themeManager ?: when {
+        isKoinStarted -> koinInject<ThemeManager>()
+        else -> {
+            // use default theme for previews where we cannot use Koin
+            ThemeManager(
+                availableThemes = listOf(EchoListDefaultTheme),
+                initialTheme = EchoListDefaultTheme
+            )
+        }
     }
     val colorTheme by resolvedThemeManager.selectedTheme.collectAsState()
     val materialColorScheme = when {

@@ -413,17 +413,17 @@ internal class NotesRepositoryPropertyTest : FunSpec({
                 CacheDataSourceImpl(net.onefivefour.echolist.core.database.data.DatabaseProvider { db })
             val mockNetwork = MockNoteRemoteDataSource()
 
-            var networkCallStarted = false
-            var networkCallCancelled = false
+            var hasNetworkCallStarted = false
+            var hasNetworkCallBeenCancelled = false
 
             mockNetwork.getNoteHandler = { _ ->
-                networkCallStarted = true
+                hasNetworkCallStarted = true
                 try {
                     // Simulate a long-running network call that checks for cancellation
                     delay(10_000)
                     throw AssertionError("Should have been cancelled")
                 } catch (e: CancellationException) {
-                    networkCallCancelled = true
+                    hasNetworkCallBeenCancelled = true
                     throw e
                 }
             }
@@ -449,8 +449,8 @@ internal class NotesRepositoryPropertyTest : FunSpec({
             }
 
             // The network call should have started and been cancelled
-            networkCallStarted shouldBe true
-            networkCallCancelled shouldBe true
+            hasNetworkCallStarted shouldBe true
+            hasNetworkCallBeenCancelled shouldBe true
         }
     }
 })

@@ -9,7 +9,7 @@ import java.util.Locale
 internal actual fun formatRelativeDueDate(value: RelativeDueDate, localeTag: String): String {
     val formatter = RelativeDateTimeFormatter.getInstance(Locale.forLanguageTag(localeTag))
     // These overloads work on API 24; the signed-offset overload requires API 28.
-    if (value.useNamedDay) {
+    if (value.shouldUseNamedDay) {
         val direction = when (value.signedAmount) {
             -1 -> Direction.LAST
             0 -> Direction.THIS
@@ -23,5 +23,8 @@ internal actual fun formatRelativeDueDate(value: RelativeDueDate, localeTag: Str
         DueDateUnit.Month -> RelativeUnit.MONTHS
         DueDateUnit.Year -> RelativeUnit.YEARS
     }
-    return formatter.format(value.amount.toDouble(), if (value.isPast) Direction.LAST else Direction.NEXT, unit)
+    return formatter.format(value.amount.toDouble(), when {
+        value.isPast -> Direction.LAST
+        else -> Direction.NEXT
+    }, unit)
 }

@@ -30,21 +30,24 @@ internal object MarkdownFormatter {
     private fun applyBold(text: String, selection: TextRange): MarkdownTextEdit {
         val start = min(selection.start, selection.end)
         val end = max(selection.start, selection.end)
-        return if (start == end) {
-            val inserted = text.replaceRange(start, end, "****")
-            MarkdownTextEdit(
-                text = inserted,
-                selectionStart = start + 2,
-                selectionEnd = start + 2
-            )
-        } else {
-            val selectedText = text.substring(start, end)
-            val inserted = text.replaceRange(start, end, "**$selectedText**")
-            MarkdownTextEdit(
-                text = inserted,
-                selectionStart = start + 2,
-                selectionEnd = end + 2
-            )
+        return when {
+            start == end -> {
+                val inserted = text.replaceRange(start, end, "****")
+                MarkdownTextEdit(
+                    text = inserted,
+                    selectionStart = start + 2,
+                    selectionEnd = start + 2
+                )
+            }
+            else -> {
+                val selectedText = text.substring(start, end)
+                val inserted = text.replaceRange(start, end, "**$selectedText**")
+                MarkdownTextEdit(
+                    text = inserted,
+                    selectionStart = start + 2,
+                    selectionEnd = end + 2
+                )
+            }
         }
     }
 
@@ -58,8 +61,14 @@ internal object MarkdownFormatter {
         val urlStart = start + selectedLabel.length + 3
         return MarkdownTextEdit(
             text = inserted,
-            selectionStart = if (start == end) start + 1 else urlStart,
-            selectionEnd = if (start == end) start + 1 + selectedLabel.length else urlStart + urlPlaceholder.length
+            selectionStart = when {
+                start == end -> start + 1
+                else -> urlStart
+            },
+            selectionEnd = when {
+                start == end -> start + 1 + selectedLabel.length
+                else -> urlStart + urlPlaceholder.length
+            }
         )
     }
 
@@ -105,23 +114,44 @@ internal object MarkdownFormatter {
 
     private fun currentLineRange(text: String, selection: TextRange): TextSegment {
         val cursor = min(selection.start, selection.end)
-        val lineStart = text.lastIndexOf('\n', max(cursor - 1, 0)).let { if (it == -1) 0 else it + 1 }
-        val lineEnd = text.indexOf('\n', cursor).let { if (it == -1) text.length else it }
+        val lineStart = text.lastIndexOf('\n', max(cursor - 1, 0)).let {
+            when {
+                it == -1 -> 0
+                else -> it + 1
+            }
+        }
+        val lineEnd = text.indexOf('\n', cursor).let {
+            when {
+                it == -1 -> text.length
+                else -> it
+            }
+        }
         return TextSegment(start = lineStart, endExclusive = lineEnd)
     }
 
     private fun selectedLineRange(text: String, selection: TextRange): TextSegment {
-        if (text.isEmpty()) return TextSegment(start = 0, endExclusive = 0)
+        if (text.isEmpty()) {
+            return TextSegment(start = 0, endExclusive = 0)
+        }
 
         val startAnchor = min(selection.start, selection.end)
-        val endAnchor = if (selection.start == selection.end) {
-            selection.end
-        } else {
-            max(selection.start, selection.end) - 1
+        val endAnchor = when {
+            selection.start == selection.end -> selection.end
+            else -> max(selection.start, selection.end) - 1
         }.coerceAtLeast(0)
 
-        val lineStart = text.lastIndexOf('\n', max(startAnchor - 1, 0)).let { if (it == -1) 0 else it + 1 }
-        val lineEnd = text.indexOf('\n', endAnchor).let { if (it == -1) text.length else it }
+        val lineStart = text.lastIndexOf('\n', max(startAnchor - 1, 0)).let {
+            when {
+                it == -1 -> 0
+                else -> it + 1
+            }
+        }
+        val lineEnd = text.indexOf('\n', endAnchor).let {
+            when {
+                it == -1 -> text.length
+                else -> it
+            }
+        }
         return TextSegment(start = lineStart, endExclusive = lineEnd)
     }
 

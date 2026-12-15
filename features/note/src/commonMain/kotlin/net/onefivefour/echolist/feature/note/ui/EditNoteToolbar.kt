@@ -49,7 +49,10 @@ internal fun EditNoteToolbar(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = if (uiState.isSaving) "Saving..." else "Save",
+                text = when {
+                    uiState.isSaving -> "Saving..."
+                    else -> "Save"
+                },
                 style = EchoListTheme.typography.labelMedium
             )
         }

@@ -64,7 +64,10 @@ internal fun MarkdownPreview(
                 ) {
                     block.items.forEach { item ->
                         MarkdownListRow(
-                            prefix = if (item.isChecked) "[x]" else "[ ]",
+                            prefix = when {
+                                item.isChecked -> "[x]"
+                                else -> "[ ]"
+                            },
                             content = item.content.toAnnotatedString(linkColor)
                         )
                     }

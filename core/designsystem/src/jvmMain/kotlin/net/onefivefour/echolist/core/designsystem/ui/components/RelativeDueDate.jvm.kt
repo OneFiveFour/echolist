@@ -12,9 +12,8 @@ internal actual fun formatRelativeDueDate(value: RelativeDueDate, localeTag: Str
         DueDateUnit.Month -> RelativeDateTimeUnit.MONTH
         DueDateUnit.Year -> RelativeDateTimeUnit.YEAR
     }
-    return if (value.useNamedDay) {
-        formatter.format(value.signedAmount.toDouble(), unit)
-    } else {
-        formatter.formatNumeric(value.signedAmount.toDouble(), unit)
+    return when {
+        value.shouldUseNamedDay -> formatter.format(value.signedAmount.toDouble(), unit)
+        else -> formatter.formatNumeric(value.signedAmount.toDouble(), unit)
     }
 }

@@ -70,7 +70,10 @@ class FoundationIntegrationTest : FunSpec({
                         (0 until rendered.width).any { x -> rendered.getRGB(x, y) == Color.Magenta.toArgb() }
                     }
                     hasMagenta shouldBe false
-                    File("build/switch-${if (isDarkTheme) "dark" else "light"}.png").writeBytes(bytes)
+                    File("build/switch-${when {
+                        isDarkTheme -> "dark"
+                        else -> "light"
+                    }}.png").writeBytes(bytes)
                 }
             }
         }
@@ -80,8 +83,10 @@ class FoundationIntegrationTest : FunSpec({
         SwingUtilities.invokeAndWait {
             for (isDarkTheme in listOf(false, true)) {
                 val manager = ThemeManager(listOf(EchoListDefaultTheme))
-                val scheme = if (isDarkTheme) EchoListDefaultTheme.materialColorSchemeDark
-                    else EchoListDefaultTheme.materialColorSchemeLight
+                val scheme = when {
+                    isDarkTheme -> EchoListDefaultTheme.materialColorSchemeDark
+                    else -> EchoListDefaultTheme.materialColorSchemeLight
+                }
                 val image = renderComposeScene(900, 500) {
                     EchoListTheme(isDarkTheme = isDarkTheme, themeManager = manager) {
                         Column(
@@ -131,7 +136,10 @@ class FoundationIntegrationTest : FunSpec({
                     for ((x, y) in listOf(0 to 0, 899 to 0, 0 to 499, 899 to 499)) {
                         rendered.getRGB(x, y) shouldBe scheme.background.toArgb()
                     }
-                    File("build/foundation-${if (isDarkTheme) "dark" else "light"}.png").writeBytes(bytes)
+                    File("build/foundation-${when {
+                        isDarkTheme -> "dark"
+                        else -> "light"
+                    }}.png").writeBytes(bytes)
                 }
             }
         }

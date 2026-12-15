@@ -21,7 +21,9 @@ internal sealed interface MarkdownInline {
 internal object MarkdownSubsetParser {
 
     fun parse(document: String): List<MarkdownBlock> {
-        if (document.isBlank()) return emptyList()
+        if (document.isBlank()) {
+            return emptyList()
+        }
 
         val blocks = mutableListOf<MarkdownBlock>()
         val paragraphLines = mutableListOf<String>()
@@ -29,7 +31,9 @@ internal object MarkdownSubsetParser {
         var index = 0
 
         fun flushParagraph() {
-            if (paragraphLines.isEmpty()) return
+            if (paragraphLines.isEmpty()) {
+                return
+            }
             blocks += MarkdownBlock.Paragraph(parseInline(paragraphLines.joinToString("\n")))
             paragraphLines.clear()
         }
@@ -72,7 +76,9 @@ internal object MarkdownSubsetParser {
                 flushParagraph()
                 val items = mutableListOf<List<MarkdownInline>>()
                 while (index < lines.size) {
-                    if (checklistRegex.matches(lines[index])) break
+                    if (checklistRegex.matches(lines[index])) {
+                        break
+                    }
                     val bulletMatch = bulletRegex.matchEntire(lines[index]) ?: break
                     items += parseInline(bulletMatch.groupValues[1])
                     index++
@@ -89,8 +95,10 @@ internal object MarkdownSubsetParser {
         return blocks
     }
 
-    private fun parseInline(text: String, allowBold: Boolean = true): List<MarkdownInline> {
-        if (text.isEmpty()) return emptyList()
+    private fun parseInline(text: String, canUseBold: Boolean = true): List<MarkdownInline> {
+        if (text.isEmpty()) {
+            return emptyList()
+        }
 
         val parts = mutableListOf<MarkdownInline>()
         val plainText = StringBuilder()
@@ -104,12 +112,12 @@ internal object MarkdownSubsetParser {
         }
 
         while (index < text.length) {
-            if (allowBold && text.startsWith("**", index)) {
+            if (canUseBold && text.startsWith("**", index)) {
                 val end = text.indexOf("**", index + 2)
                 if (end > index + 2) {
                     flushText()
                     val inner = text.substring(index + 2, end)
-                    parts += MarkdownInline.Bold(parseInline(inner, allowBold = false))
+                    parts += MarkdownInline.Bold(parseInline(inner, canUseBold = false))
                     index = end + 2
                     continue
                 }
@@ -118,7 +126,10 @@ internal object MarkdownSubsetParser {
             if (text[index] == '[') {
                 val labelEnd = text.indexOf(']', index + 1)
                 val hasUrlStart = labelEnd != -1 && labelEnd + 1 < text.length && text[labelEnd + 1] == '('
-                val urlEnd = if (hasUrlStart) text.indexOf(')', labelEnd + 2) else -1
+                val urlEnd = when {
+                    hasUrlStart -> text.indexOf(')', labelEnd + 2)
+                    else -> -1
+                }
                 if (labelEnd > index && urlEnd > labelEnd + 2) {
                     flushText()
                     parts += MarkdownInline.Link(

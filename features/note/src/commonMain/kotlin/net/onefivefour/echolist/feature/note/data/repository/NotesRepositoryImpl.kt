@@ -56,58 +56,64 @@ internal class NotesRepositoryImpl(
 
     override suspend fun listNotes(parentDir: String): Result<List<Note>> = withContext(dispatcher) {
         val cachedNotes = cacheDataSource.listNotes(parentDir)
-        if (cachedNotes.isNotEmpty()) {
-            // Return cached data immediately, refresh in background
-            backgroundScope.launch {
+        when {
+            cachedNotes.isNotEmpty() -> {
+                // Return cached data immediately, refresh in background
+                backgroundScope.launch {
+                    try {
+                        val request = ListNotesRequest(parent_dir = parentDir)
+                        val response = noteRemoteDataSource.listNotes(request)
+                        val notes = NoteMapper.toDomain(response)
+                        cacheDataSource.saveNotes(notes)
+                    } catch (_: Exception) {
+                        // Background refresh failure is non-fatal
+                    }
+                }
+                Result.success(cachedNotes)
+            }
+            else -> {
+                // No cache — go to network directly
                 try {
                     val request = ListNotesRequest(parent_dir = parentDir)
                     val response = noteRemoteDataSource.listNotes(request)
                     val notes = NoteMapper.toDomain(response)
                     cacheDataSource.saveNotes(notes)
-                } catch (_: Exception) {
-                    // Background refresh failure is non-fatal
+                    Result.success(notes)
+                } catch (e: NetworkException) {
+                    Result.failure(e)
                 }
-            }
-            Result.success(cachedNotes)
-        } else {
-            // No cache — go to network directly
-            try {
-                val request = ListNotesRequest(parent_dir = parentDir)
-                val response = noteRemoteDataSource.listNotes(request)
-                val notes = NoteMapper.toDomain(response)
-                cacheDataSource.saveNotes(notes)
-                Result.success(notes)
-            } catch (e: NetworkException) {
-                Result.failure(e)
             }
         }
     }
 
     override suspend fun getNote(noteId: String): Result<Note> = withContext(dispatcher) {
         val cached = cacheDataSource.getNote(noteId)
-        if (cached != null) {
-            // Return cached data immediately, refresh in background
-            backgroundScope.launch {
+        when {
+            cached != null -> {
+                // Return cached data immediately, refresh in background
+                backgroundScope.launch {
+                    try {
+                        val request = GetNoteRequest(id = noteId)
+                        val response = noteRemoteDataSource.getNote(request)
+                        val note = NoteMapper.toDomain(response)
+                        cacheDataSource.saveNote(note)
+                    } catch (_: Exception) {
+                        // Background refresh failure is non-fatal
+                    }
+                }
+                Result.success(cached)
+            }
+            else -> {
+                // No cache — go to network directly
                 try {
                     val request = GetNoteRequest(id = noteId)
                     val response = noteRemoteDataSource.getNote(request)
                     val note = NoteMapper.toDomain(response)
                     cacheDataSource.saveNote(note)
-                } catch (_: Exception) {
-                    // Background refresh failure is non-fatal
+                    Result.success(note)
+                } catch (e: NetworkException) {
+                    Result.failure(e)
                 }
-            }
-            Result.success(cached)
-        } else {
-            // No cache — go to network directly
-            try {
-                val request = GetNoteRequest(id = noteId)
-                val response = noteRemoteDataSource.getNote(request)
-                val note = NoteMapper.toDomain(response)
-                cacheDataSource.saveNote(note)
-                Result.success(note)
-            } catch (e: NetworkException) {
-                Result.failure(e)
             }
         }
     }

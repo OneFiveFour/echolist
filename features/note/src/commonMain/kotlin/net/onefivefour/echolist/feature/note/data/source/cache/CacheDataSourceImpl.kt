@@ -45,10 +45,9 @@ internal class CacheDataSourceImpl(
 
     override suspend fun listNotes(parentDir: String): List<Note> {
         val database = databaseProvider.get()
-        return if (parentDir.isEmpty()) {
-            database.notesQueries.selectAll().awaitAsList().map { it.toDomain() }
-        } else {
-            database.notesQueries.selectByParentDir(parentDir).awaitAsList().map { it.toDomain() }
+        return when {
+            parentDir.isEmpty() -> database.notesQueries.selectAll().awaitAsList().map { it.toDomain() }
+            else -> database.notesQueries.selectByParentDir(parentDir).awaitAsList().map { it.toDomain() }
         }
     }
 

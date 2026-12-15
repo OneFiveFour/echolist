@@ -23,14 +23,14 @@ import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 @Composable
 fun EditTitle(
     textFieldState: TextFieldState,
-    requestFocus: Boolean = false,
+    shouldRequestFocus: Boolean = false,
     onNext: () -> Unit = {},
     onFocusLost: (() -> Unit)? = null
 ) {
     val focusRequester = remember { FocusRequester() }
     var wasFocused by remember(textFieldState) { mutableStateOf(false) }
 
-    if (requestFocus) {
+    if (shouldRequestFocus) {
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
         }

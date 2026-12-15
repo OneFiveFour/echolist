@@ -88,7 +88,10 @@ class DarkModeResolutionPropertyTest : FunSpec({
     // -- Resolution helper matching EchoListTheme logic --
 
     fun resolveColorScheme(theme: ColorTheme, isDarkMode: Boolean): ColorScheme {
-        return if (isDarkMode) theme.materialColorSchemeDark else theme.materialColorSchemeLight
+        return when {
+            isDarkMode -> theme.materialColorSchemeDark
+            else -> theme.materialColorSchemeLight
+        }
     }
 
     // -- Property 3: Dark mode variant resolution --
@@ -98,10 +101,9 @@ class DarkModeResolutionPropertyTest : FunSpec({
     ).config(invocations = 20) {
         checkAll(arbColorTheme, Arb.boolean()) { theme, isDarkMode ->
             val resolved = resolveColorScheme(theme, isDarkMode)
-            if (isDarkMode) {
-                resolved shouldBe theme.materialColorSchemeDark
-            } else {
-                resolved shouldBe theme.materialColorSchemeLight
+            when {
+                isDarkMode -> resolved shouldBe theme.materialColorSchemeDark
+                else -> resolved shouldBe theme.materialColorSchemeLight
             }
         }
     }

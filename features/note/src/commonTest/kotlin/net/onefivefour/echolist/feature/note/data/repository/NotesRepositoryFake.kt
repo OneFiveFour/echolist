@@ -50,10 +50,9 @@ internal class NotesRepositoryFake : NotesRepository {
         callLog.add("listNotes($parentDir)")
         shouldFail?.let { return Result.failure(it) }
 
-        val filteredNotes = if (parentDir.isEmpty()) {
-            notes.values.toList()
-        } else {
-            notes.values.filter { it.parentDir == parentDir }
+        val filteredNotes = when {
+            parentDir.isEmpty() -> notes.values.toList()
+            else -> notes.values.filter { it.parentDir == parentDir }
         }
         return Result.success(filteredNotes)
     }

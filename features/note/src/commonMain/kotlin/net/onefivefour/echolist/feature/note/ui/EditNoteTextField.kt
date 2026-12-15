@@ -16,10 +16,10 @@ import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 @Composable
 internal fun EditNoteTextField(
     textFieldState: TextFieldState,
-    requestFocus: Boolean = true,
+    shouldRequestFocus: Boolean = true,
     focusRequester: FocusRequester = remember { FocusRequester() }
 ) {
-    if (requestFocus) {
+    if (shouldRequestFocus) {
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
         }

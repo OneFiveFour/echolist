@@ -32,8 +32,8 @@ internal class NoteSaveEnabledPropertyTest : FunSpec({
                 isSaving = isSaving
             )
 
-            val expected = text.isNotBlank() && !isLoading && !isSaving
-            uiState.isSaveEnabled shouldBe expected
+            val shouldEnableSave = text.isNotBlank() && !isLoading && !isSaving
+            uiState.isSaveEnabled shouldBe shouldEnableSave
         }
     }
 })

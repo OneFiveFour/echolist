@@ -117,13 +117,14 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
                 testScheduler.advanceUntilIdle()
 
                 val trimmed = generatedTitle.trim()
-                if (trimmed.isBlank()) {
-                    fakeRepo.createNoteCalls.size shouldBe 0
-                } else {
-                    fakeRepo.createNoteCalls.size shouldBe 1
-                    fakeRepo.createNoteCalls[0].title shouldBe trimmed
-                    fakeRepo.createNoteCalls[0].content shouldBe generatedContent
-                    fakeRepo.createNoteCalls[0].parentDir shouldBe parentDir
+                when {
+                    trimmed.isBlank() -> fakeRepo.createNoteCalls.size shouldBe 0
+                    else -> {
+                        fakeRepo.createNoteCalls.size shouldBe 1
+                        fakeRepo.createNoteCalls[0].title shouldBe trimmed
+                        fakeRepo.createNoteCalls[0].content shouldBe generatedContent
+                        fakeRepo.createNoteCalls[0].parentDir shouldBe parentDir
+                    }
                 }
             }
         }

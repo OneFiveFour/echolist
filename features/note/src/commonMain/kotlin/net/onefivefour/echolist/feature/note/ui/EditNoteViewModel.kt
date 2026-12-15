@@ -84,7 +84,9 @@ internal class EditNoteViewModel(
     fun onSaveClick() {
         val currentMode = uiState.value.mode
         val trimmedTitle = titleState.text.toString().trim()
-        if (trimmedTitle.isBlank()) return
+        if (trimmedTitle.isBlank()) {
+            return
+        }
 
         val content = uiState.value.contentState.text.toString()
 

@@ -64,7 +64,9 @@ fun ElFormTextField(
                 .fillMaxWidth()
                 .semantics {
                     contentDescription = label
-                    if (errorMessage != null) error(errorMessage)
+                    if (errorMessage != null) {
+                        error(errorMessage)
+                    }
                 },
             textStyle = textStyle.copy(color = colors.onSurface),
             singleLine = true,

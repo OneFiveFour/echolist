@@ -29,17 +29,20 @@ internal fun EditNotePreview(
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
         ) {
-            if (uiState.contentState.text.isEmpty()) {
-                Text(
-                    text = "Nothing to preview yet.",
-                    style = EchoListTheme.typography.bodyMedium,
-                    color = EchoListTheme.materialColors.onSurface.copy(alpha = 0.6f)
-                )
-            } else {
-                MarkdownPreview(
-                    document = uiState.contentState.text.toString(),
-                    modifier = Modifier.fillMaxWidth()
-                )
+            when {
+                uiState.contentState.text.isEmpty() -> {
+                    Text(
+                        text = "Nothing to preview yet.",
+                        style = EchoListTheme.typography.bodyMedium,
+                        color = EchoListTheme.materialColors.onSurface.copy(alpha = 0.6f)
+                    )
+                }
+                else -> {
+                    MarkdownPreview(
+                        document = uiState.contentState.text.toString(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }

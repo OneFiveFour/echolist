@@ -35,7 +35,7 @@ internal fun EditNoteScreen(
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         EditTitle(
             textFieldState = uiState.titleState,
-            requestFocus = uiState.isCreateMode,
+            shouldRequestFocus = uiState.isCreateMode,
             onNext = { contentFocusRequester.requestFocus() }
         )
 
@@ -65,7 +65,7 @@ internal fun EditNoteScreen(
 
                     else -> EditNoteTextField(
                         textFieldState = uiState.contentState,
-                        requestFocus = !uiState.isCreateMode,
+                        shouldRequestFocus = !uiState.isCreateMode,
                         focusRequester = contentFocusRequester
                     )
                 }

@@ -10,8 +10,11 @@ import kotlinx.datetime.periodUntil
 internal enum class DueDateUnit { Day, Week, Month, Year }
 
 internal data class RelativeDueDate(val amount: Int, val unit: DueDateUnit, val isPast: Boolean) {
-    val signedAmount: Int get() = if (isPast) -amount else amount
-    val useNamedDay: Boolean get() = unit == DueDateUnit.Day && amount <= 1
+    val signedAmount: Int get() = when {
+        isPast -> -amount
+        else -> amount
+    }
+    val shouldUseNamedDay: Boolean get() = unit == DueDateUnit.Day && amount <= 1
 }
 
 /** Uses local calendar days and the largest complete calendar unit, rounded down. */
