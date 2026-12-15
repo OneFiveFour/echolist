@@ -34,7 +34,9 @@ class DatabaseProviderTest : FunSpec({
                 val database = EchoListDatabase(driver)
                 val provider = DatabaseProvider {
                     attempts++
-                    if (attempts == 1) error("worker failed")
+                    if (attempts == 1) {
+                        error("worker failed")
+                    }
                     database
                 }
                 runCatching { provider.get() }.isFailure shouldBe true

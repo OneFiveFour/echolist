@@ -10,7 +10,10 @@ object HeaderRedactor {
      */
     fun redact(headers: Map<String, List<String>>): Map<String, List<String>> {
         return headers.mapValues { (name, values) ->
-            if (isSensitive(name)) listOf(REDACTED) else values
+            when {
+                isSensitive(name) -> listOf(REDACTED)
+                else -> values
+            }
         }
     }
 

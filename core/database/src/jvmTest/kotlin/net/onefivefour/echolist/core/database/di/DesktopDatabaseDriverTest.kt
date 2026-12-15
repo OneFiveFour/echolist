@@ -65,7 +65,10 @@ private fun readUserVersion(databasePath: Path): Long {
     DriverManager.getConnection(desktopDatabaseUrl(databasePath)).use { connection ->
         connection.createStatement().use { statement ->
             statement.executeQuery("PRAGMA user_version").use { resultSet ->
-                return if (resultSet.next()) resultSet.getLong(1) else 0L
+                return when {
+                    resultSet.next() -> resultSet.getLong(1)
+                    else -> 0L
+                }
             }
         }
     }

@@ -24,7 +24,10 @@ class BodyFormatterPropertyTest : FunSpec({
             val isTruncated = totalSize > 1024
 
             // (a) The decoded text from the formatted bytes is present in the output
-            val bytesToFormat = if (isTruncated) bytes.copyOf(1024) else bytes
+            val bytesToFormat = when {
+                isTruncated -> bytes.copyOf(1024)
+                else -> bytes
+            }
             val expectedText = bytesToFormat.decodeToString()
             result shouldContain expectedText
 
@@ -32,11 +35,12 @@ class BodyFormatterPropertyTest : FunSpec({
             result shouldContain totalSize.toString()
 
             // (c) If array exceeds 1024 bytes, truncation indicator is present
-            if (isTruncated) {
-                result shouldContain "truncated"
-                result shouldContain "$totalSize bytes total"
-            } else {
-                result shouldContain "$totalSize bytes)"
+            when {
+                isTruncated -> {
+                    result shouldContain "truncated"
+                    result shouldContain "$totalSize bytes total"
+                }
+                else -> result shouldContain "$totalSize bytes)"
             }
         }
     }

@@ -30,14 +30,14 @@ internal fun createDesktopSqlDriver(databasePath: Path = echoListDatabasePath())
     absolutePath.parent?.let(Files::createDirectories)
     migrateLegacyWorkspaceDatabaseIfNeeded(absolutePath)
 
-    val databaseAlreadyExists = Files.exists(absolutePath) && Files.size(absolutePath) > 0L
+    val hasExistingDatabase = Files.exists(absolutePath) && Files.size(absolutePath) > 0L
     val databaseUrl = desktopDatabaseUrl(absolutePath)
 
     return JdbcSqliteDriver(databaseUrl).also { driver ->
         initializeDesktopDatabase(
             driver = driver,
             databaseUrl = databaseUrl,
-            databaseAlreadyExists = databaseAlreadyExists
+            hasExistingDatabase = hasExistingDatabase
         )
     }
 }
@@ -46,8 +46,10 @@ internal fun desktopDatabaseUrl(databasePath: Path): String =
     "jdbc:sqlite:${databasePath.toAbsolutePath()}"
 
 private fun migrateLegacyWorkspaceDatabaseIfNeeded(targetPath: Path) {
-    val targetAlreadyPopulated = Files.exists(targetPath) && Files.size(targetPath) > 0L
-    if (targetAlreadyPopulated) return
+    val isTargetAlreadyPopulated = Files.exists(targetPath) && Files.size(targetPath) > 0L
+    if (isTargetAlreadyPopulated) {
+        return
+    }
 
     val legacyDatabase = legacyDatabaseCandidates()
         .firstOrNull { candidate ->
@@ -68,11 +70,11 @@ private fun legacyDatabaseCandidates(): Sequence<Path> = sequenceOf(
 private fun initializeDesktopDatabase(
     driver: SqlDriver,
     databaseUrl: String,
-    databaseAlreadyExists: Boolean
+    hasExistingDatabase: Boolean
 ) {
     val targetVersion = EchoListDatabase.Schema.version
 
-    if (!databaseAlreadyExists) {
+    if (!hasExistingDatabase) {
         createSchema(driver, databaseUrl, targetVersion)
         return
     }
@@ -113,7 +115,10 @@ private fun countExpectedTables(databaseUrl: String): Int =
             statement.executeQuery(
                 "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('Folder', 'Note')"
             ).use { resultSet ->
-                if (resultSet.next()) resultSet.getInt(1) else 0
+                when {
+                    resultSet.next() -> resultSet.getInt(1)
+                    else -> 0
+                }
             }
         }
     }
@@ -122,7 +127,10 @@ private fun readUserVersion(databaseUrl: String): Long =
     DriverManager.getConnection(databaseUrl).use { connection ->
         connection.createStatement().use { statement ->
             statement.executeQuery("PRAGMA user_version").use { resultSet ->
-                if (resultSet.next()) resultSet.getLong(1) else 0L
+                when {
+                    resultSet.next() -> resultSet.getLong(1)
+                    else -> 0L
+                }
             }
         }
     }

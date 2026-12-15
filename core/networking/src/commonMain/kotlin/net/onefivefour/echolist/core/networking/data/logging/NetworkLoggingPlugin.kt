@@ -69,7 +69,10 @@ val NetworkLoggingPlugin = createClientPlugin("NetworkLoggingPlugin", ::NetworkL
                 val elapsedMs = startMark?.elapsedNow()?.inWholeMilliseconds ?: 0L
 
                 val statusCode = originalCall.response.status.value
-                val logLevel = if (statusCode in 400..599) LogLevel.WARN else LogLevel.DEBUG
+                val logLevel = when {
+                    statusCode in 400..599 -> LogLevel.WARN
+                    else -> LogLevel.DEBUG
+                }
 
                 if (logLevel >= minLogLevel) {
                     val headers = originalCall.response.headers.entries().associate { (name, values) -> name to values }

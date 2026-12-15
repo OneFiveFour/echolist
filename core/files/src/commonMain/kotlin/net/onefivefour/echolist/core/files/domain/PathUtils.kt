@@ -6,7 +6,12 @@ fun normalizePath(path: String): String {
         .trimStart('/')
         .trimEnd('/')
         .replace(Regex("/+"), "/")
-        .let { if (it == ".") "" else it }
+        .let {
+            when {
+                it == "." -> ""
+                else -> it
+            }
+        }
 }
 
 fun joinPath(parentDir: String, childName: String): String {

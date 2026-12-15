@@ -45,10 +45,9 @@ class HeaderRedactorPropertyTest : FunSpec({
             .map { base -> "Header-${base.filter { it.isLetterOrDigit() }}" }
             .map { name ->
                 // Ensure the generated name doesn't accidentally match sensitive patterns
-                if (name.contains("token", ignoreCase = true) || name.equals("Authorization", ignoreCase = true)) {
-                    "X-Safe-Custom"
-                } else {
-                    name
+                when {
+                    name.contains("token", ignoreCase = true) || name.equals("Authorization", ignoreCase = true) -> "X-Safe-Custom"
+                    else -> name
                 }
             }
 
@@ -97,7 +96,12 @@ class HeaderRedactorPropertyTest : FunSpec({
 
         val valueArb = Arb.string(minSize = 1, maxSize = 50)
             .map { it.filter { c -> c.isLetterOrDigit() || c == '-' } }
-            .map { if (it.isEmpty()) "val" else it }
+            .map {
+                when {
+                    it.isEmpty() -> "val"
+                    else -> it
+                }
+            }
 
         // Use disjoint values: a public header must stay unchanged even if a secret has the same value.
         checkAll(

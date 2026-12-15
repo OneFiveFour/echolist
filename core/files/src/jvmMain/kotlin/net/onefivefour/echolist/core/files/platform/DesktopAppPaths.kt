@@ -5,10 +5,9 @@ import java.nio.file.Path
 
 fun echoListAppDirectory(): Path {
     val appData = System.getenv("APPDATA")?.takeIf { it.isNotBlank() }
-    val directory = if (appData != null) {
-        Path.of(appData, "EchoList")
-    } else {
-        Path.of(System.getProperty("user.home"), ".echolist")
+    val directory = when {
+        appData != null -> Path.of(appData, "EchoList")
+        else -> Path.of(System.getProperty("user.home"), ".echolist")
     }
 
     Files.createDirectories(directory)

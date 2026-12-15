@@ -10,18 +10,22 @@ object BodyFormatter {
      * - >1024 bytes → first 1024 bytes decoded + "... (truncated, N bytes total)"
      */
     fun format(bytes: ByteArray): String {
-        if (bytes.isEmpty()) return "empty body"
+        if (bytes.isEmpty()) {
+            return "empty body"
+        }
 
         val totalSize = bytes.size
         val isTruncated = totalSize > MAX_BYTES
-        val bytesToFormat = if (isTruncated) bytes.copyOf(MAX_BYTES) else bytes
+        val bytesToFormat = when {
+            isTruncated -> bytes.copyOf(MAX_BYTES)
+            else -> bytes
+        }
 
         val text = bytesToFormat.decodeToString()
 
-        return if (isTruncated) {
-            "$text ... (truncated, $totalSize bytes total)"
-        } else {
-            "$text ($totalSize bytes)"
+        return when {
+            isTruncated -> "$text ... (truncated, $totalSize bytes total)"
+            else -> "$text ($totalSize bytes)"
         }
     }
 }

@@ -14,7 +14,10 @@ internal class DirectoryChangeNotifierImpl : DirectoryChangeNotifier {
         var remaining = path
         while (remaining.isNotEmpty()) {
             val lastSep = remaining.lastIndexOf('/')
-            remaining = if (lastSep >= 0) remaining.substring(0, lastSep) else ""
+            remaining = when {
+                lastSep >= 0 -> remaining.substring(0, lastSep)
+                else -> ""
+            }
             directoryChanged.emit(remaining)
         }
     }
