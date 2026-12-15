@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -30,10 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DesktopNavRail(
     colors: ColorScheme,
-    navToTasksSummary: () -> Unit,
-    navToRemindersSummary: () -> Unit,
-    onBrowse: () -> Unit = {},
-    isDueSelected: Boolean = false,
+    selectedDestination: Destination,
+    onDestinationClick: (Destination) -> Unit,
     sidebarContent: @Composable () -> Unit = {}
 ) {
     Surface(
@@ -55,25 +54,25 @@ internal fun DesktopNavRail(
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_browse),
                 icon = Res.drawable.browser_browse,
-                isSelected = !isDueSelected,
+                isSelected = selectedDestination == Destination.Browse,
                 isDesktop = true,
-                onClick = onBrowse
+                onClick = { onDestinationClick(Destination.Browse) }
             )
             Spacer(Modifier.height(EchoListTheme.dimensions.xs))
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_due),
                 icon = Res.drawable.browser_due,
-                isSelected = isDueSelected,
+                isSelected = selectedDestination == Destination.Due,
                 isDesktop = true,
-                onClick = navToTasksSummary
+                onClick = { onDestinationClick(Destination.Due) }
             )
             Spacer(Modifier.height(EchoListTheme.dimensions.xs))
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_reminders),
                 icon = Res.drawable.browser_remind,
-                isSelected = false,
+                isSelected = selectedDestination == Destination.Reminders,
                 isDesktop = true,
-                onClick = navToRemindersSummary
+                onClick = { onDestinationClick(Destination.Reminders) }
             )
             Spacer(Modifier.height(EchoListTheme.dimensions.xxl))
 
@@ -88,8 +87,8 @@ private fun DesktopNavRailPreview() {
     EchoListTheme {
         DesktopNavRail(
             colors = EchoListTheme.materialColors,
-            navToTasksSummary = {},
-            navToRemindersSummary = {}
+            selectedDestination = Destination.Browse,
+            onDestinationClick = {}
         ) {
             DesktopBreadcrumbs(breadcrumbs = browserPreviewState.breadcrumbs, onFolderClick = {})
         }

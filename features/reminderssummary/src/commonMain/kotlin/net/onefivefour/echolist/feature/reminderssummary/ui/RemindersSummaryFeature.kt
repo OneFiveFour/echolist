@@ -1,7 +1,6 @@
 package net.onefivefour.echolist.feature.reminderssummary.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,12 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagForDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgency
-import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
 import net.onefivefour.echolist.core.tasks.domain.model.DueDateUrgency
@@ -43,30 +42,38 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 @Composable
-fun RemindersSummaryFeature(onBack: () -> Unit) {
+fun RemindersSummaryFeature() {
     val viewModel = koinViewModel<RemindersSummaryViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dimensions = EchoListTheme.dimensions
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().padding(bottom = dimensions.buttonMinHeight + dimensions.l * 2)) {
-            RemindersSummary(
-                state = state,
-                onToggle = viewModel::setEnabled,
-                onRetry = viewModel::load
-            )
-        }
-        ElBackButton(
-            onBack = onBack,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = dimensions.l, bottom = dimensions.l)
-        )
+    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
+        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val horizontalPadding = when {
+        isDesktop -> dimensions.xxxl
+        else -> dimensions.xl - dimensions.xs
     }
+    RemindersSummary(
+        state = state,
+        onToggle = viewModel::setEnabled,
+        onRetry = viewModel::load,
+        modifier = Modifier.padding(
+            start = horizontalPadding,
+            end = horizontalPadding,
+            top = when {
+                isDesktop -> dimensions.xxxl
+                else -> dimensions.l
+            },
+            bottom = dimensions.l
+        )
+    )
 }
 
 @Composable
 internal fun RemindersSummary(
     state: RemindersSummaryUiState,
     onToggle: (String, Boolean) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault())) {
         while (true) {
@@ -75,7 +82,7 @@ internal fun RemindersSummary(
         }
     }
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
     ) {
         Text(
@@ -99,48 +106,50 @@ internal fun RemindersSummary(
                 TextButton(onClick = onRetry) { Text(stringResource(Res.string.retry)) }
             }
         }
-        if (state.isLoading) {
-            CircularProgressIndicator(color = EchoListTheme.materialColors.primary)
-        } else if (state.tasks.isEmpty() && state.error == null) {
-            Text(
-                text = stringResource(Res.string.reminders_summary_empty),
-                style = EchoListTheme.typography.bodyMedium,
-                color = EchoListTheme.materialColors.onBackground
-            )
-        } else {
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(state.tasks, key = { it.taskId }) { task ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = EchoListTheme.dimensions.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
+        when {
+            state.isLoading -> CircularProgressIndicator(color = EchoListTheme.materialColors.primary)
+            state.tasks.isEmpty() && state.error == null -> {
+                Text(
+                    text = stringResource(Res.string.reminders_summary_empty),
+                    style = EchoListTheme.typography.bodyMedium,
+                    color = EchoListTheme.materialColors.onBackground
+                )
+            }
+            else -> {
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(state.tasks, key = { it.taskId }) { task ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = EchoListTheme.dimensions.s),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                         ) {
-                            Text(
-                                text = task.title,
-                                style = EchoListTheme.typography.bodyLarge,
-                                color = EchoListTheme.materialColors.onBackground
-                            )
-                            DueDateTagForDate(
-                                dueDate = task.dueDate,
-                                today = today,
-                                urgency = when (DueDateUrgencyCalculator.computeUrgency(task.dueDate, today)) {
-                                    DueDateUrgency.Normal -> DueDateTagUrgency.Normal
-                                    DueDateUrgency.Warning -> DueDateTagUrgency.Warning
-                                    DueDateUrgency.Overdue -> DueDateTagUrgency.Overdue
-                                },
-                                isRecurring = task.isRecurring
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
+                            ) {
+                                Text(
+                                    text = task.title,
+                                    style = EchoListTheme.typography.bodyLarge,
+                                    color = EchoListTheme.materialColors.onBackground
+                                )
+                                DueDateTagForDate(
+                                    dueDate = task.dueDate,
+                                    today = today,
+                                    urgency = when (DueDateUrgencyCalculator.computeUrgency(task.dueDate, today)) {
+                                        DueDateUrgency.Normal -> DueDateTagUrgency.Normal
+                                        DueDateUrgency.Warning -> DueDateTagUrgency.Warning
+                                        DueDateUrgency.Overdue -> DueDateTagUrgency.Overdue
+                                    },
+                                    isRecurring = task.isRecurring
+                                )
+                            }
+                            Switch(
+                                checked = task.taskId in state.enabledTaskIds,
+                                onCheckedChange = { onToggle(task.taskId, it) },
+                                enabled = task.taskId !in state.currentlyChangingTaskIds,
+                                modifier = Modifier.semantics { contentDescription = task.title }
                             )
                         }
-                        Switch(
-                            checked = task.taskId in state.enabledTaskIds,
-                            onCheckedChange = { onToggle(task.taskId, it) },
-                            enabled = task.taskId !in state.currentlyChangingTaskIds,
-                            modifier = Modifier.semantics { contentDescription = task.title }
-                        )
                     }
                 }
             }

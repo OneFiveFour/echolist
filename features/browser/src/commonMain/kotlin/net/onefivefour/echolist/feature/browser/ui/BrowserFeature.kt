@@ -1,5 +1,6 @@
 package net.onefivefour.echolist.feature.browser.ui
 
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -19,9 +20,8 @@ fun BrowserFeature(
     navToFolder: (String) -> Unit,
     navToNote: (String?) -> Unit,
     navToTaskList: (String?) -> Unit,
-    navToRemindersSummary: () -> Unit,
-    navToTasksSummary: () -> Unit,
-    onBack: () -> Unit = {}
+    onDestinationClick: (Destination) -> Unit,
+    onFolderDeleted: () -> Unit = {}
 ) {
     val browserViewModel = koinViewModel<BrowserViewModel>(key = selectedFolder) {
         parametersOf(selectedFolder)
@@ -39,7 +39,7 @@ fun BrowserFeature(
 
     LaunchedEffect(browserViewModel) {
         browserViewModel.navigateBack.collect {
-            onBack()
+            onFolderDeleted()
         }
     }
 
@@ -56,16 +56,15 @@ fun BrowserFeature(
     }
 
     fun leaveBrowserWith(action: () -> Unit) {
-        if (browserViewModel.uiState.value.folderDraft?.isSaving == true) return
+        if (browserViewModel.uiState.value.folderDraft?.isSaving == true) {
+            return
+        }
         browserViewModel.dismissFolderDraft()
         action()
     }
 
     BrowserScreen(
         browserUiState = browserUiState,
-
-        canNavigateBack = selectedFolder.isNotEmpty(),
-        onBack = { leaveBrowserWith(onBack) },
 
         createItemCallbacks = CreateItemCallbacks(
             onCreateFolder = browserViewModel::startFolderDraft,
@@ -83,8 +82,11 @@ fun BrowserFeature(
         onNoteClick = { noteId -> leaveBrowserWith { navToNote(noteId) } },
         onTaskListClick = { taskListId -> leaveBrowserWith { navToTaskList(taskListId) } },
 
-        navToRemindersSummary = { leaveBrowserWith(navToRemindersSummary) },
-        navToTasksSummary = { leaveBrowserWith(navToTasksSummary) },
+        onDestinationClick = { destination ->
+            if (destination != Destination.Browse) {
+                leaveBrowserWith { onDestinationClick(destination) }
+            }
+        },
 
         onRefresh = browserViewModel::refresh,
 

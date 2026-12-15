@@ -6,6 +6,7 @@
 
 package net.onefivefour.echolist.feature.browser.ui
 
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.focus.FocusManager
@@ -145,7 +146,10 @@ internal class FolderDraftLayoutTest : FunSpec({
                     when (action) {
                         "ime" -> field.config[SemanticsActions.OnImeAction].action!!.invoke()
                         "enter", "escape" -> {
-                            val key = if (action == "enter") Key.Enter else Key.Escape
+                            val key = when {
+                                action == "enter" -> Key.Enter
+                                else -> Key.Escape
+                            }
                             scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyDown))
                             scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyUp))
                         }
@@ -153,8 +157,14 @@ internal class FolderDraftLayoutTest : FunSpec({
                         "cancel" -> requireNotNull(scene.draftNodes().taggedDraft("folder-draft-cancel"))
                             .config[SemanticsActions.OnClick].action!!.invoke()
                     }
-                    confirmations shouldBe if (action == "ime" || action == "enter") 1 else 0
-                    cancellations shouldBe if (action == "escape" || action == "cancel") 1 else 0
+                    confirmations shouldBe when {
+                        action == "ime" || action == "enter" -> 1
+                        else -> 0
+                    }
+                    cancellations shouldBe when {
+                        action == "escape" || action == "cancel" -> 1
+                        else -> 0
+                    }
                 }
             }
         }
@@ -299,8 +309,11 @@ internal class FolderDraftLayoutTest : FunSpec({
                                             navToFolder = { navigationCount++ },
                                             navToNote = {},
                                             navToTaskList = {},
-                                            navToRemindersSummary = {},
-                                            navToTasksSummary = { navigationCount++ }
+                                            onDestinationClick = { destination ->
+                                                if (destination == Destination.Due) {
+                                                    navigationCount++
+                                                }
+                                            }
                                         )
                                     }
                                 }
@@ -308,15 +321,18 @@ internal class FolderDraftLayoutTest : FunSpec({
                         }
                     }
                     fun startEditor(scene: ImageComposeScene) {
-                        if (isRenaming) {
-                            requireNotNull(scene.draftNodes().taggedDraft("browser-folder"))
-                                .config[SemanticsActions.OnLongClick].action!!.invoke()
-                        } else {
-                            requireNotNull(scene.draftNodes().taggedDraft("browser-create"))
-                                .config[SemanticsActions.OnClick].action!!.invoke()
-                            renderScene(scene)
-                            requireNotNull(scene.draftNodes().taggedDraft("create-New folder"))
-                                .config[SemanticsActions.OnClick].action!!.invoke()
+                        when {
+                            isRenaming -> {
+                                requireNotNull(scene.draftNodes().taggedDraft("browser-folder"))
+                                    .config[SemanticsActions.OnLongClick].action!!.invoke()
+                            }
+                            else -> {
+                                requireNotNull(scene.draftNodes().taggedDraft("browser-create"))
+                                    .config[SemanticsActions.OnClick].action!!.invoke()
+                                renderScene(scene)
+                                requireNotNull(scene.draftNodes().taggedDraft("create-New folder"))
+                                    .config[SemanticsActions.OnClick].action!!.invoke()
+                            }
                         }
                         repeat(3) { renderScene(scene) }
                     }
@@ -429,7 +445,10 @@ internal class FolderDraftLayoutTest : FunSpec({
                         requireNotNull(scene.draftNodes().taggedDraft("folder-draft-name"))
                             .config[SemanticsProperties.EditableText].text shouldBe "Updated"
                         scene.render().use { image ->
-                            File("build/folder-rename-$width-${if (isDarkTheme) "dark" else "light"}.png")
+                            File("build/folder-rename-$width-${when {
+                                isDarkTheme -> "dark"
+                                else -> "light"
+                            }}.png")
                                 .writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
                         confirmations shouldBe 0

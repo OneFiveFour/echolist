@@ -3,6 +3,7 @@ package net.onefivefour.echolist.feature.browser.ui.phone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
@@ -26,10 +27,8 @@ import androidx.compose.foundation.layout.padding
 @Composable
 internal fun BottomNavigation(
     createItemCallbacks: CreateItemCallbacks?,
-    onOpenRemindersSummary: () -> Unit,
-    navigateToTasksSummary: () -> Unit,
-    onBrowse: () -> Unit = {},
-    isDueSelected: Boolean = false
+    selectedDestination: Destination,
+    onDestinationClick: (Destination) -> Unit
 ) {
     Surface(
         modifier = Modifier.padding(bottom = EchoListTheme.dimensions.m),
@@ -51,25 +50,25 @@ internal fun BottomNavigation(
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_browse),
                 icon = Res.drawable.browser_browse,
-                isSelected = !isDueSelected,
+                isSelected = selectedDestination == Destination.Browse,
                 isDesktop = false,
-                onClick = onBrowse,
+                onClick = { onDestinationClick(Destination.Browse) },
                 modifier = Modifier.weight(1f)
             )
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_due),
                 icon = Res.drawable.browser_due,
-                isSelected = isDueSelected,
+                isSelected = selectedDestination == Destination.Due,
                 isDesktop = false,
-                onClick = navigateToTasksSummary,
+                onClick = { onDestinationClick(Destination.Due) },
                 modifier = Modifier.weight(1f)
             )
             BrowserNavButton(
                 label = stringResource(resource = Res.string.nav_remind),
                 icon = Res.drawable.browser_remind,
-                isSelected = false,
+                isSelected = selectedDestination == Destination.Reminders,
                 isDesktop = false,
-                onClick = onOpenRemindersSummary,
+                onClick = { onDestinationClick(Destination.Reminders) },
                 modifier = Modifier.weight(1f)
             )
             if (createItemCallbacks != null) {
@@ -85,8 +84,8 @@ private fun BottomNavigationPreview() {
     EchoListTheme(modifier = Modifier) {
         BottomNavigation(
             createItemCallbacks = CreateItemCallbacks(),
-            onOpenRemindersSummary = {},
-            navigateToTasksSummary = {}
+            selectedDestination = Destination.Browse,
+            onDestinationClick = {}
         )
     }
 }

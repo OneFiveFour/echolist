@@ -11,7 +11,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 import net.onefivefour.echolist.feature.browser.ui.BrowserFeature
-import net.onefivefour.echolist.feature.browser.ui.DueNavigationFeature
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature
 import net.onefivefour.echolist.feature.note.ui.NoteFeature
 import net.onefivefour.echolist.feature.reminderssummary.ui.RemindersSummaryFeature
 import net.onefivefour.echolist.feature.tasklist.ui.TaskListFeature
@@ -24,11 +24,13 @@ import net.onefivefour.echolist.ui.navigation.MainTaskSettingsRoute
 import net.onefivefour.echolist.ui.navigation.RemindersSummaryRoute
 import net.onefivefour.echolist.ui.navigation.TasksSummaryRoute
 import net.onefivefour.echolist.ui.navigation.navigateToBrowserFolder
+import net.onefivefour.echolist.ui.navigation.navigateToMainDestination
 import net.onefivefour.echolist.ui.navigation.rememberMainTaskSettingsResults
 
 @Composable
 internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
     val mainTaskSettingsResults = rememberMainTaskSettingsResults(backStack)
+    val onDestinationClick: (MainNavigationFeature.Destination) -> Unit = { backStack.navigateToMainDestination(it) }
 
     NavDisplay(
         modifier = Modifier.fillMaxSize(),
@@ -40,14 +42,14 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
         ),
         entryProvider = entryProvider {
             entry<TasksSummaryRoute> {
-                val onBack: () -> Unit = { backStack.removeLastOrNull() }
-                DueNavigationFeature(
-                    onBrowse = onBack,
-                    navToRemindersSummary = { backStack.add(RemindersSummaryRoute) }
+                MainNavigationFeature(
+                    selectedDestination = MainNavigationFeature.Destination.Due,
+                    onDestinationClick = onDestinationClick
                 ) {
-                    TasksSummaryFeature(onBack = onBack)
+                    TasksSummaryFeature()
                 }
             }
+
             entry<BrowserRoute> { browserRoute ->
                 BrowserFeature(
                     selectedFolder = browserRoute.parentDir,
@@ -61,14 +63,18 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                             )
                         )
                     },
-                    navToRemindersSummary = { backStack.add(RemindersSummaryRoute) },
-                    navToTasksSummary = { backStack.add(TasksSummaryRoute(browserRoute.parentDir)) },
-                    onBack = { backStack.removeLastOrNull() }
+                    onDestinationClick = onDestinationClick,
+                    onFolderDeleted = { backStack.removeLastOrNull() }
                 )
             }
 
             entry<RemindersSummaryRoute> {
-                RemindersSummaryFeature(onBack = { backStack.removeLastOrNull() })
+                MainNavigationFeature(
+                    selectedDestination = MainNavigationFeature.Destination.Reminders,
+                    onDestinationClick = onDestinationClick
+                ) {
+                    RemindersSummaryFeature()
+                }
             }
 
             entry<EditNoteRoute> { route ->

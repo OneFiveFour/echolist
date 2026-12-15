@@ -4,9 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,8 +24,6 @@ private data class BrowserLayoutSpacing(
 internal fun BrowserLayout(
     isDesktop: Boolean,
     createItemCallbacks: CreateItemCallbacks,
-    canNavigateBack: Boolean,
-    onBack: () -> Unit,
     toolbar: @Composable () -> Unit,
     content: @Composable (PaddingValues) -> Unit
 ) {
@@ -47,17 +43,9 @@ internal fun BrowserLayout(
         )
     }
 
-    val hasFloatingActions = isDesktop || canNavigateBack
-    val actionCount = if (isDesktop && canNavigateBack) 2 else 1
-
     val contentPadding = PaddingValues(
         bottom = when {
-            hasFloatingActions -> {
-                dimensions.buttonMinHeight * actionCount +
-                    dimensions.m * (actionCount - 1) +
-                    dimensions.l * 2
-            }
-
+            isDesktop -> dimensions.buttonMinHeight + dimensions.l * 2
             else -> dimensions.l
         }
     )
@@ -85,17 +73,12 @@ internal fun BrowserLayout(
             }
         }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = dimensions.l),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimensions.m)
-        ) {
-            if (canNavigateBack) {
-                ElBackButton(onBack)
-            }
-            if (isDesktop) {
+        if (isDesktop) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = dimensions.l)
+            ) {
                 CreateItemButton(createItemCallbacks)
             }
         }

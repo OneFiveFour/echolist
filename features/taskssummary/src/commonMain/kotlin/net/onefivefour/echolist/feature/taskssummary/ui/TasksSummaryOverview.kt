@@ -38,7 +38,6 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
 import net.onefivefour.echolist.core.tasks.domain.model.DatedTask
@@ -65,7 +64,6 @@ import kotlin.time.Duration.Companion.minutes
 @Composable
 internal fun TasksSummaryOverview(
     uiState: TasksSummaryUiState,
-    onBack: () -> Unit,
     onRetryLoad: () -> Unit,
     onCompleteTask: (String, DatedTask) -> Unit
 ) {
@@ -73,8 +71,14 @@ internal fun TasksSummaryOverview(
     val colors = EchoListTheme.materialColors
     val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
-    val horizontalPadding = if (isDesktop) dimensions.xxxl else dimensions.xl - dimensions.xs
-    val sectionGap = if (isDesktop) dimensions.xxl else dimensions.xl
+    val horizontalPadding = when {
+        isDesktop -> dimensions.xxxl
+        else -> dimensions.xl - dimensions.xs
+    }
+    val sectionGap = when {
+        isDesktop -> dimensions.xxl
+        else -> dimensions.xl
+    }
     val today by produceState(localToday()) {
         while (true) {
             value = localToday()
@@ -82,51 +86,55 @@ internal fun TasksSummaryOverview(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(colors.background)) {
-        Column(Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(
-                    start = horizontalPadding,
-                    end = horizontalPadding,
-                    top = if (isDesktop) dimensions.xxxl else dimensions.l,
-                    bottom = dimensions.m
-                ),
-                verticalArrangement = Arrangement.spacedBy(dimensions.xs)
-            ) {
-                Text(
-                    text = stringResource(Res.string.tasks_summary_scope),
-                    style = EchoListTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(Res.string.tasks_summary_title),
-                    modifier = Modifier.semantics { heading() },
-                    color = colors.onBackground,
-                    style = when {
-                        isDesktop -> EchoListTheme.typography.displaySmall
-                        else -> EchoListTheme.typography.headlineSmall
-                    }
-                )
-            }
-            HorizontalDivider(color = colors.outlineVariant)
-
-            when {
-                uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = colors.primary)
+    Column(Modifier.fillMaxSize().background(colors.background)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(
+                start = horizontalPadding,
+                end = horizontalPadding,
+                top = when {
+                    isDesktop -> dimensions.xxxl
+                    else -> dimensions.l
+                },
+                bottom = dimensions.m
+            ),
+            verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+        ) {
+            Text(
+                text = stringResource(Res.string.tasks_summary_scope),
+                style = EchoListTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(Res.string.tasks_summary_title),
+                modifier = Modifier.semantics { heading() },
+                color = colors.onBackground,
+                style = when {
+                    isDesktop -> EchoListTheme.typography.displaySmall
+                    else -> EchoListTheme.typography.headlineSmall
                 }
+            )
+        }
+        HorizontalDivider(color = colors.outlineVariant)
 
-                uiState.hasLoadError || uiState.groups.isEmpty() -> Column(
-                    Modifier.padding(horizontal = horizontalPadding, vertical = sectionGap),
-                    verticalArrangement = Arrangement.spacedBy(dimensions.s)
-                ) {
-                    if (uiState.hasLoadError) {
+        when {
+            uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = colors.primary)
+            }
+
+            uiState.hasLoadError || uiState.groups.isEmpty() -> Column(
+                Modifier.padding(horizontal = horizontalPadding, vertical = sectionGap),
+                verticalArrangement = Arrangement.spacedBy(dimensions.s)
+            ) {
+                when {
+                    uiState.hasLoadError -> {
                         Text(
                             stringResource(Res.string.tasks_summary_load_error),
                             style = EchoListTheme.typography.bodyMedium,
                             color = colors.error
                         )
                         TextButton(onClick = onRetryLoad) { Text(stringResource(Res.string.tasks_summary_retry)) }
-                    } else {
+                    }
+                    else -> {
                         Text(
                             stringResource(Res.string.tasks_summary_empty),
                             style = EchoListTheme.typography.bodyMedium,
@@ -134,23 +142,19 @@ internal fun TasksSummaryOverview(
                         )
                     }
                 }
-
-                else -> TasksSummaryList(
-                    uiState = uiState,
-                    today = today,
-                    contentPadding = PaddingValues(
-                        start = horizontalPadding,
-                        end = horizontalPadding,
-                        bottom = dimensions.buttonMinHeight + dimensions.l * 2
-                    ),
-                    sectionGap = sectionGap,
-                    onCompleteTask = onCompleteTask
-                )
             }
-        }
 
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = horizontalPadding, bottom = dimensions.l)) {
-            ElBackButton(onBack)
+            else -> TasksSummaryList(
+                uiState = uiState,
+                today = today,
+                contentPadding = PaddingValues(
+                    start = horizontalPadding,
+                    end = horizontalPadding,
+                    bottom = dimensions.l
+                ),
+                sectionGap = sectionGap,
+                onCompleteTask = onCompleteTask
+            )
         }
     }
 }
@@ -183,10 +187,22 @@ private fun TasksSummaryList(
             items(group.tasks.size, key = { index -> "task-${group.taskListId}/${group.tasks[index].id}" }) { index ->
                 val task = group.tasks[index]
                 val shape = cardShape.copy(
-                    topStart = if (index == 0) cardShape.topStart else ZeroCornerSize,
-                    topEnd = if (index == 0) cardShape.topEnd else ZeroCornerSize,
-                    bottomStart = if (index == group.tasks.lastIndex) cardShape.bottomStart else ZeroCornerSize,
-                    bottomEnd = if (index == group.tasks.lastIndex) cardShape.bottomEnd else ZeroCornerSize
+                    topStart = when {
+                        index == 0 -> cardShape.topStart
+                        else -> ZeroCornerSize
+                    },
+                    topEnd = when {
+                        index == 0 -> cardShape.topEnd
+                        else -> ZeroCornerSize
+                    },
+                    bottomStart = when {
+                        index == group.tasks.lastIndex -> cardShape.bottomStart
+                        else -> ZeroCornerSize
+                    },
+                    bottomEnd = when {
+                        index == group.tasks.lastIndex -> cardShape.bottomEnd
+                        else -> ZeroCornerSize
+                    }
                 )
                 val completingTaskId = uiState.completingTaskIdsByList[group.taskListId]
                 Surface(shape = shape, color = colors.surface, border = border) {

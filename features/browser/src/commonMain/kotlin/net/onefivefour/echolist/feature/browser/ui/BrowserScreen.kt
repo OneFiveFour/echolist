@@ -1,5 +1,6 @@
 package net.onefivefour.echolist.feature.browser.ui
 
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -11,18 +12,13 @@ import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewDesktopLight
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewPhoneLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.browser.ui.desktop.DesktopBrowserHeading
-import net.onefivefour.echolist.feature.browser.ui.desktop.DesktopBrowserNavigation
 import net.onefivefour.echolist.feature.browser.ui.phone.PhoneBrowserHeading
-import net.onefivefour.echolist.feature.browser.ui.phone.PhoneBrowserNavigation
 
 @Composable
 internal fun BrowserScreen(
     browserUiState: BrowserUiState,
     createItemCallbacks: CreateItemCallbacks = CreateItemCallbacks(),
-    canNavigateBack: Boolean = false,
-    navToTasksSummary: () -> Unit = {},
-    navToRemindersSummary: () -> Unit = {},
-    onBack: () -> Unit = {},
+    onDestinationClick: (Destination) -> Unit = {},
     onRefresh: () -> Unit = {},
     onConfirmFolderDraft: () -> Unit = {},
     onDismissFolderDraft: () -> Unit = {},
@@ -77,34 +73,21 @@ internal fun BrowserScreen(
         }
     }
 
-    BrowserNavigationScaffold(
+    MainNavigation(
+        selectedDestination = Destination.Browse,
+        onDestinationClick = onDestinationClick,
         isDesktop = isDesktop,
         modifier = when {
             browserUiState.folderDraft != null -> Modifier.imePadding()
             else -> Modifier
         },
-        navigation = {
-            if (isDesktop) {
-                DesktopBrowserNavigation(
-                    browserUiState = browserUiState,
-                    onFolderClick = onFolderClick,
-                    navToTasksSummary = navToTasksSummary,
-                    navToRemindersSummary = navToRemindersSummary
-                )
-            } else {
-                PhoneBrowserNavigation(
-                    createItemCallbacks = createItemCallbacks,
-                    navToTasksSummary = navToTasksSummary,
-                    navToRemindersSummary = navToRemindersSummary
-                )
-            }
-        }
+        browserUiState = browserUiState,
+        createItemCallbacks = createItemCallbacks,
+        onFolderClick = onFolderClick
     ) {
         BrowserLayout(
             isDesktop = isDesktop,
             createItemCallbacks = createItemCallbacks,
-            canNavigateBack = canNavigateBack,
-            onBack = onBack,
             toolbar = toolbar,
             content = files
         )
@@ -117,7 +100,6 @@ private fun BrowserScreenPhonePreview() {
     EchoListTheme {
         BrowserScreen(
             browserUiState = browserPreviewState,
-            canNavigateBack = true,
             onLogout = { }
         )
     }
@@ -133,7 +115,6 @@ private fun BrowserScreenPhoneHomePreview() {
                     BreadcrumbItem("Home", "")
                 )
             ),
-            canNavigateBack = true,
             onLogout = { }
         )
     }
@@ -145,7 +126,6 @@ private fun BrowserScreenDesktopPreview() {
     EchoListTheme {
         BrowserScreen(
             browserUiState = browserPreviewState,
-            canNavigateBack = true,
             onLogout = { }
         )
     }

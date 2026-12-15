@@ -23,7 +23,7 @@ import net.onefivefour.echolist.core.tasks.domain.model.DueTaskGroup
 import kotlin.time.Clock
 
 class TasksSummaryLayoutTest : FunSpec({
-    test("renders source and urgency on phone and desktop and keeps completion and back reachable") {
+    test("renders source and urgency on phone and desktop and keeps completion reachable and leaves back to the system") {
         SwingUtilities.invokeAndWait {
             val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
             val group = DueTaskGroup(
@@ -45,7 +45,6 @@ class TasksSummaryLayoutTest : FunSpec({
             for (width in listOf(393, 1440)) {
                 for (isDarkTheme in listOf(false, true)) {
                     var completedTask: String? = null
-                    var backClicks = 0
                     ImageComposeScene(width, 800) {
                         EchoListTheme(
                             isDarkTheme = isDarkTheme,
@@ -53,14 +52,16 @@ class TasksSummaryLayoutTest : FunSpec({
                         ) {
                             TasksSummaryOverview(
                                 uiState = TasksSummaryUiState(isLoading = false, groups = listOf(group)),
-                                onBack = { backClicks++ },
                                 onRetryLoad = {},
                                 onCompleteTask = { listId, task -> completedTask = "$listId/${task.id}" }
                             )
                         }
                     }.use { scene ->
                         scene.render().use { image ->
-                            File("build/due-dates-$width-${if (isDarkTheme) "dark" else "light"}.png")
+                            File("build/due-dates-$width-${when {
+                                isDarkTheme -> "dark"
+                                else -> "light"
+                            }}.png")
                                 .writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
                         val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.descendants() }
@@ -76,13 +77,10 @@ class TasksSummaryLayoutTest : FunSpec({
                             it.config.getOrNull(SemanticsProperties.ContentDescription)
                                 ?.contains("Complete Approve homepage copy") == true
                         }
-                        val back = nodes.first { it.config.getOrNull(SemanticsProperties.TestTag) == "browser-back" }
+                        nodes.none { it.config.getOrNull(SemanticsProperties.TestTag) == "browser-back" } shouldBe true
                         (complete.boundsInRoot.center.x > width / 2f) shouldBe true
-                        (back.boundsInRoot.center.y > 700f) shouldBe true
                         complete.config[SemanticsActions.OnClick].action!!.invoke()
-                        back.config[SemanticsActions.OnClick].action!!.invoke()
                         completedTask shouldBe "launch/copy"
-                        backClicks shouldBe 1
                     }
                 }
             }

@@ -2,6 +2,7 @@
 
 package net.onefivefour.echolist.feature.browser.ui
 
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.ImageComposeScene
@@ -39,7 +40,10 @@ class BrowserLayoutTest : FunSpec({
                         scene.render().use { image ->
                             val bytes = requireNotNull(image.encodeToData()).bytes
                             File(
-                                "build/browser-refresh-$width-${if (isDarkTheme) "dark" else "light"}.png"
+                                "build/browser-refresh-$width-${when {
+                                    isDarkTheme -> "dark"
+                                    else -> "light"
+                                }}.png"
                             ).writeBytes(bytes)
                             val rendered = ImageIO.read(ByteArrayInputStream(bytes))
                             val hasMagenta = (0 until rendered.height).any { y ->
@@ -112,14 +116,22 @@ class BrowserLayoutTest : FunSpec({
                                     listOf(BreadcrumbItem("Home", "")),
                                     fileEntries = sampleEntries()
                                 ),
-                                navToTasksSummary = { dueClicks++ },
-                                navToRemindersSummary = { reminderClicks++ },
+                                onDestinationClick = { destination ->
+                                    when (destination) {
+                                        Destination.Browse -> Unit
+                                        Destination.Due -> dueClicks++
+                                        Destination.Reminders -> reminderClicks++
+                                    }
+                                },
                                 createItemCallbacks = CreateItemCallbacks(onCreateNote = { createClicks++ })
                             )
                         }
                     }.use { scene ->
                         scene.render().use { image ->
-                            File("build/browser-$width-$height-${if (isDarkTheme) "dark" else "light"}.png")
+                            File("build/browser-$width-$height-${when {
+                                isDarkTheme -> "dark"
+                                else -> "light"
+                            }}.png")
                                 .writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
                         val nodes = scene.browserNodes()
@@ -139,7 +151,10 @@ class BrowserLayoutTest : FunSpec({
                         nodes.tagged("nav-Due")!!.config[SemanticsActions.OnClick].action!!.invoke()
                         dueClicks shouldBe 1
                         nodes.tagged(
-                            if (isDesktop) "nav-Reminders" else "nav-Remind"
+                            when {
+                                isDesktop -> "nav-Reminders"
+                                else -> "nav-Remind"
+                            }
                         )!!.config[SemanticsActions.OnClick].action!!.invoke()
                         reminderClicks shouldBe 1
                         val create = requireNotNull(nodes.tagged("browser-create"))
@@ -154,6 +169,40 @@ class BrowserLayoutTest : FunSpec({
             }
         }
     }
+    test("the main navigation marks the active destination and offers every destination at both widths") {
+        SwingUtilities.invokeAndWait {
+            for ((width, remindersLabel) in listOf(393 to "Remind", 1440 to "Reminders")) {
+                val destinations = mapOf(
+                    Destination.Browse to "Browse",
+                    Destination.Due to "Due",
+                    Destination.Reminders to remindersLabel
+                )
+                for (selectedDestination in Destination.entries) {
+                    val clicks = mutableListOf<Destination>()
+                    ImageComposeScene(width, 800) {
+                        EchoListTheme(themeManager = ThemeManager(listOf(EchoListDefaultTheme))) {
+                            MainNavigationFeature(
+                                selectedDestination = selectedDestination,
+                                onDestinationClick = { clicks.add(it) }
+                            ) {}
+                        }
+                    }.use { scene ->
+                        scene.render().close()
+                        val nodes = scene.browserNodes()
+                        for ((destination, label) in destinations) {
+                            val button = requireNotNull(nodes.tagged("nav-$label"))
+                            button.config[SemanticsProperties.Selected] shouldBe (destination == selectedDestination)
+                            if (destination != selectedDestination) {
+                                button.config[SemanticsActions.OnClick].action!!.invoke()
+                            }
+                        }
+                        clicks shouldBe destinations.keys.filter { it != selectedDestination }
+                    }
+                }
+            }
+        }
+    }
+
     test("navigation shows the current folder and allows ancestor clicks on phone and desktop") {
         SwingUtilities.invokeAndWait {
             val path = listOf(
@@ -167,7 +216,6 @@ class BrowserLayoutTest : FunSpec({
                         val breadcrumbs = path.take(depth)
                         val isHome = depth == 1
                         val isDesktop = width >= 840
-                        var backClicks = 0
                         val folderClicks = mutableListOf<String>()
                         ImageComposeScene(width, 874) {
                             EchoListTheme(
@@ -176,15 +224,16 @@ class BrowserLayoutTest : FunSpec({
                             ) {
                                 BrowserScreen(
                                     browserUiState = BrowserUiState(breadcrumbs),
-                                    canNavigateBack = !isHome,
-                                    onBack = { backClicks++ },
                                     onFolderClick = { folderClicks.add(it) }
                                 )
                             }
                         }.use { scene ->
                             scene.render().use { image ->
                                 File(
-                                    "build/browser-navigation-$width-$depth-${if (isDarkTheme) "dark" else "light"}.png"
+                                    "build/browser-navigation-$width-$depth-${when {
+                                        isDarkTheme -> "dark"
+                                        else -> "light"
+                                    }}.png"
                                 )
                                     .writeBytes(requireNotNull(image.encodeToData()).bytes)
                             }
@@ -212,23 +261,14 @@ class BrowserLayoutTest : FunSpec({
                                     val item = requireNotNull(nodes.tagged("browser-breadcrumb-${crumb.parentDir}"))
                                     val isCurrent = index == breadcrumbs.lastIndex
                                     item.config[SemanticsProperties.Selected] shouldBe isCurrent
-                                    if (isCurrent) {
-                                        item.hasClickActionInSubtree() shouldBe false
-                                    } else {
-                                        item.config[SemanticsActions.OnClick].action!!.invoke()
+                                    when {
+                                        isCurrent -> item.hasClickActionInSubtree() shouldBe false
+                                        else -> item.config[SemanticsActions.OnClick].action!!.invoke()
                                     }
                                 }
                                 folderClicks shouldBe breadcrumbs.dropLast(1).map { it.parentDir }
                             }
-                            val back = nodes.tagged("browser-back")
-                            (back != null) shouldBe !isHome
-                            if (back != null) {
-                                (back.boundsInRoot.top > heading.boundsInRoot.bottom) shouldBe true
-                                (back.boundsInRoot.right <= width) shouldBe true
-                                (back.boundsInRoot.bottom <= 874) shouldBe true
-                                back.config[SemanticsActions.OnClick].action!!.invoke()
-                                backClicks shouldBe 1
-                            }
+                            nodes.tagged("browser-back") shouldBe null
                         }
                     }
                 }
@@ -259,7 +299,10 @@ class BrowserLayoutTest : FunSpec({
                         }
                     }.use { scene ->
                         scene.render().use { image ->
-                            File("build/browser-empty-$width-$height-${if (isDarkTheme) "dark" else "light"}.png")
+                            File("build/browser-empty-$width-$height-${when {
+                                isDarkTheme -> "dark"
+                                else -> "light"
+                            }}.png")
                                 .writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
                         val nodes = scene.browserNodes()
@@ -342,9 +385,8 @@ private fun SemanticsNode.hasClickActionInSubtree(): Boolean =
     config.getOrNull(SemanticsActions.OnClick) != null || children.any { it.hasClickActionInSubtree() }
 
 private fun SemanticsNode.clickableDescendants(): List<SemanticsNode> = children.flatMap { child ->
-    if (child.config.getOrNull(SemanticsActions.OnClick) != null) {
-        listOf(child)
-    } else {
-        child.clickableDescendants()
+    when {
+        child.config.getOrNull(SemanticsActions.OnClick) != null -> listOf(child)
+        else -> child.clickableDescendants()
     }
 }

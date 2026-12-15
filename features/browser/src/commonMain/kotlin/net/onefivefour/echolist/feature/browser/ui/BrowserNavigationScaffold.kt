@@ -1,5 +1,6 @@
 package net.onefivefour.echolist.feature.browser.ui
 
+import net.onefivefour.echolist.feature.browser.ui.MainNavigationFeature.Destination
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveComponentOverrideApi
@@ -67,8 +68,8 @@ private fun BrowserNavigationScaffoldPreview() {
             navigation = {
                 PhoneBrowserNavigation(
                     createItemCallbacks = CreateItemCallbacks(),
-                    navToTasksSummary = {},
-                    navToRemindersSummary = {}
+                    selectedDestination = Destination.Browse,
+                    onDestinationClick = {}
                 )
             },
             content = {

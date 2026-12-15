@@ -93,11 +93,12 @@ forms, controls and content in `ui`. Login keeps one shared form container at a 
 composition location and selects padding and arrangement from those packages to
 retain field state and focus on resize.
 
-The browser shows bottom navigation on Compact/Medium windows and a persistent sidebar
-from Expanded width. `NavigationSuiteScaffold` owns navigation placement with an explicit
+Browse, Due and Reminders share bottom navigation on Compact/Medium windows and a
+persistent sidebar from Expanded width. `NavigationSuiteScaffold` owns navigation placement with an explicit
 width-only Bar/Rail selection, preserving this boundary even in short windows or tabletop
 posture. Its component override uses `NavigationSuiteScaffoldLayout` with the existing
-custom floating bottom bar and 264-dp sidebar, including breadcrumbs and the divider.
+custom floating bottom bar and 264-dp sidebar. Browse adds breadcrumbs to the sidebar
+and shows the create action.
 The scaffold reserves navigation space; content does not add a duplicate bottom spacer.
 The header shows only the current folder as its large title, without an icon (also at
 Home). Phone shows a small, clickable ancestor path above nested folder titles;
@@ -105,10 +106,12 @@ desktop shows a clickable ancestor trail in its sidebar. Selecting a visited dir
 pops back to its last matching BrowserRoute; a directory absent from the stack is pushed
 as a new active route. Selecting the current directory is a no-op. Both presentations use the same
 folder-navigation callback and backstack behavior.
-A separate floating back action sits above the phone navigation or desktop create button.
+Main destination changes keep the folder history and display at most one summary above
+the most recently opened folder. Browse reveals that folder directly. System back
+closes the active summary or returns to the previous folder within Browse.
 Its file grid becomes two columns from Large width; narrower windows
 keep one column. The browser owns its insets so the sidebar can reach the window edge,
-while other routes retain their existing app padding. Folder cards have a shared compact minimum
+while the summary screens apply their own content padding. Folder cards have a shared compact minimum
 height; note/task-list cards have a taller minimum. Cards grow with their content
 and use the same spacing and icon sizes in both presentations. `BrowserLayout`
 owns adaptive outer spacing and reserves scrollable space for floating actions. Empty loaded folders use the shared
