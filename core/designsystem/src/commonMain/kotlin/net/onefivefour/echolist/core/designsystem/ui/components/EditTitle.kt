@@ -1,5 +1,6 @@
 package net.onefivefour.echolist.core.designsystem.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
@@ -25,7 +27,10 @@ fun EditTitle(
     textFieldState: TextFieldState,
     requestFocus: Boolean = false,
     onNext: () -> Unit = {},
-    onFocusLost: (() -> Unit)? = null
+    onFocusLost: (() -> Unit)? = null,
+    modifier: Modifier = Modifier.padding(EchoListTheme.dimensions.m),
+    textStyle: TextStyle = EchoListTheme.typography.headlineSmall,
+    placeholder: (@Composable () -> Unit)? = null
 ) {
     val focusRequester = remember { FocusRequester() }
     var wasFocused by remember(textFieldState) { mutableStateOf(false) }
@@ -37,8 +42,7 @@ fun EditTitle(
     }
 
     BasicTextField(
-        modifier = Modifier
-            .padding(EchoListTheme.dimensions.m)
+        modifier = modifier
             .focusRequester(focusRequester)
             .then(
                 when (onFocusLost) {
@@ -52,12 +56,18 @@ fun EditTitle(
                 }
             ),
         state = textFieldState,
-        textStyle = EchoListTheme.typography.headlineSmall.copy(
+        textStyle = textStyle.copy(
             color = EchoListTheme.materialColors.onSurface
         ),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        onKeyboardAction = { onNext() }
+        onKeyboardAction = { onNext() },
+        decorator = { innerTextField ->
+            Box {
+                if (textFieldState.text.isEmpty()) placeholder?.invoke()
+                innerTextField()
+            }
+        }
     )
 }
 

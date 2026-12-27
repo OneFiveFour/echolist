@@ -43,7 +43,8 @@ fun ElSectionNavigation(
     modifier: Modifier = Modifier,
     enabledReminderCount: Int? = null,
     desktopFooter: @Composable () -> Unit = {},
-    phoneAction: (@Composable () -> Unit)? = null
+    phoneAction: (@Composable () -> Unit)? = null,
+    desktopBottom: (@Composable () -> Unit)? = null
 ) {
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
@@ -82,18 +83,20 @@ fun ElSectionNavigation(
                 modifier = modifier.width(264.dp).fillMaxHeight(),
                 color = colors.surface
             ) {
-                Column(
-                    Modifier.padding(horizontal = dimensions.xl, vertical = dimensions.xxl)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Spacer(Modifier.height(dimensions.xxl))
+                Column(Modifier.padding(horizontal = dimensions.xl, vertical = dimensions.xxl)) {
                     Column(
-                        modifier = Modifier.selectableGroup(),
-                        verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
                     ) {
-                        tabs(Modifier)
+                        Spacer(Modifier.height(dimensions.xxl))
+                        Column(
+                            modifier = Modifier.selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+                        ) {
+                            tabs(Modifier)
+                        }
+                        desktopFooter()
                     }
-                    desktopFooter()
+                    desktopBottom?.invoke()
                 }
             }
             Box(
