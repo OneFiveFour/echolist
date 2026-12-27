@@ -7,10 +7,12 @@ import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.filter
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -84,6 +86,74 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
 
         override suspend fun deleteNote(noteId: String): Result<Unit> =
             Result.failure(UnsupportedOperationException())
+    }
+
+    test("editor back waits for changed content to be saved before navigating") {
+        runTest(testDispatcher) {
+            val original = Note(id = "note", parentDir = "", title = "Title", content = "Original", updatedAt = 0)
+            val saved = CompletableDeferred<Result<Note>>()
+            val fakeRepo = FakeNotesRepository().also { it.addNote(original) }
+            val repo = object : NotesRepository by fakeRepo {
+                override suspend fun updateNote(params: UpdateNoteParams): Result<Note> {
+                    params.content shouldBe "Updated"
+                    return saved.await()
+                }
+            }
+            val vm = EditNoteViewModel(EditNoteMode.Edit(original.id), repo)
+            var navigationCount = 0
+            backgroundScope.launch { vm.navigateBack.collect { navigationCount++ } }
+            testScheduler.runCurrent()
+
+            vm.uiState.value.contentState.edit { replace(0, length, "Updated") }
+            vm.onBackFromEditor("Title required", "Save failed")
+            vm.onBackFromEditor("Title required", "Save failed")
+            testScheduler.runCurrent()
+            vm.uiState.value.isSaving shouldBe true
+            navigationCount shouldBe 0
+
+            saved.complete(Result.success(original.copy(content = "Updated")))
+            testScheduler.runCurrent()
+            navigationCount shouldBe 1
+        }
+    }
+
+    test("editor back reports a save failure and an invalid draft without navigating") {
+        runTest(testDispatcher) {
+            val fakeRepo = FakeNotesRepository()
+            val repo = object : NotesRepository by fakeRepo {
+                override suspend fun createNote(params: CreateNoteParams): Result<Note> =
+                    Result.failure(IllegalStateException())
+            }
+            val vm = EditNoteViewModel(EditNoteMode.Create(""), repo)
+            var navigationCount = 0
+            backgroundScope.launch { vm.navigateBack.collect { navigationCount++ } }
+            testScheduler.runCurrent()
+
+            vm.uiState.value.contentState.edit { append("Draft") }
+            vm.onBackFromEditor("Title required", "Save failed")
+            vm.uiState.value.error shouldBe "Title required"
+
+            vm.uiState.value.titleState.edit { append("Title") }
+            vm.onBackFromEditor("Title required", "Save failed")
+            testScheduler.runCurrent()
+            vm.uiState.value.error shouldBe "Save failed"
+            vm.uiState.value.contentState.text.toString() shouldBe "Draft"
+            navigationCount shouldBe 0
+        }
+    }
+
+    test("editor back leaves an unchanged note without updating it") {
+        runTest(testDispatcher) {
+            val original = Note(id = "note", parentDir = "", title = "Title", content = "Original", updatedAt = 0)
+            val repo = FakeNotesRepository().also { it.addNote(original) }
+            val vm = EditNoteViewModel(EditNoteMode.Edit(original.id), repo)
+            testScheduler.runCurrent()
+
+            vm.onBackFromEditor("Title required", "Save failed")
+            testScheduler.runCurrent()
+            repo.updateNoteCalls.size shouldBe 0
+            vm.navigateBack.first() shouldBe Unit
+        }
     }
 
     // -- Property 1: Save guard --

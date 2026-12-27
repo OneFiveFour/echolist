@@ -4,10 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.onefivefour.echolist.feature.note.domain.model.CreateNoteParams
@@ -18,6 +18,11 @@ internal class EditNoteViewModel(
     private val mode: EditNoteMode,
     private val notesRepository: NotesRepository
 ) : ViewModel() {
+
+    private data class NoteDraft(val title: String = "", val content: String = "")
+
+    private var originalDraft = NoteDraft()
+    private var isLeaving = false
 
     private val titleState = TextFieldState()
 
@@ -31,8 +36,8 @@ internal class EditNoteViewModel(
             )
         )
 
-    val navigateBack: SharedFlow<Unit>
-        field = MutableSharedFlow<Unit>()
+    private val navigationEvents = Channel<Unit>(capacity = 1)
+    val navigateBack = navigationEvents.receiveAsFlow()
 
     init {
         if (mode is EditNoteMode.Edit) {
@@ -65,6 +70,7 @@ internal class EditNoteViewModel(
 
     fun onDeleteClick() {
         val editMode = uiState.value.mode as? EditNoteMode.Edit ?: return
+        if (isLeaving || uiState.value.isLoading || uiState.value.isSaving) return
 
         uiState.update { it.copy(isSaving = true, error = null) }
 
@@ -72,7 +78,7 @@ internal class EditNoteViewModel(
             notesRepository.deleteNote(editMode.noteId).fold(
                 onSuccess = {
                     uiState.update { it.copy(isSaving = false) }
-                    navigateBack.emit(Unit)
+                    leaveEditor()
                 },
                 onFailure = { e ->
                     uiState.update { it.copy(isSaving = false, error = e.message) }
@@ -81,42 +87,64 @@ internal class EditNoteViewModel(
         }
     }
 
-    fun onSaveClick() {
+    fun onBackFromEditor(titleRequiredMessage: String, saveFailedMessage: String) {
+        if (isLeaving || uiState.value.isLoading || uiState.value.isSaving) return
+
+        val draft = currentDraft()
+        when {
+            draft == originalDraft -> viewModelScope.launch { leaveEditor() }
+            draft.title.isBlank() -> uiState.update { it.copy(error = titleRequiredMessage) }
+            else -> save(draft, saveFailedMessage)
+        }
+    }
+
+    fun onSaveClick(saveFailedMessage: String? = null) {
+        if (isLeaving || !uiState.value.isSaveEnabled) return
+        save(currentDraft(), saveFailedMessage)
+    }
+
+    private fun currentDraft() = NoteDraft(
+        title = titleState.text.toString().trim(),
+        content = uiState.value.contentState.text.toString()
+    )
+
+    private fun save(draft: NoteDraft, saveFailedMessage: String?) {
         val currentMode = uiState.value.mode
-        val trimmedTitle = titleState.text.toString().trim()
-        if (trimmedTitle.isBlank()) return
-
-        val content = uiState.value.contentState.text.toString()
-
         uiState.update { it.copy(isSaving = true, error = null) }
 
         viewModelScope.launch {
             val result = when (currentMode) {
                 is EditNoteMode.Create -> notesRepository.createNote(
                     CreateNoteParams(
-                        title = trimmedTitle,
-                        content = content,
+                        title = draft.title,
+                        content = draft.content,
                         parentDir = currentMode.parentDir
                     )
                 )
                 is EditNoteMode.Edit -> notesRepository.updateNote(
                     UpdateNoteParams(
                         id = currentMode.noteId,
-                        title = trimmedTitle,
-                        content = content
+                        title = draft.title,
+                        content = draft.content
                     )
                 )
             }
             result.fold(
                 onSuccess = {
                     uiState.update { it.copy(isSaving = false) }
-                    navigateBack.emit(Unit)
+                    leaveEditor()
                 },
                 onFailure = { e ->
-                    uiState.update { it.copy(isSaving = false, error = e.message) }
+                    uiState.update { it.copy(isSaving = false, error = e.message ?: saveFailedMessage) }
                 }
             )
         }
+    }
+
+    private suspend fun leaveEditor() {
+        if (isLeaving) return
+        isLeaving = true
+        navigationEvents.send(Unit)
     }
 
     private fun loadNote(noteId: String) {
@@ -124,6 +152,7 @@ internal class EditNoteViewModel(
             val result = notesRepository.getNote(noteId)
             result.fold(
                 onSuccess = { note ->
+                    originalDraft = NoteDraft(note.title.trim(), note.content)
                     titleState.edit {
                         replace(0, length, note.title)
                     }
