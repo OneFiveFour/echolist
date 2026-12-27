@@ -167,25 +167,22 @@ values mapped to localized messages; raw exception text is not shown.
 
 Every task-list navigation entry has a persistent `taskListScreenId`. The app's `MainTaskSettingsResults` ViewModel owns one queue per open task-list screen, surviving configuration changes. Settings send `TaskSettingsChanges` through `senderTo(taskListScreenId)` to the calling screen. This supports unsaved task IDs, queues results while the editor is covered, and isolates two screens of the same task list. Popping a screen closes its queue and the next authenticated back stack discards leftovers (`discardExcept`); a late permission response cannot recreate it. The former application-wide result bus exists only as a local test fixture.
 
-The Reminders Summary screen is a separate feature reached from the browser's bell button.
-It lists open MainTasks with a due date strictly after today's UTC calendar date, whether
-recurring or one-time. It uses `TaskListRepository.listUpcomingMainTasks(fromDate)` in
-`core:tasks`, backed by `TaskListService/ListUpcomingMainTasks`, with tomorrow's UTC date
-as the inclusive cutoff. The API excludes completed and undated tasks; the repository
-preserves server order and fails the whole query on invalid due dates. There is no folder
-traversal or per-task-list fetch for this screen. The UI displays each task's next due date
-as the shared design-system pill with localized relative time and urgency colors, and sorts
-tasks by due date ascending, preserving server order for equal dates. Tasklist uses the same
-pill and platform formatters. The upcoming response supplies the optional `is_recurring`
-flag, which is preserved in the shared domain model and drives the pill's recurrence icon.
-A missing flag from an older backend remains unknown and does not display the icon.
+The Reminders screen lists all open dated MainTasks across folders. It uses
+`TaskListRepository.listUpcomingMainTasks(fromDate)` in `core:tasks` with the earliest
+representable four-digit calendar date as the inclusive cutoff. The API excludes
+completed and undated tasks. Task-list titles, folder paths and recurrence flags come
+from the same response. Groups are keyed by task-list ID and follow the first
+due date in each group. Tasks within each group sort by due date ascending,
+preserving server order for equal dates. The UI shares the task editor's localized
+relative-date pill and marks today and tomorrow as due soon, with earlier dates overdue.
 
-The screen reads and writes device-local preferences through `NotificationCoordinator`
-and requests the existing notification synchronization after enabling a task. Disabled
-upcoming tasks remain visible so notifications can be enabled again. This screen's future
-cutoff does not change reminder synchronization, which also handles overdue tasks for
-offline catch-up. A future upcoming-tasks screen can reuse the same `core:tasks` query
-and open tasksettings through the app without depending on `features:tasklist`.
+Reminders shares the Browser's adaptive navigation and back button. Compact and
+Medium widths use the bottom bar. Expanded and wider windows use the sidebar with
+an enabled-reminder count. Due opens the most recent Browser folder. The screen reads
+and writes device-local preferences through `NotificationCoordinator` and requests
+the existing notification synchronization after enabling a task. Muted tasks remain
+visible and can be re-enabled. Reminder scheduling and offline catch-up continue to
+use the notification coordinator's own synchronization rules.
 
 ## Device reminders
 

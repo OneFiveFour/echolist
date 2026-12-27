@@ -1,8 +1,22 @@
 <resources>
-    <string name="reminders_summary_title">Reminders Summary</string>
-    <string name="reminders_summary_empty">No upcoming tasks</string>
+    <string name="reminders_summary_title">Reminders</string>
+    <string name="reminders_summary_empty">No open tasks with a due date</string>
     <string name="reminders_summary_load_error">Could not load tasks.</string>
     <string name="reminders_summary_save_error">Could not update notification settings.</string>
     <string name="reminders_summary_permission_denied">Allow notifications in your device or browser settings to receive reminders.</string>
     <string name="retry">Retry</string>
+    <string name="reminders_summary_scope">ACROSS ALL FOLDERS</string>
+    <string name="reminders_summary_hint">Toggle any task without opening its list.</string>
+    <plurals name="reminders_summary_enabled_count">
+        <item quantity="one">%1$d reminder on</item>
+        <item quantity="other">%1$d reminders on</item>
+    </plurals>
+    <plurals name="reminders_summary_group_count">
+        <item quantity="one">%1$d task</item>
+        <item quantity="other">%1$d tasks</item>
+    </plurals>
+    <string name="reminders_summary_muted_count">%1$d muted</string>
+    <string name="reminders_summary_untitled_list">Task list</string>
+    <string name="reminders_summary_on">ON</string>
+    <string name="reminders_summary_off">OFF</string>
 </resources>

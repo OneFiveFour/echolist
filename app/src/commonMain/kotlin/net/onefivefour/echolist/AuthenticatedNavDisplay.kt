@@ -64,7 +64,13 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
             }
 
             entry<RemindersSummaryRoute> {
-                RemindersSummaryFeature()
+                val browserRoute = backStack.lastOrNull { it is BrowserRoute } as? BrowserRoute
+                val parentDir = browserRoute?.parentDir.orEmpty()
+                RemindersSummaryFeature(
+                    navToBrowse = { backStack.navigateToBrowserFolder(parentDir) },
+                    navToDue = { backStack.add(TasksSummaryRoute(parentDir)) },
+                    onBack = { backStack.removeLastOrNull() }
+                )
             }
 
             entry<EditNoteRoute> { route ->

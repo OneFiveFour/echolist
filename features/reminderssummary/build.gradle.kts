@@ -9,6 +9,7 @@ kotlin.sourceSets.getByName("commonMain").dependencies {
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.compose.materialIconsExtended)
 }
 
 compose.resources { packageOfResClass = "net.onefivefour.echolist.feature.reminderssummary.resources" }
