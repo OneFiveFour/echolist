@@ -1,0 +1,17 @@
+<resources>
+    <string name="editor_editing">EDITING</string>
+    <string name="editor_title_label">NOTE TITLE</string>
+    <string name="editor_title_placeholder">Untitled note</string>
+    <string name="editor_body_placeholder">Write your note in Markdown…</string>
+    <string name="editor_edit">Edit</string>
+    <string name="editor_preview">Preview</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_saving">Saving…</string>
+    <string name="editor_delete">Delete</string>
+    <string name="editor_title_required">Enter a title to save the note.</string>
+    <string name="editor_save_failed">Could not save the note.</string>
+    <plurals name="editor_character_count">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
+    </plurals>
+</resources>

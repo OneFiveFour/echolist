@@ -1,119 +1,170 @@
 package net.onefivefour.echolist.feature.note.ui
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.tooling.preview.Preview
-import net.onefivefour.echolist.core.designsystem.ui.components.EditTitle
+import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
+import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import net.onefivefour.echolist.feature.note.resources.Res
+import net.onefivefour.echolist.feature.note.resources.editor_editing
+import org.jetbrains.compose.resources.stringResource
+
+private val editorMaxWidth = 1000.dp
 
 @Composable
 internal fun EditNoteScreen(
     uiState: EditNoteUiState,
     onPreviewToggle: () -> Unit,
-    onBeginEdit: () -> Unit,
     onToolbarAction: (MarkdownToolbarAction) -> Unit,
     onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
+        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val dimensions = EchoListTheme.dimensions
+    val editorSidePadding = if (isDesktop) dimensions.xxxl else dimensions.l + dimensions.xs
+    val footerSidePadding = if (isDesktop) dimensions.xl else dimensions.m
     val contentFocusRequester = remember { FocusRequester() }
+    val format: (MarkdownToolbarAction) -> Unit = { action ->
+        onToolbarAction(action)
+        contentFocusRequester.requestFocus()
+    }
 
-    Column(modifier = modifier.fillMaxSize().imePadding()) {
-        EditTitle(
-            textFieldState = uiState.titleState,
-            requestFocus = uiState.isCreateMode,
-            onNext = { contentFocusRequester.requestFocus() }
-        )
+    Column(modifier = modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        NoteEditorHeader(isDesktop)
 
-        Surface(
-            shape = EchoListTheme.shapes.medium,
-            color = EchoListTheme.materialColors.surface,
-            modifier = modifier
-                .weight(1f)
-                .border(
-                    width = EchoListTheme.dimensions.borderWidth,
-                    color = EchoListTheme.materialColors.surfaceVariant,
-                    shape = EchoListTheme.shapes.medium
-                )
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(dimensions.m)
-                    .fillMaxSize()
-            ) {
-                when {
-                    uiState.isLoading -> EditNoteLoading()
-
-                    uiState.isPreview -> EditNotePreview(
-                        uiState,
-                        onBeginEdit = onBeginEdit
-                    )
-
-                    else -> EditNoteTextField(
-                        textFieldState = uiState.contentState,
-                        requestFocus = !uiState.isCreateMode,
-                        focusRequester = contentFocusRequester
-                    )
-                }
-            }
-        }
-
-        uiState.error?.let { errorMessage ->
-            EditNoteError(errorMessage)
-        }
-
-        if (!uiState.isPreview) {
-            Spacer(modifier = Modifier.height(dimensions.m))
-            MarkdownToolbar(
-                modifier = Modifier.fillMaxWidth(),
-                onToolbarAction = onToolbarAction
+        if (isDesktop) {
+            NoteEditorActions(
+                uiState = uiState,
+                isDesktop = true,
+                onPreview = onPreviewToggle,
+                onSave = onSaveClick,
+                onDelete = onDeleteClick,
+                modifier = Modifier.padding(horizontal = editorSidePadding, vertical = dimensions.xl)
+                    .widthIn(max = editorMaxWidth)
+                    .fillMaxWidth()
             )
         }
 
-        Spacer(modifier = Modifier.height(dimensions.m))
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth()
+                .padding(
+                    start = editorSidePadding,
+                    end = editorSidePadding,
+                    top = if (isDesktop) dimensions.s else dimensions.l,
+                    bottom = dimensions.m
+                ),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            NoteEditorDocument(
+                uiState = uiState,
+                isDesktop = isDesktop,
+                contentFocusRequester = contentFocusRequester,
+                modifier = Modifier.widthIn(max = editorMaxWidth).fillMaxWidth()
+            )
+        }
 
-        EditNoteToolbar(
-            onSaveClick = onSaveClick,
-            onDeleteClick = onDeleteClick,
-            onPreviewToggle = onPreviewToggle,
-            uiState = uiState
-        )
+        uiState.error?.let { errorMessage ->
+            Box(
+                Modifier.padding(start = editorSidePadding, end = editorSidePadding, bottom = dimensions.s)
+                    .widthIn(max = editorMaxWidth)
+            ) {
+                EditNoteError(errorMessage)
+            }
+        }
+
+        if (isDesktop) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(
+                    start = footerSidePadding,
+                    end = footerSidePadding,
+                    bottom = dimensions.xl
+                )
+            ) {
+                MarkdownToolbar(!uiState.isSaving, format, Modifier.align(Alignment.BottomCenter))
+                ElBackButton(
+                    onBack = onBack,
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                    isEnabled = !uiState.isSaving
+                )
+            }
+        } else {
+            Box(
+                Modifier.fillMaxWidth()
+                    .padding(start = editorSidePadding, end = editorSidePadding, bottom = dimensions.m)
+            ) {
+                ElBackButton(
+                    onBack = onBack,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                    isEnabled = !uiState.isSaving
+                )
+            }
+            MarkdownToolbar(
+                canFormat = !uiState.isSaving,
+                onToolbarAction = format,
+                modifier = Modifier.padding(horizontal = footerSidePadding).fillMaxWidth()
+            )
+            NoteEditorActions(
+                uiState = uiState,
+                isDesktop = false,
+                onPreview = onPreviewToggle,
+                onSave = onSaveClick,
+                onDelete = onDeleteClick,
+                modifier = Modifier.padding(
+                    start = footerSidePadding,
+                    end = footerSidePadding,
+                    top = dimensions.s,
+                    bottom = dimensions.l + dimensions.xs
+                ).fillMaxWidth()
+            )
+        }
     }
 }
 
-@Preview
 @Composable
-private fun EditNoteScreenPreview() {
-    EchoListTheme {
-        EditNoteScreen(
-            uiState = EditNoteUiState(
-                titleState = TextFieldState(initialText = "Title"),
-                contentState = TextFieldState(initialText = "Content"),
-                mode = EditNoteMode.Edit(noteId = "preview-note-id"),
-                isLoading = false,
-                isSaving = false,
-                isPreview = true
-            ),
-
-            onPreviewToggle = {},
-            onToolbarAction = {},
-            onSaveClick = {},
-            onDeleteClick = {},
-            onBeginEdit = {}
+private fun NoteEditorHeader(isDesktop: Boolean) {
+    val colors = EchoListTheme.materialColors
+    val noteColor = EchoListTheme.echoListColorScheme.noteColor
+    val dimensions = EchoListTheme.dimensions
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = if (isDesktop) dimensions.xxxl + dimensions.xxl else dimensions.l + dimensions.xs,
+            vertical = if (isDesktop) dimensions.xxl else dimensions.xl + dimensions.xs
+        ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Edit,
+            contentDescription = null,
+            modifier = Modifier.size(dimensions.l),
+            tint = noteColor
+        )
+        Text(
+            text = stringResource(Res.string.editor_editing),
+            modifier = Modifier.padding(start = dimensions.xs),
+            style = EchoListTheme.typography.labelMedium,
+            color = noteColor
         )
     }
+    HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
 }

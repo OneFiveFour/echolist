@@ -5,6 +5,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.onefivefour.echolist.core.files.domain.normalizePath
+import net.onefivefour.echolist.feature.note.resources.Res
+import net.onefivefour.echolist.feature.note.resources.editor_save_failed
+import net.onefivefour.echolist.feature.note.resources.editor_title_required
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -23,12 +27,24 @@ fun NoteFeature(parentDir: String, noteId: String?, onBack: () -> Unit) {
         viewModel.navigateBack.collect { onBack() }
     }
 
-    EditNoteScreen(
-        uiState = uiState,
-        onPreviewToggle = viewModel::onPreviewToggle,
-        onBeginEdit = viewModel::onBeginEdit,
-        onToolbarAction = viewModel::onToolbarAction,
-        onSaveClick = viewModel::onSaveClick,
-        onDeleteClick = viewModel::onDeleteClick
-    )
+    val saveFailedMessage = stringResource(Res.string.editor_save_failed)
+    if (uiState.isPreview || uiState.isLoading) {
+        NotePreviewScreen(
+            uiState = uiState,
+            onPreviewToggle = viewModel::onPreviewToggle,
+            onBeginEdit = viewModel::onBeginEdit,
+            onSaveClick = { viewModel.onSaveClick(saveFailedMessage) },
+            onDeleteClick = viewModel::onDeleteClick
+        )
+    } else {
+        val titleRequiredMessage = stringResource(Res.string.editor_title_required)
+        EditNoteScreen(
+            uiState = uiState,
+            onPreviewToggle = viewModel::onPreviewToggle,
+            onToolbarAction = viewModel::onToolbarAction,
+            onSaveClick = { viewModel.onSaveClick(saveFailedMessage) },
+            onDeleteClick = viewModel::onDeleteClick,
+            onBack = { viewModel.onBackFromEditor(titleRequiredMessage, saveFailedMessage) }
+        )
+    }
 }
