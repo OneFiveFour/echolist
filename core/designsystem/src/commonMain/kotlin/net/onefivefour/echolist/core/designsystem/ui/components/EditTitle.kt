@@ -30,7 +30,8 @@ fun EditTitle(
     onFocusLost: (() -> Unit)? = null,
     modifier: Modifier = Modifier.padding(EchoListTheme.dimensions.m),
     textStyle: TextStyle = EchoListTheme.typography.headlineSmall,
-    placeholder: (@Composable () -> Unit)? = null
+    placeholder: (@Composable () -> Unit)? = null,
+    isReadOnly: Boolean = false
 ) {
     val focusRequester = remember { FocusRequester() }
     var wasFocused by remember(textFieldState) { mutableStateOf(false) }
@@ -56,6 +57,7 @@ fun EditTitle(
                 }
             ),
         state = textFieldState,
+        readOnly = isReadOnly,
         textStyle = textStyle.copy(
             color = EchoListTheme.materialColors.onSurface
         ),

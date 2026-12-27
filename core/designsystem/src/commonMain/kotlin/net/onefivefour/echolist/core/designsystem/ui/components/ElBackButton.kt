@@ -20,10 +20,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ElBackButton(
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isEnabled: Boolean = true
 ) {
     Surface(
         onClick = onBack,
+        enabled = isEnabled,
         modifier = modifier.size(EchoListTheme.dimensions.buttonMinHeight).testTag("browser-back"),
         shape = EchoListTheme.shapes.extraLarge,
         color = EchoListTheme.materialColors.surface,
