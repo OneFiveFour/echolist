@@ -174,6 +174,26 @@ internal class EditTaskListViewModelPropertyTest : FunSpec({
         }
     }
 
+    test("submitting a filled task saves it without waiting for focus loss") {
+        runTest(testDispatcher) {
+            val repo = FakeTaskListRepository()
+            val vm = EditTaskListViewModel(
+                mode = EditTaskListMode.Create("home"),
+                taskListRepository = repo,
+                settingsResults = MainTaskSettingsResultBus().results,
+                notificationScheduler = NoOpNotificationScheduler()
+            )
+
+            vm.uiState.value.titleState.edit { replace(0, length, "Sprint plan") }
+            val taskId = vm.onAddMainTask("  Plan release  ")
+            testScheduler.advanceUntilIdle()
+
+            vm.uiState.value.uiMainTasks.single().id shouldBe taskId
+            repo.createTaskListCalls.single().tasks.single().description shouldBe "Plan release"
+            vm.uiState.value.isPersisted shouldBe true
+        }
+    }
+
     test("later blur after auto-create updates instead of creating again") {
         runTest(testDispatcher) {
             val repo = FakeTaskListRepository()

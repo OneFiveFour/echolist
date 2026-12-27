@@ -93,12 +93,14 @@ internal class EditTaskListViewModel(
         }
     }
 
-    fun onAddMainTask(): String {
-        val draft = UiMainTask(id = nextDraftMainTaskId())
+    fun onAddMainTask(description: String = ""): String {
+        val trimmedDescription = description.trim()
+        val draft = UiMainTask(id = nextDraftMainTaskId(), description = trimmedDescription)
         uiMainTasks.add(draft)
         sortTasks()
         observeRecurrenceSanitization(draft)
         uiState.update { it.copy(error = null) }
+        if (trimmedDescription.isNotEmpty()) requestSync()
         return draft.id
     }
 
