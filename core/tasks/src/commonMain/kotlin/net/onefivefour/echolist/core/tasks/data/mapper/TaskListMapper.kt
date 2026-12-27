@@ -86,7 +86,9 @@ internal object TaskListMapper {
             title = proto.title,
             dueDate = dueDate,
             taskListId = proto.tasklist_id,
-            isRecurring = proto.is_recurring
+            isRecurring = proto.is_recurring,
+            taskListTitle = proto.task_list_title,
+            parentDir = proto.parent_dir
         )
     }
 

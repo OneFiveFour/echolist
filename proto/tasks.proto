@@ -135,6 +135,9 @@ message UpcomingMainTask {
   string tasklist_id = 4;
   // Always populated: true when the task has a non-empty recurrence rule.
   optional bool is_recurring = 5;
+  // Title and relative folder path for the task list. An empty path represents root.
+  optional string task_list_title = 6;
+  optional string parent_dir = 7;
 }
 
 message ListUpcomingMainTasksResponse {

@@ -44,6 +44,21 @@ class UpcomingMainTaskMapperTest : FunSpec({
         }
     }
 
+    test("maps task list metadata from the wire response") {
+        val proto = ProtoUpcomingMainTask(
+            task_id = "task",
+            tasklist_id = "list-1",
+            due_date = "2028-02-29",
+            task_list_title = "Launch checklist",
+            parent_dir = "Projects/Product launch"
+        )
+        val decoded = ProtoUpcomingMainTask.ADAPTER.decode(ProtoUpcomingMainTask.ADAPTER.encode(proto))
+
+        val task = TaskListMapper.toDomain(decoded)
+        task.taskListTitle shouldBe "Launch checklist"
+        task.parentDir shouldBe "Projects/Product launch"
+    }
+
     test("maps an empty response to an empty list") {
         TaskListMapper.toDomain(ListUpcomingMainTasksResponse()) shouldBe emptyList()
     }
