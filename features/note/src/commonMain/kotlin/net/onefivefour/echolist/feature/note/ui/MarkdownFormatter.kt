@@ -19,8 +19,7 @@ internal object MarkdownFormatter {
     ): MarkdownTextEdit = when (action) {
         MarkdownToolbarAction.Bold -> applyBold(text, selection)
         MarkdownToolbarAction.BulletList -> prefixSelectedLines(text, selection, "- ")
-        MarkdownToolbarAction.CheckboxUnchecked -> prefixSelectedLines(text, selection, "- [ ] ")
-        MarkdownToolbarAction.CheckboxChecked -> prefixSelectedLines(text, selection, "- [x] ")
+        MarkdownToolbarAction.Checklist -> toggleChecklist(text, selection)
         MarkdownToolbarAction.Link -> applyLink(text, selection)
         MarkdownToolbarAction.Heading1 -> toggleHeading(text, selection, 1)
         MarkdownToolbarAction.Heading2 -> toggleHeading(text, selection, 2)
@@ -81,6 +80,24 @@ internal object MarkdownFormatter {
         )
     }
 
+    private fun toggleChecklist(text: String, selection: TextRange): MarkdownTextEdit {
+        val lineRange = currentLineRange(text, selection)
+        val line = text.substring(lineRange.start, lineRange.endExclusive)
+        val existingChecklist = checklistPrefix.find(line)
+        val oldPrefix = existingChecklist?.value ?: bulletPrefix.find(line)?.value.orEmpty()
+        val newPrefix = if (existingChecklist == null) "- [ ] " else ""
+        val newText = text.replaceRange(lineRange.start, lineRange.start + oldPrefix.length, newPrefix)
+
+        fun moveOffset(offset: Int): Int =
+            if (offset >= lineRange.start + oldPrefix.length) {
+                offset + newPrefix.length - oldPrefix.length
+            } else {
+                lineRange.start + newPrefix.length
+            }
+
+        return MarkdownTextEdit(newText, moveOffset(selection.start), moveOffset(selection.end))
+    }
+
     private fun toggleHeading(
         text: String,
         selection: TextRange,
@@ -105,7 +122,7 @@ internal object MarkdownFormatter {
 
     private fun currentLineRange(text: String, selection: TextRange): TextSegment {
         val cursor = min(selection.start, selection.end)
-        val lineStart = text.lastIndexOf('\n', max(cursor - 1, 0)).let { if (it == -1) 0 else it + 1 }
+        val lineStart = text.lastIndexOf('\n', cursor - 1).let { if (it == -1) 0 else it + 1 }
         val lineEnd = text.indexOf('\n', cursor).let { if (it == -1) text.length else it }
         return TextSegment(start = lineStart, endExclusive = lineEnd)
     }
@@ -127,6 +144,8 @@ internal object MarkdownFormatter {
 
     private fun String.removeMarkdownListPrefix(): String = replaceFirst(listPrefixRegex, "")
 
+    private val checklistPrefix = Regex("^- \\[[ xX]\\](?:[ \\t]+|$)")
+    private val bulletPrefix = Regex("^- +")
     private val headingMatch = Regex("^(#{1,3})\\s+")
     private val listPrefixRegex = Regex("^- (\\[([ xX])])? ?")
 }

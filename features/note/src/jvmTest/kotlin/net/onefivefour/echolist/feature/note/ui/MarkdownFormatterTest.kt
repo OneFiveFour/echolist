@@ -30,12 +30,32 @@ internal class MarkdownFormatterTest : FunSpec({
 
     test("checkbox action rewrites existing list prefixes") {
         val result = MarkdownFormatter.apply(
-            action = MarkdownToolbarAction.CheckboxUnchecked,
+            action = MarkdownToolbarAction.Checklist,
             text = "- done",
             selection = TextRange(0, 6)
         )
 
         result.text shouldBe "- [ ] done"
+    }
+
+    test("checklist toggles only the cursor line and keeps the text") {
+        val original = "first\nsecond\nthird"
+        val added = MarkdownFormatter.apply(MarkdownToolbarAction.Checklist, original, TextRange(9))
+        added.text shouldBe "first\n- [ ] second\nthird"
+        added.selectionStart shouldBe 15
+
+        val removed = MarkdownFormatter.apply(MarkdownToolbarAction.Checklist, added.text, TextRange(15))
+        removed.text shouldBe original
+        removed.selectionStart shouldBe 9
+
+        val checked = MarkdownFormatter.apply(MarkdownToolbarAction.Checklist, "- [x] done", TextRange(9))
+        checked.text shouldBe "done"
+    }
+
+    test("checklist inserts on an empty first line without touching the next line") {
+        val result = MarkdownFormatter.apply(MarkdownToolbarAction.Checklist, "\nnext", TextRange.Zero)
+        result.text shouldBe "- [ ] \nnext"
+        result.selectionStart shouldBe 6
     }
 
     test("link action inserts a markdown template") {
