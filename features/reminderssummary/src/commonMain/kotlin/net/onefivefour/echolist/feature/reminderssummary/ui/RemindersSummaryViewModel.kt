@@ -7,17 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
+import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.notifications.domain.NotificationCoordinator
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionChecker
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionRequester
 import net.onefivefour.echolist.core.notifications.domain.NotificationSyncHandler
 import net.onefivefour.echolist.core.tasks.domain.model.UpcomingMainTask
 import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
-import kotlin.time.Clock
 
 internal enum class NotificationError { Load, Save, Permission }
 
@@ -34,8 +30,7 @@ internal class RemindersSummaryViewModel(
     private val notifications: NotificationCoordinator,
     private val permissionChecker: NotificationPermissionChecker,
     private val permissionRequester: NotificationPermissionRequester,
-    private val notificationSyncHandler: NotificationSyncHandler,
-    private val clock: Clock = Clock.System
+    private val notificationSyncHandler: NotificationSyncHandler
 ) : ViewModel() {
     val uiState: StateFlow<RemindersSummaryUiState>
         field = MutableStateFlow(RemindersSummaryUiState())
@@ -49,10 +44,8 @@ internal class RemindersSummaryViewModel(
         uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             try {
-                // The API cutoff is inclusive; only dates after today belong in this screen.
-                val fromDate = clock.todayIn(TimeZone.UTC).plus(1, DateTimeUnit.DAY)
-                val tasks = taskListRepository.listUpcomingMainTasks(fromDate).getOrThrow()
-                    .filter { it.dueDate >= fromDate }
+                // The API requires an inclusive cutoff even when requesting every dated task.
+                val tasks = taskListRepository.listUpcomingMainTasks(EarliestDueDate).getOrThrow()
                     .sortedBy { it.dueDate }
                 val enabledTaskIds = tasks.filter { notifications.isEnabled(it.taskId) }
                     .mapTo(mutableSetOf()) { it.taskId }
@@ -101,5 +94,9 @@ internal class RemindersSummaryViewModel(
                 uiState.update { it.copy(currentlyChangingTaskIds = it.currentlyChangingTaskIds - taskId) }
             }
         }
+    }
+
+    private companion object {
+        val EarliestDueDate = LocalDate(0, 1, 1)
     }
 }

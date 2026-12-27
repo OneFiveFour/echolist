@@ -28,8 +28,6 @@ import net.onefivefour.echolist.core.tasks.domain.model.TaskListEntry
 import net.onefivefour.echolist.core.tasks.domain.model.UpcomingMainTask
 import net.onefivefour.echolist.core.tasks.domain.model.UpdateTaskListParams
 import net.onefivefour.echolist.core.tasks.domain.repository.TaskListRepository
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemindersSummaryViewModelTest : FunSpec({
@@ -37,35 +35,37 @@ class RemindersSummaryViewModelTest : FunSpec({
     beforeEach { Dispatchers.setMain(dispatcher) }
     afterEach { Dispatchers.resetMain() }
 
-    test("requests tomorrow in UTC and sorts future tasks by next due date") {
+    test("requests every dated task and sorts by due date") {
         runTest(dispatcher) {
             val fixture = NotificationFixture()
             val tomorrow = fixture.task.copy(taskId = "tomorrow", dueDate = LocalDate(2028, 2, 29))
             val sameDate = tomorrow.copy(taskId = "same-date", title = "Same date", isRecurring = false)
+            val today = fixture.task.copy(taskId = "today", dueDate = LocalDate(2028, 2, 28))
+            val past = fixture.task.copy(taskId = "past", dueDate = LocalDate(2028, 2, 27))
             fixture.upcomingResult = Result.success(
                 listOf(
                     fixture.task,
-                    fixture.task.copy(taskId = "today", dueDate = LocalDate(2028, 2, 28)),
+                    today,
                     tomorrow,
                     sameDate,
-                    fixture.task.copy(taskId = "past", dueDate = LocalDate(2028, 2, 27))
+                    past
                 )
             )
             fixture.coordinator.setEnabled("tomorrow", false)
             val vm = fixture.viewModel()
             advanceUntilIdle()
 
-            fixture.requestedDates shouldBe listOf(LocalDate(2028, 2, 29))
-            vm.uiState.value.tasks shouldBe listOf(tomorrow, sameDate, fixture.task)
-            vm.uiState.value.enabledTaskIds shouldBe setOf("task", "same-date")
+            fixture.requestedDates shouldBe listOf(LocalDate(0, 1, 1))
+            vm.uiState.value.tasks shouldBe listOf(past, today, tomorrow, sameDate, fixture.task)
+            vm.uiState.value.enabledTaskIds shouldBe setOf("task", "today", "past", "same-date")
             // A disabled task remains in the catalog and can be enabled again.
             vm.setEnabled("tomorrow", true)
             advanceUntilIdle()
-            vm.uiState.value.enabledTaskIds shouldBe setOf("task", "tomorrow", "same-date")
-            vm.uiState.value.tasks shouldBe listOf(tomorrow, sameDate, fixture.task)
+            vm.uiState.value.enabledTaskIds shouldBe setOf("task", "today", "past", "tomorrow", "same-date")
+            vm.uiState.value.tasks shouldBe listOf(past, today, tomorrow, sameDate, fixture.task)
             vm.setEnabled("today", false)
             advanceUntilIdle()
-            fixture.coordinator.isEnabled("today") shouldBe true
+            fixture.coordinator.isEnabled("today") shouldBe false
         }
     }
 
@@ -147,9 +147,6 @@ private class NotificationFixture {
     val task = UpcomingMainTask("task", "Task", LocalDate(2095, 1, 1), "list", isRecurring = true)
     var upcomingResult: Result<List<UpcomingMainTask>> = Result.success(listOf(task))
     val requestedDates = mutableListOf<LocalDate>()
-    val clock = object : Clock {
-        override fun now() = Instant.parse("2028-02-28T23:30:00Z")
-    }
     val repository = object : TaskListRepository {
         override suspend fun listUpcomingMainTasks(fromDate: LocalDate): Result<List<UpcomingMainTask>> {
             requestedDates.add(fromDate)
@@ -220,7 +217,6 @@ private class NotificationFixture {
             NotificationSyncHandler {
                 syncCount++
                 Result.success(Unit)
-            },
-            clock
+            }
         )
 }
