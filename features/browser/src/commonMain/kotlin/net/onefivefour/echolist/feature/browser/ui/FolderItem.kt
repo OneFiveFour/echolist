@@ -8,8 +8,9 @@ import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLig
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.browser.domain.model.FileMetadata
 import org.jetbrains.compose.resources.stringResource
+import net.onefivefour.echolist.core.designsystem.resources.Res as DesignRes
 import net.onefivefour.echolist.feature.browser.resources.Res
-import net.onefivefour.echolist.feature.browser.resources.browser_folder
+import net.onefivefour.echolist.core.designsystem.resources.ic_folder
 import net.onefivefour.echolist.feature.browser.resources.folder_empty
 import net.onefivefour.echolist.feature.browser.resources.folder_item_count
 import net.onefivefour.echolist.feature.browser.resources.rename_folder
@@ -26,7 +27,7 @@ internal fun FolderItem(
 
     BrowserItemCard(
         title = title,
-        icon = Res.drawable.browser_folder,
+        icon = DesignRes.drawable.ic_folder,
         accent = color,
         isFolder = true,
         onClick = onClick,

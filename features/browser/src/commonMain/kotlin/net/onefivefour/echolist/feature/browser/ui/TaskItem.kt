@@ -12,8 +12,9 @@ import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgenc
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.stringResource
+import net.onefivefour.echolist.core.designsystem.resources.Res as DesignRes
 import net.onefivefour.echolist.feature.browser.resources.Res
-import net.onefivefour.echolist.feature.browser.resources.browser_tasks
+import net.onefivefour.echolist.core.designsystem.resources.ic_tasks
 import net.onefivefour.echolist.feature.browser.resources.count_due_soon
 import net.onefivefour.echolist.feature.browser.resources.count_overdue
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +41,7 @@ internal fun TaskListItem(
 
     BrowserItemCard(
         title = title,
-        icon = Res.drawable.browser_tasks,
+        icon = DesignRes.drawable.ic_tasks,
         accent = color,
         isFolder = false,
         onClick = { onClick(id) },

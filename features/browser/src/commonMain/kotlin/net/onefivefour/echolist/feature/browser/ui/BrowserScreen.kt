@@ -1,19 +1,24 @@
 package net.onefivefour.echolist.feature.browser.ui
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.window.core.layout.WindowSizeClass
+import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
+import net.onefivefour.echolist.core.designsystem.ui.components.ElSectionNavigation
+import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewDesktopLightDark
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewPhoneLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.browser.ui.desktop.DesktopBrowserHeading
-import net.onefivefour.echolist.feature.browser.ui.desktop.DesktopBrowserNavigation
+import net.onefivefour.echolist.feature.browser.ui.desktop.DesktopBreadcrumbs
 import net.onefivefour.echolist.feature.browser.ui.phone.PhoneBrowserHeading
-import net.onefivefour.echolist.feature.browser.ui.phone.PhoneBrowserNavigation
 
 @Composable
 internal fun BrowserScreen(
@@ -77,27 +82,29 @@ internal fun BrowserScreen(
         }
     }
 
-    BrowserNavigationScaffold(
+    ElNavigationScaffold(
         isDesktop = isDesktop,
         modifier = when {
             browserUiState.folderDraft != null -> Modifier.imePadding()
             else -> Modifier
         },
         navigation = {
-            if (isDesktop) {
-                DesktopBrowserNavigation(
-                    browserUiState = browserUiState,
-                    onFolderClick = onFolderClick,
-                    navToTasksSummary = navToTasksSummary,
-                    navToRemindersSummary = navToRemindersSummary
-                )
-            } else {
-                PhoneBrowserNavigation(
-                    createItemCallbacks = createItemCallbacks,
-                    navToTasksSummary = navToTasksSummary,
-                    navToRemindersSummary = navToRemindersSummary
-                )
-            }
+            ElSectionNavigation(
+                isDesktop = isDesktop,
+                selectedSection = ElSection.Browse,
+                navToBrowse = {},
+                navToDue = navToTasksSummary,
+                navToReminders = navToRemindersSummary,
+                modifier = if (isDesktop) Modifier.testTag("browser-sidebar") else Modifier,
+                desktopFooter = {
+                    Spacer(Modifier.height(EchoListTheme.dimensions.xxl))
+                    DesktopBreadcrumbs(
+                        breadcrumbs = browserUiState.breadcrumbs,
+                        onFolderClick = onFolderClick
+                    )
+                },
+                phoneAction = { CreateItemButton(createItemCallbacks) }
+            )
         }
     ) {
         BrowserLayout(

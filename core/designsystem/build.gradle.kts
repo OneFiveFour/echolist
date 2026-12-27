@@ -10,6 +10,7 @@ kotlin.sourceSets.getByName("commonMain").dependencies {
     api(libs.compose.foundation)
     api(libs.compose.material3)
     api(libs.compose.material3.adaptive)
+    implementation(libs.compose.material3.navigationSuite)
     api(libs.compose.components.resources)
 }
 compose.resources {

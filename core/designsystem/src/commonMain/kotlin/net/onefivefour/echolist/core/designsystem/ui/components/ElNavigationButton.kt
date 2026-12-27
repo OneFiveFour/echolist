@@ -1,20 +1,6 @@
-package net.onefivefour.echolist.feature.browser.ui
+package net.onefivefour.echolist.core.designsystem.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
-import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
-import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
-import net.onefivefour.echolist.feature.browser.resources.Res
-import net.onefivefour.echolist.feature.browser.resources.browser_due
-import net.onefivefour.echolist.feature.browser.resources.browser_home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,11 +9,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
-internal fun BrowserNavButton(
+internal fun ElNavigationButton(
     label: String,
     icon: DrawableResource,
     isSelected: Boolean,
@@ -62,7 +59,7 @@ internal fun BrowserNavButton(
         .height(EchoListTheme.dimensions.buttonMinHeight)
         .clip(EchoListTheme.shapes.medium)
         .background(containerColor)
-        .clickable(onClick = onClick)
+        .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
         .testTag("nav-$label")
 
     if (isDesktop) {
@@ -91,13 +88,13 @@ internal fun BrowserNavButton(
                 Box(
                     Modifier
                         .size(EchoListTheme.dimensions.xl)
-                        .background(EchoListTheme.echoListColorScheme.taskColor, CircleShape),
+                        .background(colors.onPrimary, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = badgeCount.toString(),
                         style = EchoListTheme.typography.labelSmall,
-                        color = colors.onPrimary
+                        color = colors.primary
                     )
                 }
             }
@@ -121,34 +118,5 @@ internal fun BrowserNavButton(
                 color = contentColor
             )
         }
-    }
-}
-
-@PreviewComponentLightDark
-@Composable
-private fun BrowserNavButtonPreview() {
-    EchoListTheme(modifier = Modifier) {
-        BrowserNavButton(
-            label = "Home",
-            icon = Res.drawable.browser_home,
-            isSelected = true,
-            isDesktop = false,
-            onClick = {}
-        )
-    }
-}
-
-@PreviewComponentLightDark
-@Composable
-private fun BrowserNavButtonDesktopBadgePreview() {
-    EchoListTheme(modifier = Modifier) {
-        BrowserNavButton(
-            label = "Due",
-            icon = Res.drawable.browser_due,
-            isSelected = false,
-            isDesktop = true,
-            onClick = {},
-            badgeCount = 4
-        )
     }
 }

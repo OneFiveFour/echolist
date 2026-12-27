@@ -33,11 +33,12 @@ import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import net.onefivefour.echolist.core.designsystem.resources.Res as DesignRes
 import net.onefivefour.echolist.feature.browser.resources.Res
-import net.onefivefour.echolist.feature.browser.resources.browser_folder
+import net.onefivefour.echolist.core.designsystem.resources.ic_folder
 import net.onefivefour.echolist.feature.browser.resources.browser_note
 import net.onefivefour.echolist.feature.browser.resources.browser_plus
-import net.onefivefour.echolist.feature.browser.resources.browser_tasks
+import net.onefivefour.echolist.core.designsystem.resources.ic_tasks
 import net.onefivefour.echolist.feature.browser.resources.create_folder
 import net.onefivefour.echolist.feature.browser.resources.create_note
 import net.onefivefour.echolist.feature.browser.resources.create_task_list
@@ -69,7 +70,7 @@ internal fun CreateItemMenu(
     val entries = listOf(
         CreateMenuEntry(
             label = stringResource(Res.string.create_folder),
-            icon = Res.drawable.browser_folder,
+            icon = DesignRes.drawable.ic_folder,
             accent = colorScheme.folderColor,
             onClick = createItemCallbacks.onCreateFolder
         ),
@@ -81,7 +82,7 @@ internal fun CreateItemMenu(
         ),
         CreateMenuEntry(
             label = stringResource(Res.string.create_task_list),
-            icon = Res.drawable.browser_tasks,
+            icon = DesignRes.drawable.ic_tasks,
             accent = colorScheme.taskColor,
             onClick = createItemCallbacks.onCreateTaskList
         )

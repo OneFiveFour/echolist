@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.browser.ui
+package net.onefivefour.echolist.core.designsystem.ui.components
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -13,13 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewPhoneLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
-import net.onefivefour.echolist.feature.browser.ui.phone.PhoneBrowserNavigation
 
 @OptIn(ExperimentalMaterial3AdaptiveComponentOverrideApi::class)
 @Composable
-internal fun BrowserNavigationScaffold(
+fun ElNavigationScaffold(
     isDesktop: Boolean,
     modifier: Modifier = Modifier,
     navigation: @Composable () -> Unit,
@@ -54,33 +52,6 @@ internal fun BrowserNavigationScaffold(
             containerColor = Color.Transparent,
             contentColor = EchoListTheme.materialColors.onBackground,
             content = content
-        )
-    }
-}
-
-@PreviewPhoneLightDark
-@Composable
-private fun BrowserNavigationScaffoldPreview() {
-    EchoListTheme {
-        BrowserNavigationScaffold(
-            isDesktop = false,
-            navigation = {
-                PhoneBrowserNavigation(
-                    createItemCallbacks = CreateItemCallbacks(),
-                    navToTasksSummary = {},
-                    navToRemindersSummary = {}
-                )
-            },
-            content = {
-                FileOverview(
-                    fileEntries = browserPreviewState.fileEntries,
-                    isLoading = false,
-                    errorMessage = null,
-                    onFolderClick = {},
-                    onNoteClick = {},
-                    onTaskClick = {}
-                )
-            }
         )
     }
 }

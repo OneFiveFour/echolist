@@ -1,4 +1,8 @@
 <resources>
     <string name="due_date_recurring">Recurring</string>
     <string name="navigate_back">Navigate back</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_due">Due</string>
+    <string name="nav_remind">Remind</string>
+    <string name="nav_reminders">Reminders</string>
 </resources>

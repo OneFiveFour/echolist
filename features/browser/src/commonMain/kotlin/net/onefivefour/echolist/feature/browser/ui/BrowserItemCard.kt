@@ -18,8 +18,9 @@ import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLig
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import net.onefivefour.echolist.core.designsystem.resources.Res as DesignRes
 import net.onefivefour.echolist.feature.browser.resources.Res
-import net.onefivefour.echolist.feature.browser.resources.browser_folder
+import net.onefivefour.echolist.core.designsystem.resources.ic_folder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -157,7 +158,7 @@ private fun BrowserItemCardPreview() {
     EchoListTheme(modifier = Modifier) {
         BrowserItemCard(
             title = "Design",
-            icon = Res.drawable.browser_folder,
+            icon = DesignRes.drawable.ic_folder,
             accent = EchoListTheme.echoListColorScheme.folderColor,
             isFolder = true,
             onClick = {}
@@ -176,7 +177,7 @@ private fun BrowserItemCardDraftPreview() {
     EchoListTheme(modifier = Modifier) {
         BrowserItemCard(
             title = "Design",
-            icon = Res.drawable.browser_folder,
+            icon = DesignRes.drawable.ic_folder,
             accent = EchoListTheme.echoListColorScheme.folderColor,
             isFolder = true,
             onClick = null

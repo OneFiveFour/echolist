@@ -24,8 +24,9 @@ import androidx.compose.ui.text.input.ImeAction
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.stringResource
+import net.onefivefour.echolist.core.designsystem.resources.Res as DesignRes
 import net.onefivefour.echolist.feature.browser.resources.Res
-import net.onefivefour.echolist.feature.browser.resources.browser_folder
+import net.onefivefour.echolist.core.designsystem.resources.ic_folder
 import net.onefivefour.echolist.feature.browser.resources.folder_create_cancel
 import net.onefivefour.echolist.feature.browser.resources.folder_create_confirm
 import net.onefivefour.echolist.feature.browser.resources.folder_create_saving
@@ -132,7 +133,7 @@ internal fun FolderDraftItem(
 
     BrowserItemCard(
         title = "",
-        icon = Res.drawable.browser_folder,
+        icon = DesignRes.drawable.ic_folder,
         accent = EchoListTheme.echoListColorScheme.folderColor,
         isFolder = true,
         onClick = null,
