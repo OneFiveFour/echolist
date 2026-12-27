@@ -30,12 +30,23 @@ class RruleConversionsPropertyTest : FunSpec({
         when (variant) {
             0 -> Arb.int(0..0).map { RecurrenceRule.Off as RecurrenceRule }
             1 -> arbDaySet.map { days -> RecurrenceRule.Daily(selectedDays = days) }
-            2 -> Arb.int(1..52).map { n -> RecurrenceRule.Weekly(everyNWeeks = n) }
+            2 -> Arb.int(1..52).flatMap { weeks ->
+                arbDaySet.map { days -> RecurrenceRule.Weekly(everyNWeeks = weeks, selectedDays = days) }
+            }
             3 -> Arb.int(1..12).flatMap { n ->
                 Arb.int(1..31).map { d -> RecurrenceRule.Monthly(everyNMonths = n, dayOfMonth = d) }
             }
             else -> Arb.int(0..0).map { RecurrenceRule.Yearly as RecurrenceRule }
         }
+    }
+
+    test("weekly RRULEs preserve the week interval and emit ordered BYDAY selectors") {
+        val rule = RecurrenceRule.Weekly(
+            everyNWeeks = 2,
+            selectedDays = setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY)
+        )
+        rule.toRrule() shouldBe "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR"
+        rruleToRecurrenceRule("FREQ=WEEKLY;INTERVAL=2") shouldBe RecurrenceRule.Weekly(everyNWeeks = 2)
     }
 
     test("Property 1: RRULE round-trip — toRrule then rruleToRecurrenceRule returns original RecurrenceRule") {

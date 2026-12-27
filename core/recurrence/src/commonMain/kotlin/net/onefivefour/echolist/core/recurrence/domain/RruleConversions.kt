@@ -17,20 +17,11 @@ private val rruleToDayOfWeek = dayOfWeekToRrule.entries.associate { (k, v) -> v 
 fun RecurrenceRule.toRrule(): String = when (this) {
     is RecurrenceRule.Off -> ""
 
-    is RecurrenceRule.Daily -> {
-        if (selectedDays.isEmpty()) {
-            "FREQ=DAILY"
-        } else {
-            val byDay = selectedDays
-                .sortedBy { it.ordinal }
-                .joinToString(",") { dayOfWeekToRrule.getValue(it) }
-            "FREQ=DAILY;BYDAY=$byDay"
-        }
-    }
+    is RecurrenceRule.Daily -> "FREQ=DAILY" + selectedDays.toByDay()
 
     is RecurrenceRule.Weekly -> {
         require(everyNWeeks >= 1)
-        "FREQ=WEEKLY;INTERVAL=$everyNWeeks"
+        "FREQ=WEEKLY;INTERVAL=$everyNWeeks" + selectedDays.toByDay()
     }
 
     is RecurrenceRule.Monthly -> {
@@ -52,21 +43,11 @@ fun rruleToRecurrenceRule(rrule: String): RecurrenceRule {
         }
 
         when (parts["FREQ"]) {
-            "DAILY" -> {
-                val byDay = parts["BYDAY"]
-                if (byDay.isNullOrBlank()) {
-                    RecurrenceRule.Daily()
-                } else {
-                    val days = byDay.split(",")
-                        .mapNotNull { rruleToDayOfWeek[it.trim()] }
-                        .toSet()
-                    RecurrenceRule.Daily(selectedDays = days)
-                }
-            }
+            "DAILY" -> RecurrenceRule.Daily(selectedDays = parts["BYDAY"].toWeekdays())
 
             "WEEKLY" -> {
                 val interval = parts["INTERVAL"]?.toIntOrNull() ?: 1
-                RecurrenceRule.Weekly(everyNWeeks = interval)
+                RecurrenceRule.Weekly(everyNWeeks = interval, selectedDays = parts["BYDAY"].toWeekdays())
             }
 
             "MONTHLY" -> {
@@ -81,3 +62,13 @@ fun rruleToRecurrenceRule(rrule: String): RecurrenceRule {
         }
     }.getOrElse { RecurrenceRule.Off }
 }
+
+private fun Set<DayOfWeek>.toByDay(): String {
+    if (isEmpty()) return ""
+    return sortedBy { it.ordinal }.joinToString(separator = ",", prefix = ";BYDAY=") {
+        dayOfWeekToRrule.getValue(it)
+    }
+}
+
+private fun String?.toWeekdays(): Set<DayOfWeek> =
+    orEmpty().split(",").mapNotNull { rruleToDayOfWeek[it.trim()] }.toSet()

@@ -11,7 +11,8 @@ sealed interface RecurrenceRule {
     ) : RecurrenceRule
 
     data class Weekly(
-        val everyNWeeks: Int = 1
+        val everyNWeeks: Int = 1,
+        val selectedDays: Set<DayOfWeek> = emptySet()
     ) : RecurrenceRule
 
     data class Monthly(
