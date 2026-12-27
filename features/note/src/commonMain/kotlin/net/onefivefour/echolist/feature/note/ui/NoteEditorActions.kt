@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_delete
@@ -92,13 +93,7 @@ internal fun NoteEditorActions(
             Row(horizontalArrangement = Arrangement.spacedBy(dimensions.s), content = actions)
         }
     } else {
-        Surface(
-            modifier = modifier,
-            color = EchoListTheme.materialColors.surface,
-            shape = EchoListTheme.shapes.extraLarge,
-            border = BorderStroke(dimensions.borderWidth, EchoListTheme.materialColors.outlineVariant),
-            shadowElevation = dimensions.m
-        ) {
+        ElCard(modifier = modifier, shadowElevation = dimensions.m) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(dimensions.xs),
                 horizontalArrangement = Arrangement.spacedBy(dimensions.xs),

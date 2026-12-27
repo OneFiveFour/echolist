@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSectionNavigation
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 
@@ -88,7 +88,7 @@ internal fun EditTaskListScreen(
                     bottom = if (isDesktop) dimensions.xl else dimensions.m
                 )
             )
-            HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+            ElHorizontalDivider()
 
             Box(Modifier.weight(1f)) {
                 Column(

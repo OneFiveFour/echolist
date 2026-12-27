@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
+import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -117,18 +118,15 @@ internal fun BrowserItemCard(
                 },
                 horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m)
             ) {
-                Box(
-                    Modifier
-                        .size(dimensions.iconMedium)
-                        .clip(EchoListTheme.shapes.medium)
-                        .background(accent.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
+                ElIconContainer(
+                    accentColor = accent,
+                    modifier = Modifier.size(dimensions.iconMedium).clip(EchoListTheme.shapes.medium),
+                    backgroundAlpha = 0.12f
                 ) {
                     Icon(
                         painter = painterResource(resource = icon),
                         contentDescription = null,
-                        modifier = Modifier.size(dimensions.xl),
-                        tint = accent
+                        modifier = Modifier.size(dimensions.xl)
                     )
                 }
 

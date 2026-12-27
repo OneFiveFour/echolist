@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.feature.note.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -10,13 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.painterResource
 
@@ -39,13 +38,7 @@ internal fun MarkdownToolbar(
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
-    Surface(
-        modifier = modifier,
-        shape = EchoListTheme.shapes.extraLarge,
-        color = colors.surface,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant),
-        shadowElevation = dimensions.m
-    ) {
+    ElCard(modifier = modifier, shadowElevation = dimensions.m) {
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(dimensions.xs),
             verticalAlignment = Alignment.CenterVertically

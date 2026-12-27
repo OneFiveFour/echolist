@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.feature.note.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -8,10 +7,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_delete
@@ -30,15 +29,8 @@ internal fun NotePreviewActions(
     modifier: Modifier = Modifier
 ) {
     val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val canInteract = !uiState.isLoading && !uiState.isSaving
-    Surface(
-        modifier = modifier,
-        color = colors.surface,
-        shape = EchoListTheme.shapes.extraLarge,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant),
-        shadowElevation = dimensions.m
-    ) {
+    ElCard(modifier = modifier, shadowElevation = dimensions.m) {
         Row(
             modifier = Modifier.padding(dimensions.xs),
             horizontalArrangement = Arrangement.spacedBy(dimensions.xs),

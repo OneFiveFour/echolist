@@ -1,7 +1,5 @@
 package net.onefivefour.echolist.feature.tasklist.ui
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,7 +18,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +26,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
+import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasklist.resources.Res
 import net.onefivefour.echolist.feature.tasklist.resources.editor_add_task
@@ -55,12 +54,10 @@ internal fun AddTaskBar(
         draft.clearText()
     }
 
-    Surface(
+    ElCard(
         modifier = modifier.fillMaxWidth(),
-        shape = EchoListTheme.shapes.extraLarge,
-        color = colors.surface,
-        border = BorderStroke(dimensions.borderWidth, taskColor.copy(alpha = 0.6f)),
-        shadowElevation = dimensions.m
+        shadowElevation = dimensions.m,
+        borderColor = taskColor.copy(alpha = 0.6f)
     ) {
         Row(
             modifier = Modifier.padding(
@@ -72,12 +69,11 @@ internal fun AddTaskBar(
             horizontalArrangement = Arrangement.spacedBy(dimensions.l),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
+            ElIconContainer(
+                accentColor = taskColor,
                 modifier = Modifier.size(dimensions.iconSmall)
-                    .background(taskColor.copy(alpha = 0.13f), EchoListTheme.shapes.medium),
-                contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Add, contentDescription = null, tint = taskColor)
+                Icon(Icons.Default.Add, contentDescription = null)
             }
             BasicTextField(
                 state = draft,

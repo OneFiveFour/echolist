@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.preview_empty
@@ -55,11 +55,7 @@ internal fun NotePreviewArticle(
             )
         }
         item(key = "note-divider") {
-            HorizontalDivider(
-                modifier = contentWidth.padding(vertical = dimensions.s),
-                thickness = dimensions.borderWidth,
-                color = EchoListTheme.materialColors.outlineVariant
-            )
+            ElHorizontalDivider(modifier = contentWidth.padding(vertical = dimensions.s))
         }
 
         if (document.isEmpty()) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_editing
@@ -143,7 +143,6 @@ internal fun EditNoteScreen(
 
 @Composable
 private fun NoteEditorHeader(isDesktop: Boolean) {
-    val colors = EchoListTheme.materialColors
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val dimensions = EchoListTheme.dimensions
     Row(
@@ -166,5 +165,5 @@ private fun NoteEditorHeader(isDesktop: Boolean) {
             color = noteColor
         )
     }
-    HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+    ElHorizontalDivider()
 }

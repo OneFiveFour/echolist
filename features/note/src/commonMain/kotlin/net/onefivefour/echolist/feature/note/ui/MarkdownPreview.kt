@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.feature.note.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,9 +15,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,6 +41,8 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.em
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.format_check_box_checked
@@ -81,11 +80,7 @@ internal fun MarkdownBlockPreview(
 
         is MarkdownBlock.Quote -> MarkdownQuote(block, isDesktop, modifier)
 
-        MarkdownBlock.Divider -> HorizontalDivider(
-            modifier = modifier.padding(vertical = dimensions.s),
-            thickness = dimensions.borderWidth,
-            color = EchoListTheme.materialColors.outlineVariant
-        )
+        MarkdownBlock.Divider -> ElHorizontalDivider(modifier = modifier.padding(vertical = dimensions.s))
     }
 }
 
@@ -94,12 +89,7 @@ private fun MarkdownChecklist(items: List<ChecklistItem>, modifier: Modifier = M
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = EchoListTheme.shapes.extraLarge,
-        color = colors.surface,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
-    ) {
+    ElCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(horizontal = dimensions.l, vertical = dimensions.xl),
             verticalArrangement = Arrangement.spacedBy(dimensions.l)

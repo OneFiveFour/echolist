@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.preview_note
@@ -55,7 +56,7 @@ internal fun NotePreviewHeader(isDesktop: Boolean) {
             )
         }
         Box {
-            HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+            ElHorizontalDivider()
             if (!isDesktop) {
                 Box(
                     modifier = Modifier.padding(start = horizontalPadding)
@@ -89,16 +90,14 @@ internal fun NotePreviewHeading(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(dimensions.xl)) {
-            Box(
+            ElIconContainer(
+                accentColor = noteColor,
                 modifier = Modifier.size(if (isDesktop) dimensions.iconMedium else dimensions.iconSmall)
-                    .background(noteColor.copy(alpha = 0.13f), EchoListTheme.shapes.medium),
-                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Description,
                     contentDescription = null,
-                    modifier = Modifier.size(dimensions.l + dimensions.xxs),
-                    tint = noteColor
+                    modifier = Modifier.size(dimensions.l + dimensions.xxs)
                 )
             }
             Text(

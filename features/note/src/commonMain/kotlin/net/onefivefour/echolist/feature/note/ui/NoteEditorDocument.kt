@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.feature.note.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,9 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,6 +20,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import net.onefivefour.echolist.core.designsystem.ui.components.EditTitle
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_character_count
@@ -41,20 +41,14 @@ internal fun NoteEditorDocument(
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
-    Surface(
-        modifier = modifier,
-        color = colors.surface,
-        shape = EchoListTheme.shapes.extraLarge,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant),
-        shadowElevation = dimensions.s
-    ) {
+    ElCard(modifier = modifier, shadowElevation = dimensions.s) {
         Column {
             Box(
                 Modifier.fillMaxWidth().height(dimensions.xxs)
                     .background(colors.outlineVariant)
             )
             NoteEditorDocumentHeader(uiState, isDesktop, contentFocusRequester)
-            HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+            ElHorizontalDivider()
 
             EditNoteTextField(
                 textFieldState = uiState.contentState,
@@ -89,16 +83,14 @@ private fun NoteEditorDocumentHeader(
         horizontalArrangement = Arrangement.spacedBy(dimensions.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
+        ElIconContainer(
+            accentColor = noteColor,
             modifier = Modifier.size(if (isDesktop) dimensions.iconMedium + dimensions.xxs else dimensions.iconSmall)
-                .background(noteColor.copy(alpha = 0.13f), EchoListTheme.shapes.medium),
-            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Outlined.Description,
                 contentDescription = null,
-                modifier = Modifier.size(dimensions.l + dimensions.xxs),
-                tint = noteColor
+                modifier = Modifier.size(dimensions.l + dimensions.xxs)
             )
         }
 

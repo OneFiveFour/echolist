@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.feature.reminderssummary.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,9 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -37,6 +34,9 @@ import net.onefivefour.echolist.core.designsystem.resources.ic_tasks
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagForDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgency
 import net.onefivefour.echolist.core.designsystem.ui.components.ElPill
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.model.UpcomingMainTask
 import net.onefivefour.echolist.feature.reminderssummary.resources.Res
@@ -57,7 +57,7 @@ internal fun ReminderCounts(enabledCount: Int, mutedCount: Int, isDesktop: Boole
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
-    ReminderCard {
+    ElCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = dimensions.buttonMinHeight + dimensions.xl + dimensions.xxs)
@@ -110,14 +110,11 @@ internal fun ReminderGroup(
 
     Column(verticalArrangement = Arrangement.spacedBy(dimensions.m)) {
         ReminderGroupHeading(task = tasks.first(), taskCount = tasks.size, isDesktop = isDesktop)
-        ReminderCard {
+        ElCard(modifier = Modifier.fillMaxWidth()) {
             Column {
                 tasks.forEachIndexed { index, task ->
                     if (index > 0) {
-                        HorizontalDivider(
-                            thickness = dimensions.borderWidth,
-                            color = EchoListTheme.materialColors.outlineVariant
-                        )
+                        ElHorizontalDivider()
                     }
                     ReminderTaskRow(
                         task = task,
@@ -300,29 +297,14 @@ private fun ReminderTaskRow(
 @Composable
 private fun ReminderIcon(icon: DrawableResource, modifier: Modifier = Modifier) {
     val taskColor = EchoListTheme.echoListColorScheme.taskColor
-    Box(
-        modifier = modifier.background(taskColor.copy(alpha = 0.13f), EchoListTheme.shapes.medium),
-        contentAlignment = Alignment.Center
+    ElIconContainer(
+        accentColor = taskColor,
+        modifier = modifier
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
-            modifier = Modifier.size(EchoListTheme.dimensions.xl),
-            tint = taskColor
+            modifier = Modifier.size(EchoListTheme.dimensions.xl)
         )
     }
-}
-
-@Composable
-private fun ReminderCard(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = EchoListTheme.shapes.extraLarge,
-        color = EchoListTheme.materialColors.surface,
-        border = BorderStroke(
-            EchoListTheme.dimensions.borderWidth,
-            EchoListTheme.materialColors.outlineVariant
-        ),
-        content = content
-    )
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import kotlinx.datetime.DayOfWeek
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
 import net.onefivefour.echolist.core.designsystem.ui.components.ElPill
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_applies_on_return
@@ -94,7 +94,7 @@ internal fun MainTaskSettingsScreen(
                         bottom = if (isDesktop) dimensions.xl else dimensions.m
                     )
                 )
-                HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+                ElHorizontalDivider()
                 if (readyState == null) {
                     CircularProgressIndicator(modifier = Modifier.padding(sidePadding), color = colors.primary)
                 } else {

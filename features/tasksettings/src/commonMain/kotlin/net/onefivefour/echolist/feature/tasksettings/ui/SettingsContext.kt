@@ -1,9 +1,7 @@
 package net.onefivefour.echolist.feature.tasksettings.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +24,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import net.onefivefour.echolist.core.designsystem.resources.Res as SharedRes
 import net.onefivefour.echolist.core.designsystem.resources.ic_tasks
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSidebar
+import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_due
@@ -78,16 +77,15 @@ internal fun SettingsSidebar(
                     horizontalArrangement = Arrangement.spacedBy(dimensions.s),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier.size(dimensions.iconSmall)
-                            .background(taskColor.copy(alpha = 0.13f), EchoListTheme.shapes.small),
-                        contentAlignment = Alignment.Center
+                    ElIconContainer(
+                        accentColor = taskColor,
+                        modifier = Modifier.size(dimensions.iconSmall),
+                        shape = EchoListTheme.shapes.small
                     ) {
                         Icon(
                             painter = painterResource(SharedRes.drawable.ic_tasks),
                             contentDescription = null,
-                            modifier = Modifier.size(dimensions.l),
-                            tint = taskColor
+                            modifier = Modifier.size(dimensions.l)
                         )
                     }
                     Column {
@@ -149,18 +147,17 @@ private fun ScheduleStatus(icon: ImageVector, label: String, value: String) {
             Text(value, style = EchoListTheme.typography.labelMedium, color = colors.onSurface)
         }
     }
-    HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+    ElHorizontalDivider()
 }
 
 @Composable
 internal fun ScheduleIcon(icon: ImageVector) {
     val dimensions = EchoListTheme.dimensions
     val taskColor = EchoListTheme.echoListColorScheme.taskColor
-    Box(
+    ElIconContainer(
+        accentColor = taskColor,
         modifier = Modifier.size(dimensions.iconMedium + dimensions.xs)
-            .background(taskColor.copy(alpha = 0.13f), EchoListTheme.shapes.medium),
-        contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(dimensions.xl), tint = taskColor)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(dimensions.xl))
     }
 }

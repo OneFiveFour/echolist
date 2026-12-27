@@ -1,6 +1,5 @@
 package net.onefivefour.echolist.feature.tasklist.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagForDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgency
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
 import net.onefivefour.echolist.core.tasks.domain.model.DueDateUrgency
@@ -70,12 +69,7 @@ internal fun MainTaskCard(
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = EchoListTheme.shapes.extraLarge,
-        color = colors.surface,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
-    ) {
+    ElCard(modifier = Modifier.fillMaxWidth()) {
         Box {
             if (!mainTask.isDone) {
                 val accent = when (urgency) {
