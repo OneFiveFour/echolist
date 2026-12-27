@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewPhoneLightDark
+import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.browser.domain.model.FileEntry
 import net.onefivefour.echolist.feature.browser.domain.model.FileMetadata
@@ -12,6 +13,7 @@ import net.onefivefour.echolist.feature.browser.domain.model.ItemType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -100,7 +102,7 @@ internal fun FileOverview(
                 key = "loading",
                 span = { GridItemSpan(maxLineSpan) }
             ) {
-                LoadingIndicator()
+                ElLoadingIndicator(modifier = Modifier.fillMaxWidth().padding(EchoListTheme.dimensions.l))
             }
 
             hasError -> item(

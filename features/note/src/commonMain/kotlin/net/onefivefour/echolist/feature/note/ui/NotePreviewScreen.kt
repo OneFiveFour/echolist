@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
+import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_title_placeholder
@@ -39,7 +40,7 @@ internal fun NotePreviewScreen(
     Column(modifier.fillMaxSize()) {
         if (uiState.isLoading) {
             NotePreviewHeader(isDesktop)
-            Box(Modifier.weight(1f)) { EditNoteLoading() }
+            ElLoadingIndicator(modifier = Modifier.fillMaxWidth().weight(1f))
         } else {
             NotePreviewArticle(
                 title = title,

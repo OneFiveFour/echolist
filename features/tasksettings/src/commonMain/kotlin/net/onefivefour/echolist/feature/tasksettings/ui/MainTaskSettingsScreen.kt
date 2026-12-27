@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
 import net.onefivefour.echolist.core.designsystem.ui.components.ElPill
 import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_applies_on_return
@@ -56,7 +56,6 @@ internal fun MainTaskSettingsScreen(
     val isDesktop = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val hasSideBySideCards = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
     val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val sidePadding = when {
         hasSideBySideCards -> dimensions.xxxl + dimensions.xxl
         isDesktop -> dimensions.xxl
@@ -96,7 +95,7 @@ internal fun MainTaskSettingsScreen(
                 )
                 ElHorizontalDivider()
                 if (readyState == null) {
-                    CircularProgressIndicator(modifier = Modifier.padding(sidePadding), color = colors.primary)
+                    ElLoadingIndicator(modifier = Modifier.padding(sidePadding))
                 } else {
                     Column(
                         modifier = Modifier.fillMaxWidth().weight(1f)

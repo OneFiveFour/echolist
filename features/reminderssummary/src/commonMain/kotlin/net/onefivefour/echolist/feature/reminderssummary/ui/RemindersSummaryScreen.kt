@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaf
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSectionNavigation
 import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.reminderssummary.resources.Res
 import net.onefivefour.echolist.feature.reminderssummary.resources.reminders_summary_empty
@@ -97,7 +97,7 @@ internal fun RemindersSummaryScreen(
                     }
                     when {
                         remindersUiState.isLoading -> item {
-                            CircularProgressIndicator(color = EchoListTheme.materialColors.primary)
+                            ElLoadingIndicator()
                         }
 
                         groups.isNotEmpty() -> {

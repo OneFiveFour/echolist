@@ -19,6 +19,7 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaf
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSectionNavigation
 import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
+import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 
@@ -114,7 +115,7 @@ internal fun EditTaskListScreen(
                         )
                     }
                     when {
-                        uiState.isLoading -> TaskListLoading()
+                        uiState.isLoading -> ElLoadingIndicator(modifier = Modifier.fillMaxSize())
                         uiState.uiMainTasks.isEmpty() -> EmptyTaskList()
                         else -> TaskList(
                             focusedMainTaskId = controller.focusedMainTaskId,

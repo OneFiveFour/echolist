@@ -8,11 +8,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.taskssummary.resources.Res
 import net.onefivefour.echolist.feature.taskssummary.resources.tasks_summary_empty
@@ -25,9 +25,7 @@ internal fun TasksSummaryOverview(
     modifier: Modifier = Modifier
 ) {
     when {
-        uiState.isLoading -> Box(modifier, contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = EchoListTheme.materialColors.primary)
-        }
+        uiState.isLoading -> ElLoadingIndicator(modifier)
         uiState.error != null -> Text(
             text = uiState.error, modifier = modifier.padding(EchoListTheme.dimensions.l),
             color = EchoListTheme.materialColors.error
