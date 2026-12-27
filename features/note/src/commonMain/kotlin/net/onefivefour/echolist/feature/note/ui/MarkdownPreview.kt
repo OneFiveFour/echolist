@@ -224,11 +224,3 @@ private fun AnnotatedString.Builder.appendInlines(
         }
     }
 }
-
-@Composable
-internal fun MarkdownPreview(document: String, modifier: Modifier = Modifier) {
-    val blocks = androidx.compose.runtime.remember(document) { MarkdownSubsetParser.parse(document) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m)) {
-        blocks.forEach { MarkdownBlockPreview(it, isDesktop = false) }
-    }
-}

@@ -171,17 +171,18 @@ private fun NoteModeTab(
     }
 }
 
-private enum class NoteActionTone { Neutral, Destructive, Filled }
+internal enum class NoteActionTone { Neutral, Destructive, Filled }
 
 @Composable
-private fun NoteActionButton(
+internal fun NoteActionButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
     isEnabled: Boolean,
     isDesktop: Boolean,
     tone: NoteActionTone,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasBorder: Boolean = isDesktop && tone == NoteActionTone.Destructive
 ) {
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
@@ -204,7 +205,7 @@ private fun NoteActionButton(
         color = containerColor,
         contentColor = contentColor,
         shape = EchoListTheme.shapes.large,
-        border = if (isDesktop && tone == NoteActionTone.Destructive) {
+        border = if (hasBorder) {
             BorderStroke(dimensions.borderWidth, colors.outlineVariant)
         } else {
             null

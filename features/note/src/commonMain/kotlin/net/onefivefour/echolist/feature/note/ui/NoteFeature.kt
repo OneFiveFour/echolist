@@ -1,5 +1,6 @@
 package net.onefivefour.echolist.feature.note.ui
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,24 +28,28 @@ fun NoteFeature(parentDir: String, noteId: String?, onBack: () -> Unit) {
         viewModel.navigateBack.collect { onBack() }
     }
 
+    val notePreviewScrollState = rememberLazyListState()
+    val titleRequiredMessage = stringResource(Res.string.editor_title_required)
     val saveFailedMessage = stringResource(Res.string.editor_save_failed)
+    val onBackClick = { viewModel.onBackFromEditor(titleRequiredMessage, saveFailedMessage) }
+
     if (uiState.isPreview || uiState.isLoading) {
         NotePreviewScreen(
             uiState = uiState,
-            onPreviewToggle = viewModel::onPreviewToggle,
+            scrollState = notePreviewScrollState,
             onBeginEdit = viewModel::onBeginEdit,
             onSaveClick = { viewModel.onSaveClick(saveFailedMessage) },
-            onDeleteClick = viewModel::onDeleteClick
+            onDeleteClick = viewModel::onDeleteClick,
+            onBack = onBackClick
         )
     } else {
-        val titleRequiredMessage = stringResource(Res.string.editor_title_required)
         EditNoteScreen(
             uiState = uiState,
             onPreviewToggle = viewModel::onPreviewToggle,
             onToolbarAction = viewModel::onToolbarAction,
             onSaveClick = { viewModel.onSaveClick(saveFailedMessage) },
             onDeleteClick = viewModel::onDeleteClick,
-            onBack = { viewModel.onBackFromEditor(titleRequiredMessage, saveFailedMessage) }
+            onBack = onBackClick
         )
     }
 }
