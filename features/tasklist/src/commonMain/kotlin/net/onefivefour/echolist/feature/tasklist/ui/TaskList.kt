@@ -8,8 +8,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Time to wait for the keyboard open animation and subsequent layout
@@ -21,8 +27,8 @@ private const val KEYBOARD_SETTLE_DELAY_MS = 400L
 internal fun TaskList(
     mainTasks: List<UiMainTask>,
     focusedMainTaskId: String?,
-    isAutoDelete: Boolean,
-    onRemoveMainTask: (Int) -> Unit,
+    isDesktop: Boolean,
+    contentPadding: PaddingValues,
     onMainTaskCheckedChange: (Int, Boolean) -> Unit,
     onAddSubTask: (String) -> Unit,
     onSubTaskCheckedChange: (Int, Int, Boolean) -> Unit,
@@ -37,6 +43,12 @@ internal fun TaskList(
     val mainTaskToFocus = focusTarget as? FocusTarget.MainTask
     val subTaskToFocus = focusTarget as? FocusTarget.SubTask
     val listState = rememberLazyListState()
+    val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault())) {
+        while (true) {
+            value = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            delay(1.minutes)
+        }
+    }
 
     // Phase 1: Scroll the target item into the visible area so that its
     // composable is created by LazyColumn. Off-screen items are not composed,
@@ -71,14 +83,14 @@ internal fun TaskList(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
-        contentPadding = PaddingValues(bottom = EchoListTheme.dimensions.s)
+        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
+        contentPadding = contentPadding
     ) {
         itemsIndexed(mainTasks, key = { _, mainTask -> mainTask.id }) { mainTaskIndex, mainTask ->
             MainTaskCard(
                 mainTask = mainTask,
-                isAutoDelete = isAutoDelete,
-                onRemoveMainTask = { onRemoveMainTask(mainTaskIndex) },
+                today = today,
+                isDesktop = isDesktop,
                 onMainTaskCheckedChange = { isChecked ->
                     onMainTaskCheckedChange(mainTaskIndex, isChecked)
                 },

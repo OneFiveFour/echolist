@@ -85,6 +85,9 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                 TaskListFeature(
                     parentDir = route.parentDir,
                     taskListId = route.taskListId,
+                    navToBrowse = { backStack.navigateToBrowserFolder(route.parentDir) },
+                    navToDue = { backStack.add(TasksSummaryRoute(route.parentDir)) },
+                    navToReminders = { backStack.add(RemindersSummaryRoute) },
                     settingsResults = mainTaskSettingsResults.receiveFor(route.taskListScreenId),
                     navToMainTaskSettings = { taskListId, initial ->
                         backStack.add(

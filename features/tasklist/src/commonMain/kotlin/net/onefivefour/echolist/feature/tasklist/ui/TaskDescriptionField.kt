@@ -13,7 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.ImeAction
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewComponentLightDark
@@ -27,7 +29,9 @@ internal fun TaskDescriptionField(
     onKeyboardAction: (() -> Unit)? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
     onFocusLost: (() -> Unit)? = null,
-    focusRequester: FocusRequester? = null
+    focusRequester: FocusRequester? = null,
+    textStyle: TextStyle = EchoListTheme.typography.bodyLarge,
+    textColor: Color = EchoListTheme.materialColors.onSurface
 ) {
     var hasFocus by remember(state) { mutableStateOf(false) }
 
@@ -42,8 +46,8 @@ internal fun TaskDescriptionField(
                 onFocusChanged?.invoke(focusState.isFocused)
                 hasFocus = focusState.isFocused
             },
-        textStyle = EchoListTheme.typography.bodyLarge.copy(
-            color = EchoListTheme.materialColors.onSurface,
+        textStyle = textStyle.copy(
+            color = if (isDone) EchoListTheme.materialColors.onSurfaceVariant else textColor,
             textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None
         ),
         cursorBrush = SolidColor(EchoListTheme.materialColors.primary),

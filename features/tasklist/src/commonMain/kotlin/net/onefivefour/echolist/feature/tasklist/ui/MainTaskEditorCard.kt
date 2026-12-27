@@ -1,57 +1,47 @@
 package net.onefivefour.echolist.feature.tasklist.ui
 
-import net.onefivefour.echolist.core.designsystem.resources.Res as SharedRes
-
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.tooling.preview.Preview
-import net.onefivefour.echolist.core.designsystem.resources.ic_delete
-import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
-import net.onefivefour.echolist.core.tasks.domain.model.DueDateUrgency
-import net.onefivefour.echolist.core.tasks.domain.model.MainTask
-import net.onefivefour.echolist.core.tasks.domain.model.SubTask
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagForDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgency
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
-import org.jetbrains.compose.resources.painterResource
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
+import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
+import net.onefivefour.echolist.core.tasks.domain.model.DueDateUrgency
+import net.onefivefour.echolist.feature.tasklist.resources.Res
+import net.onefivefour.echolist.feature.tasklist.resources.editor_add_first_subtask
+import net.onefivefour.echolist.feature.tasklist.resources.editor_complete_task
+import net.onefivefour.echolist.feature.tasklist.resources.editor_task_settings
+import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MainTaskCard(
     mainTask: UiMainTask,
-    isAutoDelete: Boolean,
-    onRemoveMainTask: () -> Unit,
+    today: LocalDate,
+    isDesktop: Boolean,
     onMainTaskCheckedChange: (Boolean) -> Unit,
     onMainTaskKeyboardAction: (String) -> Unit,
     onSubTaskCheckedChange: (Int, Boolean) -> Unit,
@@ -67,6 +57,11 @@ internal fun MainTaskCard(
     onSubTaskKeyboardAction: (String) -> Unit
 ) {
     val mainTaskFocusRequester = remember(mainTask.id) { FocusRequester() }
+    val rawDueDate = mainTask.dueDateState.text.toString()
+    val dueDate = remember(rawDueDate) { runCatching { LocalDate.parse(rawDueDate.trim()) }.getOrNull() }
+    val urgency = dueDate?.let { DueDateUrgencyCalculator.computeUrgency(it, today) }
+    val dimensions = EchoListTheme.dimensions
+    val colors = EchoListTheme.materialColors
 
     LaunchedEffect(shouldFocusMainTask) {
         if (shouldFocusMainTask) {
@@ -76,119 +71,109 @@ internal fun MainTaskCard(
     }
 
     Surface(
-        shape = EchoListTheme.shapes.medium,
-        color = EchoListTheme.materialColors.surface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = EchoListTheme.dimensions.borderWidth,
-                color = EchoListTheme.materialColors.surfaceVariant,
-                shape = EchoListTheme.shapes.medium
-            )
+        modifier = Modifier.fillMaxWidth(),
+        shape = EchoListTheme.shapes.extraLarge,
+        color = colors.surface,
+        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
     ) {
-        Column(
-            modifier = Modifier.padding(EchoListTheme.dimensions.s)
-        ) {
-            Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)
-            ) {
-                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides EchoListTheme.dimensions.xl) {
-                    Checkbox(
-                        checked = mainTask.isDone,
-                        onCheckedChange = onMainTaskCheckedChange
-                    )
+        Box {
+            if (!mainTask.isDone) {
+                val accent = when (urgency) {
+                    DueDateUrgency.Warning -> EchoListTheme.echoListColorScheme.warning
+                    DueDateUrgency.Overdue -> colors.error
+                    else -> null
                 }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    TaskDescriptionField(
-                        state = mainTask.descriptionState,
-                        isDone = mainTask.isDone,
-                        onKeyboardAction = { onMainTaskKeyboardAction(mainTask.id) },
-                        onFocusChanged = onMainTaskDescriptionFocusChanged,
-                        onFocusLost = onFieldFocusLost,
-                        focusRequester = mainTaskFocusRequester
-                    )
-
-                    val dueDate = remember(mainTask.dueDateState.text.toString()) {
-                        runCatching { LocalDate.parse(mainTask.dueDateState.text.toString().trim()) }
-                            .getOrNull()
-                    }
-
-                    if (dueDate != null) {
-                        val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault())) {
-                            while (true) {
-                                value = Clock.System.todayIn(TimeZone.currentSystemDefault())
-                                delay(1.minutes)
-                            }
-                        }
-                        DueDateTagForDate(
-                            dueDate = dueDate,
-                            today = today,
-                            urgency = DueDateUrgencyCalculator.computeUrgency(dueDate, today).toTagUrgency(),
-                            isRecurring = mainTask.recurrenceState.text.isNotEmpty(),
-                            onClick = onNavigateToSettings
-                        )
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.DateRange,
-                        contentDescription = "Set due date",
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .clickable { onNavigateToSettings() }
-                            .padding(
-                                horizontal = EchoListTheme.dimensions.m,
-                                vertical = EchoListTheme.dimensions.m
-                            )
-                    )
-
-                    if (!isAutoDelete) {
-                        Icon(
-                            painter = painterResource(SharedRes.drawable.ic_delete),
-                            contentDescription = "Delete main task",
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .clickable { onRemoveMainTask() }
-                                .padding(
-                                    horizontal = EchoListTheme.dimensions.m,
-                                    vertical = EchoListTheme.dimensions.m
-                                )
+                if (accent != null) {
+                    Box(Modifier.matchParentSize()) {
+                        Box(
+                            Modifier.align(Alignment.CenterStart)
+                                .fillMaxHeight()
+                                .width(dimensions.xs)
+                                .background(accent)
                         )
                     }
                 }
             }
-
-            if (mainTask.subTasks.isNotEmpty()) {
-                Column {
-                    mainTask.subTasks.forEachIndexed { subTaskIndex, subTask ->
-                        SubTaskRow(
-                            subTask = subTask,
-                            shouldRequestFocus = focusedSubTaskId == subTask.id,
-                            onFocusHandled = onSubTaskFocusHandled,
-                            onKeyboardAction = onSubTaskKeyboardAction,
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = if (isDesktop) dimensions.m else dimensions.s,
+                    vertical = dimensions.m
+                )
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(if (isDesktop) dimensions.s else dimensions.xs)
+                ) {
+                    TaskCompletionCheckbox(
+                        isChecked = mainTask.isDone,
+                        onCheckedChange = onMainTaskCheckedChange,
+                        label = stringResource(
+                            Res.string.editor_complete_task,
+                            mainTask.descriptionState.text.toString()
+                        ),
+                        isSubTask = false
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+                    ) {
+                        TaskDescriptionField(
+                            state = mainTask.descriptionState,
+                            isDone = mainTask.isDone,
+                            textStyle = EchoListTheme.typography.titleSmall,
+                            onKeyboardAction = { onMainTaskKeyboardAction(mainTask.id) },
+                            onFocusChanged = onMainTaskDescriptionFocusChanged,
                             onFocusLost = onFieldFocusLost,
-                            onCheckedChange = { isChecked ->
-                                onSubTaskCheckedChange(subTaskIndex, isChecked)
-                            }
+                            focusRequester = mainTaskFocusRequester
+                        )
+                        if (dueDate != null && urgency != null) {
+                            DueDateTagForDate(
+                                dueDate = dueDate,
+                                today = today,
+                                urgency = urgency.toTagUrgency(),
+                                isRecurring = mainTask.recurrenceState.text.isNotEmpty(),
+                                onClick = onNavigateToSettings
+                            )
+                        }
+                    }
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(
+                            imageVector = Icons.Outlined.Tune,
+                            contentDescription = stringResource(Res.string.editor_task_settings),
+                            modifier = Modifier.size(dimensions.l),
+                            tint = colors.onSurfaceVariant
                         )
                     }
                 }
-            } else if (showAddFirstSubTask) {
-                TextButton(onClick = onAddFirstSubTask) {
-                    Text(
-                        text = "Add first subtask",
-                        style = EchoListTheme.typography.labelMedium,
-                        color = EchoListTheme.materialColors.primary
-                    )
+
+                if (mainTask.subTasks.isNotEmpty()) {
+                    Column(
+                        Modifier.padding(
+                            start = if (isDesktop) dimensions.xl else dimensions.l,
+                            top = dimensions.m
+                        )
+                    ) {
+                        mainTask.subTasks.forEachIndexed { index, subTask ->
+                            key(subTask.id) {
+                                SubTaskRow(
+                                    subTask = subTask,
+                                    shouldRequestFocus = focusedSubTaskId == subTask.id,
+                                    onFocusHandled = onSubTaskFocusHandled,
+                                    onKeyboardAction = onSubTaskKeyboardAction,
+                                    onFocusLost = onFieldFocusLost,
+                                    onCheckedChange = { onSubTaskCheckedChange(index, it) }
+                                )
+                            }
+                        }
+                    }
+                } else if (showAddFirstSubTask) {
+                    TextButton(onClick = onAddFirstSubTask) {
+                        Text(
+                            text = stringResource(Res.string.editor_add_first_subtask),
+                            style = EchoListTheme.typography.labelMedium,
+                            color = colors.primary
+                        )
+                    }
                 }
             }
         }
@@ -199,100 +184,4 @@ private fun DueDateUrgency.toTagUrgency(): DueDateTagUrgency = when (this) {
     DueDateUrgency.Normal -> DueDateTagUrgency.Normal
     DueDateUrgency.Warning -> DueDateTagUrgency.Warning
     DueDateUrgency.Overdue -> DueDateTagUrgency.Overdue
-}
-
-@Preview
-@Composable
-private fun MainTaskCardPreview() {
-    val task = remember {
-        UiMainTask.fromDomain(
-            domain = MainTask(
-                id = "preview-1",
-                description = "Plan launch with a longer title sentence",
-                isDone = false,
-                dueDate = "2026-04-01",
-                recurrence = "",
-                subTasks = listOf(
-                    SubTask(id = "sub-1", description = "Draft checklist", isDone = true),
-                    SubTask(id = "sub-2", description = "Review copy", isDone = false)
-                )
-            )
-        )
-    }
-    EchoListTheme {
-        MainTaskCard(
-            mainTask = task,
-            isAutoDelete = false,
-            onRemoveMainTask = {},
-            onMainTaskCheckedChange = {},
-            onMainTaskKeyboardAction = {},
-            onSubTaskCheckedChange = { _, _ -> },
-            onFieldFocusLost = {},
-            onMainTaskDescriptionFocusChanged = {},
-            onNavigateToSettings = {},
-            shouldFocusMainTask = false,
-            onMainTaskFocusHandled = {},
-            showAddFirstSubTask = false,
-            onAddFirstSubTask = {},
-            focusedSubTaskId = null,
-            onSubTaskFocusHandled = {},
-            onSubTaskKeyboardAction = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun MainTaskCardEmptyPreview() {
-    val task = remember {
-        UiMainTask(id = "preview-2")
-    }
-    EchoListTheme {
-        MainTaskCard(
-            mainTask = task,
-            isAutoDelete = false,
-            onRemoveMainTask = {},
-            onMainTaskCheckedChange = {},
-            onMainTaskKeyboardAction = {},
-            onSubTaskCheckedChange = { _, _ -> },
-            onFieldFocusLost = {},
-            onMainTaskDescriptionFocusChanged = {},
-            onNavigateToSettings = {},
-            shouldFocusMainTask = false,
-            onMainTaskFocusHandled = {},
-            showAddFirstSubTask = true,
-            onAddFirstSubTask = {},
-            focusedSubTaskId = null,
-            onSubTaskFocusHandled = {},
-            onSubTaskKeyboardAction = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun MainTaskCardNoDueDatePreview() {
-    val task = remember {
-        UiMainTask(id = "preview-3", description = "Schedule follow-up")
-    }
-    EchoListTheme {
-        MainTaskCard(
-            mainTask = task,
-            isAutoDelete = false,
-            onRemoveMainTask = {},
-            onMainTaskCheckedChange = {},
-            onMainTaskKeyboardAction = {},
-            onSubTaskCheckedChange = { _, _ -> },
-            onFieldFocusLost = {},
-            onMainTaskDescriptionFocusChanged = {},
-            onNavigateToSettings = {},
-            shouldFocusMainTask = false,
-            onMainTaskFocusHandled = {},
-            showAddFirstSubTask = false,
-            onAddFirstSubTask = {},
-            focusedSubTaskId = null,
-            onSubTaskFocusHandled = {},
-            onSubTaskKeyboardAction = {}
-        )
-    }
 }

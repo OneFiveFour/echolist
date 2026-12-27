@@ -17,6 +17,9 @@ fun TaskListFeature(
     taskListId: String?,
     settingsResults: Flow<TaskSettingsChanges>,
     navToMainTaskSettings: (String?, TaskSettingsChanges) -> Unit,
+    navToBrowse: () -> Unit,
+    navToDue: () -> Unit,
+    navToReminders: () -> Unit,
     onBack: () -> Unit
 ) {
     val resolvedTaskListId = taskListId?.takeIf { it.isNotBlank() }
@@ -40,13 +43,17 @@ fun TaskListFeature(
 
     EditTaskListScreen(
         uiState = uiState,
+        parentDir = parentDir,
+        navToBrowse = navToBrowse,
+        navToDue = navToDue,
+        navToReminders = navToReminders,
+        onBack = onBack,
         onAddMainTask = viewModel::onAddMainTask,
         onRemoveMainTask = viewModel::onRemoveMainTask,
         onAddSubTask = viewModel::onAddSubTask,
         onRemoveSubTask = viewModel::onRemoveSubTask,
         onMainTaskCheckedChange = viewModel::onMainTaskCheckedChange,
         onSubTaskCheckedChange = viewModel::onSubTaskCheckedChange,
-        onToggleAutoDelete = viewModel::onToggleAutoDelete,
         onFieldFocusLost = viewModel::onFieldFocusLost,
         onNavigateToSettings = {
                 mainTaskId,
@@ -58,7 +65,6 @@ fun TaskListFeature(
                 viewModel.taskListId,
                 TaskSettingsChanges(mainTaskId, currentDueDate, currentRecurrence, currentIsNotificationEnabled)
             )
-        },
-        onDeleteClick = viewModel::onDeleteClick
+        }
     )
 }

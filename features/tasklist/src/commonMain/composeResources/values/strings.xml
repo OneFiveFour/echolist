@@ -1,0 +1,16 @@
+<resources>
+    <string name="editor_home">HOME</string>
+    <string name="editor_task_list">TASK LIST</string>
+    <string name="editor_list_title">Task list title</string>
+    <string name="editor_tasks">Tasks</string>
+    <string name="editor_completed_tasks_stay">Completed tasks stay in this list</string>
+    <string name="editor_complete_count">%1$d of %2$d complete</string>
+    <string name="editor_complete_percentage">%1$d%</string>
+    <string name="editor_add_task">Add task</string>
+    <string name="editor_add_task_placeholder">Add a task…</string>
+    <string name="editor_empty">No tasks yet.</string>
+    <string name="editor_task_settings">Task settings</string>
+    <string name="editor_add_first_subtask">Add first subtask</string>
+    <string name="editor_complete_task">Complete task: %1$s</string>
+    <string name="editor_complete_subtask">Complete subtask: %1$s</string>
+</resources>

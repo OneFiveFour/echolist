@@ -17,7 +17,6 @@ internal data class EditTaskListScreenController(
     val resolvedFocusTarget: FocusTarget?,
     val onFocusHandled: () -> Unit,
     val onMainTaskDescriptionFocusChanged: (String, Boolean) -> Unit,
-    val onAddMainTaskAndFocus: () -> Unit,
     val onTitleKeyboardAction: () -> Unit,
     val onMainTaskKeyboardAction: (String) -> Unit,
     val onSubTaskKeyboardAction: (String, String) -> Unit,
@@ -87,9 +86,6 @@ internal fun rememberEditTaskListScreenController(
             } else {
                 focusedMainTaskId
             }
-        },
-        onAddMainTaskAndFocus = {
-            pendingFocusTarget = FocusTarget.MainTask(onAddMainTask())
         },
         onTitleKeyboardAction = {
             applyKeyboardAction(resolveTitleKeyboardAction(mainTasks))
