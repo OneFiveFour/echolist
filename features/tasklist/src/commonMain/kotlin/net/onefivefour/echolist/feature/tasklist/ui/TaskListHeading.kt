@@ -1,16 +1,12 @@
 package net.onefivefour.echolist.feature.tasklist.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -23,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import net.onefivefour.echolist.core.designsystem.ui.components.EditTitle
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCountBadge
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasklist.resources.Res
 import net.onefivefour.echolist.feature.tasklist.resources.editor_complete_count
@@ -98,14 +95,7 @@ internal fun TaskListSectionHeading(taskCount: Int, isAutoDelete: Boolean, modif
             style = EchoListTheme.typography.titleSmall,
             color = colors.onBackground
         )
-        Box(
-            modifier = Modifier.sizeIn(minWidth = dimensions.xl, minHeight = dimensions.xl)
-                .background(taskColor.copy(alpha = 0.13f), CircleShape)
-                .padding(horizontal = dimensions.xs),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(taskCount.toString(), style = EchoListTheme.typography.labelSmall, color = taskColor)
-        }
+        ElCountBadge(count = taskCount, accentColor = taskColor)
         if (!isAutoDelete) {
             Text(
                 text = stringResource(Res.string.editor_completed_tasks_stay),

@@ -27,6 +27,7 @@ import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagForDate
 import net.onefivefour.echolist.core.designsystem.ui.components.DueDateTagUrgency
 import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
+import net.onefivefour.echolist.core.designsystem.ui.components.accentColorForUrgency
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.DueDateUrgencyCalculator
 import net.onefivefour.echolist.core.tasks.domain.model.DueDateUrgency
@@ -58,7 +59,7 @@ internal fun MainTaskCard(
     val mainTaskFocusRequester = remember(mainTask.id) { FocusRequester() }
     val rawDueDate = mainTask.dueDateState.text.toString()
     val dueDate = remember(rawDueDate) { runCatching { LocalDate.parse(rawDueDate.trim()) }.getOrNull() }
-    val urgency = dueDate?.let { DueDateUrgencyCalculator.computeUrgency(it, today) }
+    val urgency = dueDate?.let { DueDateUrgencyCalculator.computeUrgency(it, today).toTagUrgency() }
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
@@ -72,12 +73,8 @@ internal fun MainTaskCard(
     ElCard(modifier = Modifier.fillMaxWidth()) {
         Box {
             if (!mainTask.isDone) {
-                val accent = when (urgency) {
-                    DueDateUrgency.Warning -> EchoListTheme.echoListColorScheme.warning
-                    DueDateUrgency.Overdue -> colors.error
-                    else -> null
-                }
-                if (accent != null) {
+                if (urgency != null && urgency != DueDateTagUrgency.Normal) {
+                    val accent = accentColorForUrgency(urgency)
                     Box(Modifier.matchParentSize()) {
                         Box(
                             Modifier.align(Alignment.CenterStart)
@@ -124,7 +121,7 @@ internal fun MainTaskCard(
                             DueDateTagForDate(
                                 dueDate = dueDate,
                                 today = today,
-                                urgency = urgency.toTagUrgency(),
+                                urgency = urgency,
                                 isRecurring = mainTask.recurrenceState.text.isNotEmpty(),
                                 onClick = onNavigateToSettings
                             )

@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +34,9 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElPill
 import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
 import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
+import net.onefivefour.echolist.core.designsystem.ui.components.ElCountBadge
+import net.onefivefour.echolist.core.designsystem.ui.components.ElSwitch
+import net.onefivefour.echolist.core.designsystem.ui.components.accentColorForUrgency
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.tasks.domain.model.UpcomingMainTask
 import net.onefivefour.echolist.feature.reminderssummary.resources.Res
@@ -176,19 +176,12 @@ private fun ReminderGroupHeading(task: UpcomingMainTask, taskCount: Int, isDeskt
             )
         }
         val countDescription = pluralStringResource(Res.plurals.reminders_summary_group_count, taskCount, taskCount)
-        Box(
-            modifier = Modifier.heightIn(min = dimensions.xl)
-                .background(taskColor.copy(alpha = 0.13f), CircleShape)
-                .padding(horizontal = dimensions.s),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = taskCount.toString(),
-                modifier = Modifier.semantics { contentDescription = countDescription },
-                style = EchoListTheme.typography.labelSmall,
-                color = taskColor
-            )
-        }
+        ElCountBadge(
+            count = taskCount,
+            accentColor = taskColor,
+            label = countDescription,
+            horizontalPadding = dimensions.s
+        )
     }
 }
 
@@ -210,11 +203,7 @@ private fun ReminderTaskRow(
         daysUntilDue <= 1 -> DueDateTagUrgency.Warning
         else -> DueDateTagUrgency.Normal
     }
-    val accentColor = when (urgency) {
-        DueDateTagUrgency.Overdue -> colors.error
-        DueDateTagUrgency.Warning -> palette.warning
-        DueDateTagUrgency.Normal -> palette.statusNormal
-    }
+    val accentColor = accentColorForUrgency(urgency)
 
     val rowMinHeight = when {
         isDesktop -> dimensions.xxxl + dimensions.xxl - dimensions.xxs
@@ -267,18 +256,11 @@ private fun ReminderTaskRow(
                     color = if (isReminderEnabled) palette.taskColor else colors.onSurfaceVariant
                 )
             }
-            Switch(
-                checked = isReminderEnabled,
+            ElSwitch(
+                isChecked = isReminderEnabled,
                 onCheckedChange = onToggle,
-                enabled = canChangeReminder,
+                isEnabled = canChangeReminder,
                 modifier = Modifier.semantics { contentDescription = task.title },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = colors.surface,
-                    checkedTrackColor = palette.taskColor,
-                    uncheckedThumbColor = colors.surface,
-                    uncheckedTrackColor = colors.surfaceVariant,
-                    uncheckedBorderColor = colors.outlineVariant
-                ),
                 thumbContent = {
                     if (!isReminderEnabled) {
                         Icon(

@@ -7,14 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import net.onefivefour.echolist.core.designsystem.ui.components.ElSwitch
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_no_reminder
@@ -34,7 +33,6 @@ internal fun SettingsReminder(
     onReminderChanged: (Boolean) -> Unit
 ) {
     val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val reminderLabel = stringResource(Res.string.settings_reminder)
     val value = if (isReminderOn) Res.string.settings_remind_on_due_date else Res.string.settings_no_reminder
     SettingsSection(
@@ -42,18 +40,11 @@ internal fun SettingsReminder(
         label = reminderLabel,
         value = stringResource(value),
         action = {
-            Switch(
-                checked = isReminderOn,
-                enabled = canToggleReminder,
+            ElSwitch(
+                isChecked = isReminderOn,
+                isEnabled = canToggleReminder,
                 onCheckedChange = onReminderChanged,
-                modifier = Modifier.semantics { contentDescription = reminderLabel },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = colors.surface,
-                    checkedTrackColor = EchoListTheme.echoListColorScheme.taskColor,
-                    uncheckedThumbColor = colors.surface,
-                    uncheckedTrackColor = colors.surfaceVariant,
-                    uncheckedBorderColor = colors.outlineVariant
-                )
+                modifier = Modifier.semantics { contentDescription = reminderLabel }
             )
         }
     ) {

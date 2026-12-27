@@ -24,11 +24,11 @@ fun dueDateTagColors(urgency: DueDateTagUrgency): Pair<Color, Color> = when (urg
         EchoListTheme.materialColors.onSurfaceVariant
     )
     DueDateTagUrgency.Warning -> Pair(
-        EchoListTheme.echoListColorScheme.warning,
+        accentColorForUrgency(urgency),
         EchoListTheme.echoListColorScheme.onWarning
     )
     DueDateTagUrgency.Overdue -> Pair(
-        EchoListTheme.materialColors.error,
+        accentColorForUrgency(urgency),
         EchoListTheme.materialColors.onError
     )
 }

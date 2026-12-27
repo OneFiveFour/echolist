@@ -1,5 +1,9 @@
 package net.onefivefour.echolist.core.designsystem.ui.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+
 /**
  * Urgency level used by the shared due-date pill to pick its colors.
  *
@@ -8,3 +12,10 @@ package net.onefivefour.echolist.core.designsystem.ui.components
  * `core:tasks`. Callers that already have a domain urgency value map it onto this enum.
  */
 enum class DueDateTagUrgency { Normal, Warning, Overdue }
+
+@Composable
+fun accentColorForUrgency(urgency: DueDateTagUrgency): Color = when (urgency) {
+    DueDateTagUrgency.Normal -> EchoListTheme.echoListColorScheme.statusNormal
+    DueDateTagUrgency.Warning -> EchoListTheme.echoListColorScheme.warning
+    DueDateTagUrgency.Overdue -> EchoListTheme.materialColors.error
+}

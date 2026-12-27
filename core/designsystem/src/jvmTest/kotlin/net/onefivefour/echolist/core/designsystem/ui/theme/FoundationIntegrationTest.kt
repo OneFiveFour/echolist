@@ -1,6 +1,7 @@
 package net.onefivefour.echolist.core.designsystem.ui.theme
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,7 @@ import java.io.File
 import java.lang.reflect.Modifier as JavaModifier
 import javax.imageio.ImageIO
 import javax.swing.SwingUtilities
+import net.onefivefour.echolist.core.designsystem.ui.components.ElSwitch
 import net.onefivefour.echolist.core.designsystem.ui.theme.colorscheme.EchoListDefaultTheme
 
 class FoundationIntegrationTest : FunSpec({
@@ -57,7 +59,10 @@ class FoundationIntegrationTest : FunSpec({
                         Column {
                             for (isEnabled in listOf(true, false)) {
                                 for (isChecked in listOf(false, true)) {
-                                    Switch(checked = isChecked, onCheckedChange = {}, enabled = isEnabled)
+                                    Row {
+                                        Switch(checked = isChecked, onCheckedChange = {}, enabled = isEnabled)
+                                        ElSwitch(isChecked = isChecked, onCheckedChange = {}, isEnabled = isEnabled)
+                                    }
                                 }
                             }
                         }

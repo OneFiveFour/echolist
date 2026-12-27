@@ -12,11 +12,7 @@ fun DueCountPill(
     urgency: DueDateTagUrgency,
     modifier: Modifier = Modifier
 ) {
-    val color = when (urgency) {
-        DueDateTagUrgency.Overdue -> EchoListTheme.materialColors.error
-        DueDateTagUrgency.Warning -> EchoListTheme.echoListColorScheme.warning
-        DueDateTagUrgency.Normal -> EchoListTheme.echoListColorScheme.statusNormal
-    }
+    val color = accentColorForUrgency(urgency)
     ElPill(
         background = color.copy(alpha = 0.1f),
         modifier = modifier,
