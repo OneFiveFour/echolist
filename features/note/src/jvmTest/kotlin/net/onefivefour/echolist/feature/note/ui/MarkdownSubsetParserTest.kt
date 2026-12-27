@@ -61,6 +61,14 @@ internal class MarkdownSubsetParserTest : FunSpec({
         blocks[2] shouldBe MarkdownBlock.Divider
     }
 
+    test("estimates reading time from the rendered words") {
+        val repetitiveLink = "[two words](https://example.com/a_long_url)"
+        val short = MarkdownSubsetParser.parse(List(100) { repetitiveLink }.joinToString(" "))
+        estimateReadingMinutes(short) shouldBe 1
+        val long = MarkdownSubsetParser.parse(List(101) { repetitiveLink }.joinToString(" "))
+        estimateReadingMinutes(long) shouldBe 2
+    }
+
     test("blank lines split paragraphs") {
         val blocks = MarkdownSubsetParser.parse("first\n\nsecond")
 

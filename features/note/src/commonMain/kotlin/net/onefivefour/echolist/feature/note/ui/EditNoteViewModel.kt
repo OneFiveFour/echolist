@@ -88,11 +88,11 @@ internal class EditNoteViewModel(
     }
 
     fun onBackFromEditor(titleRequiredMessage: String, saveFailedMessage: String) {
-        if (isLeaving || uiState.value.isLoading || uiState.value.isSaving) return
+        if (isLeaving || uiState.value.isSaving) return
 
         val draft = currentDraft()
         when {
-            draft == originalDraft -> viewModelScope.launch { leaveEditor() }
+            uiState.value.isLoading || draft == originalDraft -> viewModelScope.launch { leaveEditor() }
             draft.title.isBlank() -> uiState.update { it.copy(error = titleRequiredMessage) }
             else -> save(draft, saveFailedMessage)
         }
@@ -160,7 +160,7 @@ internal class EditNoteViewModel(
                         replace(0, length, note.content)
                         selection = TextRange(note.content.length)
                     }
-                    uiState.update { it.copy(isLoading = false, error = null) }
+                    uiState.update { it.copy(isLoading = false, error = null, updatedAt = note.updatedAt) }
                 },
                 onFailure = { e ->
                     uiState.update { it.copy(isLoading = false, error = e.message) }

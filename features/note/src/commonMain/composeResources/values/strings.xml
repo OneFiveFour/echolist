@@ -14,4 +14,11 @@
         <item quantity="one">%1$d character</item>
         <item quantity="other">%1$d characters</item>
     </plurals>
+    <string name="preview_note">NOTE</string>
+    <string name="preview_empty">Nothing to preview yet.</string>
+    <string name="preview_updated_at">Updated %1$s at %2$s</string>
+    <plurals name="preview_reading_minutes">
+        <item quantity="one">%1$d min read</item>
+        <item quantity="other">%1$d min read</item>
+    </plurals>
 </resources>

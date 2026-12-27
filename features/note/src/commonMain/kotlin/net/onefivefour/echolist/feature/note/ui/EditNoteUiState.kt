@@ -9,7 +9,8 @@ internal data class EditNoteUiState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isPreview: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    val updatedAt: Long? = null
 ) {
     val isSaveEnabled: Boolean
         get() = titleState.text.isNotBlank() && !isLoading && !isSaving
