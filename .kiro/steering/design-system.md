@@ -5,7 +5,6 @@
 - File: EchoList (key: `jt6unsrw5ase8hVhZOWGdJ`)
 - Foundation: node `6:1780` (colors and typography)
 - This foundation replaces all historical palettes and gradient backgrounds.
-- Individual screen redesigns follow separately; legacy component layouts below are not new Figma specifications.
 
 ## Technology Stack
 
@@ -164,8 +163,7 @@ the form-only layout. It uses
 theme fonts, semantic colors, `ElFormTextField` with external labels and the
 shared `ElButton`. Form typography follows the shared M3 roles above.
 Shared theme shapes `large` (15 dp) and `extraLarge` (17 dp) support fields and
-buttons. Existing legacy outlined fields and default pill buttons are retained
-for screens whose redesign has not happened yet.
+buttons.
 
 Field and authentication errors are collected into one summary with exactly
 one error icon. The summary sits in a reserved area above Server address,
@@ -223,7 +221,7 @@ The empty-folder content uses shared `xl` padding and a single maximum text widt
 | buttonPaddingStart | 21dp |
 | buttonPaddingEnd | 14dp |
 
-Accessed via `LocalEchoListDimensions.current` inside composables.
+Accessed via `EchoListTheme.dimensions` inside composables.
 
 `ElFormTextField` owns its sizing, spacing, colors and typography. It uses
 `formFieldMinHeight` (52 dp) on all window sizes and grows with its content.
@@ -245,9 +243,19 @@ Callers supply content and input behavior rather than field heights.
 - Use `EchoListTheme.typography` for all text styles (not raw `MaterialTheme.typography`)
 - Use `EchoListTheme.dimensions` for spacing and sizing (not raw `LocalDimensions.current` or `LocalEchoListDimensions.current`)
 - Use `EchoListTheme.shapes` for corner rounding (not raw `MaterialTheme.shapes`)
-- Folder cards use primary-colored borders; file items use secondary-colored borders
-- Icon containers in folder cards: primary background, small shape
-- Icon containers in file items: 5% opacity primary background, small shape
+- Use `ElCard` for outlined surfaces with the extra-large shape. Callers own layout, padding,
+  accent strips and elevation. Browser cards keep their large shape, draft background and gestures.
+- Use `ElHorizontalDivider` for outline-variant separators at the theme border width.
+- Use `ElIconContainer` for centered icons or section numbers. It provides the accent color
+  to its content and defaults to a medium shape with a 13% tint. Browser cards use a 12%
+  tint with the item accent, an outline-variant border and a leading accent strip.
+- Use `ElCountBadge` for compact numeric counts and `ElPill` for labels. Supply localized
+  accessibility labels at the call site when a number needs additional context.
+- `DueCountPill` and `DueDateTagForDate` share urgency accents via `accentColorForUrgency`.
+  Normal date tags use neutral surface colors. Callers determine urgency.
+- `ElSwitch` shares reminder switch colors and accepts optional thumb content.
+- `ElLoadingIndicator` centers the progress indicator in the space supplied by the caller.
+  Buttons and inline fields keep their own progress indicators.
 
 ## Theme Architecture
 

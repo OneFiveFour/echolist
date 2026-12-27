@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import net.onefivefour.echolist.core.designsystem.resources.Res
-import net.onefivefour.echolist.core.designsystem.resources.browser_back
+import net.onefivefour.echolist.core.designsystem.resources.ic_back
 import net.onefivefour.echolist.core.designsystem.resources.navigate_back
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import org.jetbrains.compose.resources.painterResource
@@ -34,7 +34,7 @@ fun ElBackButton(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                painterResource(Res.drawable.browser_back),
+                painterResource(Res.drawable.ic_back),
                 contentDescription = stringResource(Res.string.navigate_back),
                 modifier = Modifier.size(EchoListTheme.dimensions.xl),
                 tint = EchoListTheme.materialColors.onSurface

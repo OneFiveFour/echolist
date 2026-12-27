@@ -36,8 +36,8 @@ From `.kiro/steering/design-system.md`:
 - Use the bundled Space Grotesk / Work Sans foundation type scale from compose resources
 - Use `EchoListDimensions` tokens for spacing and sizing
 - Use theme shapes instead of raw corner values
-- Folder cards use primary borders and primary-filled icon containers
-- File items use secondary borders and low-opacity primary icon backgrounds
+- Reuse shared components in `core:designsystem` for cards, icon containers, badges, switches, dividers and loading states
+- Browser cards use outline-variant borders, a leading item accent and a matching 12% tint in the icon container
 - Figma MCP output must be translated into Kotlin Compose with project theme tokens; do not pull in Tailwind or web-only styling dependencies
 
 Important cleanup note from `quality-review-cleanup`:
