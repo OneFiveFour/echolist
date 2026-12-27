@@ -1,0 +1,73 @@
+<resources>
+    <string name="settings_scope">TASK SCHEDULING</string>
+    <string name="settings_title">Main Task Settings</string>
+    <string name="settings_applies_on_return">Applies on return</string>
+    <string name="settings_scheduling">SCHEDULING</string>
+    <string name="settings_task_fallback">Main task</string>
+    <string name="settings_due_date">Due date</string>
+    <string name="settings_no_due_date">No due date</string>
+    <string name="settings_clear_date">Clear</string>
+    <string name="settings_previous_month">Previous month</string>
+    <string name="settings_next_month">Next month</string>
+    <string name="settings_choose_year">Choose year</string>
+    <string name="settings_date_short">%1$s, %2$s %3$d</string>
+    <string name="settings_date_full">%1$s, %2$s %3$d, %4$d</string>
+    <string name="settings_month_and_year">%1$s %2$d</string>
+    <string-array name="settings_month_names">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string name="settings_recurrence">Recurrence</string>
+    <string name="settings_none">None</string>
+    <string name="settings_daily">Daily</string>
+    <string name="settings_weekly">Weekly</string>
+    <string name="settings_monthly">Monthly</string>
+    <string name="settings_yearly">Yearly</string>
+    <string name="settings_repeat_every">Repeat every</string>
+    <string name="settings_repeat_on">Repeat on</string>
+    <string name="settings_day_of_month">Day of the month</string>
+    <string name="settings_decrease_value">Decrease %1$s</string>
+    <string name="settings_increase_value">Increase %1$s</string>
+    <string name="settings_due_date_required">A due date is required when recurrence is active.</string>
+    <string name="settings_positive_interval_required">Enter a number greater than zero.</string>
+    <string name="settings_day_of_month_required">Enter a day from 1 to 31.</string>
+    <plurals name="settings_week_count">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="settings_month_count">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <string name="settings_reminder">Reminder</string>
+    <string name="settings_no_reminder">No reminder</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_remind_on_due_date">Remind on the due date</string>
+    <string name="settings_reminder_enabled_description">You’ll receive a notification when this task is due.</string>
+    <string name="settings_stay_quiet">Stay quiet</string>
+    <string name="settings_reminder_disabled_description">Turn this on when you want a gentle nudge.</string>
+    <string name="settings_reminder_needs_date">Choose a due date to enable reminders.</string>
+    <string name="settings_schedule">SCHEDULE</string>
+    <string name="settings_due">Due</string>
+    <string name="settings_repeats">Repeats</string>
+    <string-array name="settings_weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+</resources>

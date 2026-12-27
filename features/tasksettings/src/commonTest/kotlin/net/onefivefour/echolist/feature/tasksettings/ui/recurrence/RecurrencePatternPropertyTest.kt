@@ -3,7 +3,6 @@ package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
-import io.kotest.property.Exhaustive
 import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.of
@@ -11,7 +10,6 @@ import io.kotest.property.arbitrary.set
 import io.kotest.property.arbitrary.flatMap
 import io.kotest.property.arbitrary.map
 import io.kotest.property.checkAll
-import io.kotest.property.exhaustive.collection
 import kotlinx.datetime.DayOfWeek
 
 /**
@@ -23,60 +21,7 @@ internal fun isBaseDate(state: RecurrenceState): Boolean {
     return state !is RecurrenceState.Off
 }
 
-/**
- * Returns the display label for [interval] given the currently [selected] interval.
- * When [interval] is the selected one, its [RecurrenceInterval.fullLabel] is shown;
- * otherwise its [RecurrenceInterval.shortLabel] is shown.
- */
-internal fun displayLabel(interval: RecurrenceInterval, selected: RecurrenceInterval): String {
-    return if (interval == selected) interval.fullLabel else interval.shortLabel
-}
-
-/**
- * Feature: recurrence-pattern-picker, Property 1: Label mapping correctness
- *
- * *For any* `RecurrenceInterval` in the entries list, its `shortLabel` and `fullLabel` must match
- * the specification: Off→("Off","Off"), Daily→("D","Daily"), Weekly→("W","Weekly"),
- * Monthly→("M","Monthly"), Yearly→("Y","Yearly").
- *
- * **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
- */
 internal class RecurrencePatternPropertyTest : FunSpec({
-
-    val expectedLabels = mapOf(
-        RecurrenceInterval.Off to ("Off" to "Off"),
-        RecurrenceInterval.Daily to ("D" to "Daily"),
-        RecurrenceInterval.Weekly to ("W" to "Weekly"),
-        RecurrenceInterval.Monthly to ("M" to "Monthly"),
-        RecurrenceInterval.Yearly to ("Y" to "Yearly")
-    )
-
-    test("Property 1: Label mapping correctness — shortLabel and fullLabel match spec for every interval") {
-        checkAll(Exhaustive.collection(RecurrenceInterval.entries)) { interval ->
-            val (expectedShort, expectedFull) = expectedLabels.getValue(interval)
-            interval.shortLabel shouldBe expectedShort
-            interval.fullLabel shouldBe expectedFull
-        }
-    }
-
-    /**
-     * Feature: recurrence-pattern-picker, Property 2: Selected vs unselected label display
-     *
-     * *For any* `RecurrenceInterval` chosen as the selected interval, the [displayLabel] function
-     * must return `fullLabel` for that interval and `shortLabel` for every other interval in the
-     * entries list.
-     *
-     * **Validates: Requirements 1.2, 1.3**
-     */
-    test("Property 2: Selected vs unselected label display — fullLabel for selected, shortLabel for others") {
-        checkAll(Exhaustive.collection(RecurrenceInterval.entries)) { selected ->
-            RecurrenceInterval.entries.forEach { interval ->
-                val expected = if (interval == selected) interval.fullLabel else interval.shortLabel
-                displayLabel(interval, selected) shouldBe expected
-            }
-        }
-    }
-
     /**
      * Feature: recurrence-pattern-picker, Property 7: Positive integer validation
      *
@@ -177,37 +122,6 @@ internal class RecurrencePatternPropertyTest : FunSpec({
 
             // Size must differ by exactly 1
             kotlin.math.abs(toggled.size - days.size) shouldBe 1
-        }
-    }
-
-    /**
-     * Feature: recurrence-pattern-picker, Property 5: Weekly format string correctness
-     *
-     * *For any* positive integer `n`, the display text returned by [weeklyFormatString] must
-     * equal `"Every $n week(s)"`.
-     *
-     * **Validates: Requirements 6.2**
-     */
-    test("Property 5: Weekly format string correctness — output matches 'Every n week(s)' for any positive integer") {
-        checkAll(PropTestConfig(iterations = 100), Arb.int(1..1000)) { n ->
-            weeklyFormatString(n) shouldBe "Every $n week(s)"
-        }
-    }
-
-    /**
-     * Feature: recurrence-pattern-picker, Property 6: Monthly format string correctness
-     *
-     * *For any* positive integer `n` and any integer `m` in [1, 31], the display text returned
-     * by [monthlyFormatString] must equal `"Every $n month(s) on the ${m}th day"`.
-     *
-     * **Validates: Requirements 7.2**
-     */
-    test(
-        "Property 6: Monthly format string correctness — output matches 'Every n " +
-            "month(s) on the mth day' for any positive integer and day"
-    ) {
-        checkAll(PropTestConfig(iterations = 100), Arb.int(1..1000), Arb.int(1..31)) { n, m ->
-            monthlyFormatString(n, m) shouldBe "Every $n month(s) on the ${m}th day"
         }
     }
 

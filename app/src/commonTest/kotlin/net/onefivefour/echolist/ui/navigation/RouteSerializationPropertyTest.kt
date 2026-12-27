@@ -97,12 +97,14 @@ class RouteSerializationPropertyTest : FunSpec({
         decoded shouldBe route
     }
 
-    test("MainTaskSettingsRoute serialization preserves draft settings") {
+    test("MainTaskSettingsRoute serialization preserves draft settings and titles") {
         val route: NavKey = MainTaskSettingsRoute(
             mainTaskId = "draft-task-1",
             taskListScreenId = "screen",
             currentDueDate = "2026-08-15",
-            currentRecurrence = "FREQ=WEEKLY;INTERVAL=2"
+            currentRecurrence = "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+            taskListTitle = "Weekly reset",
+            mainTaskTitle = "Review next week’s calendar"
         )
         val encoded = json.encodeToString(kotlinx.serialization.serializer<NavKey>(), route)
         val decoded = json.decodeFromString(kotlinx.serialization.serializer<NavKey>(), encoded)

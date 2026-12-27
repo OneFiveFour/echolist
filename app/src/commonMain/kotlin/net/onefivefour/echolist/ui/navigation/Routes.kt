@@ -41,7 +41,9 @@ data class MainTaskSettingsRoute(
     val currentDueDate: String = "",
     val currentRecurrence: String = "",
     val currentIsNotificationEnabled: Boolean = true,
-    val taskListId: String? = null
+    val taskListId: String? = null,
+    val taskListTitle: String = "",
+    val mainTaskTitle: String = ""
 ) : NavKey
 
 val navKeySerializersModule = SerializersModule {

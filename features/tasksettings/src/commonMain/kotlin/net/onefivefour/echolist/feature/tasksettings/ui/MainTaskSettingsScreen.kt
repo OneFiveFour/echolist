@@ -1,205 +1,192 @@
 package net.onefivefour.echolist.feature.tasksettings.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Switch
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.DailyDetailContent
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.MonthlyDetailContent
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceIntervalPicker
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.WeeklyDetailContent
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.isValidDayOfMonth
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.isValidPositiveInt
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.window.core.layout.WindowSizeClass
+import kotlinx.datetime.DayOfWeek
+import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
+import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
+import net.onefivefour.echolist.core.designsystem.ui.components.ElPill
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import net.onefivefour.echolist.feature.tasksettings.resources.Res
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_applies_on_return
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_scope
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_task_fallback
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_title
+import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
+import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
+import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.recurrenceIntervalLabel
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MainTaskSettingsScreen(
     uiState: MainTaskSettingsUiState,
+    taskListTitle: String,
+    mainTaskTitle: String,
+    onBack: () -> Unit,
     onDateSelected: (Long) -> Unit,
+    onDateCleared: () -> Unit,
     onRecurrenceIntervalSelected: (RecurrenceInterval) -> Unit,
     onRecurrenceDetailChanged: (RecurrenceState) -> Unit,
+    onWeekdayToggled: (DayOfWeek) -> Unit,
     onNotificationToggleChanged: (Boolean) -> Unit
 ) {
-    when (uiState) {
-        is MainTaskSettingsUiState.Loading -> Unit
-        is MainTaskSettingsUiState.Ready -> MainTaskSettingsContent(
-            uiState = uiState,
-            onDateSelected = onDateSelected,
-            onRecurrenceIntervalSelected = onRecurrenceIntervalSelected,
-            onRecurrenceDetailChanged = onRecurrenceDetailChanged,
-            onNotificationToggleChanged = onNotificationToggleChanged
-        )
+    val windowSize = EchoListTheme.adaptiveInfo.windowSizeClass
+    val isDesktop = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val hasSideBySideCards = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
+    val dimensions = EchoListTheme.dimensions
+    val colors = EchoListTheme.materialColors
+    val sidePadding = when {
+        hasSideBySideCards -> dimensions.xxxl + dimensions.xxl
+        isDesktop -> dimensions.xxl
+        else -> dimensions.l + dimensions.xs
     }
-}
+    val readyState = uiState as? MainTaskSettingsUiState.Ready
+    val selectedDate = readyState?.selectedDueDate?.toLocalDateOrNull()
+    val dueDateLabel = settingsDueDateLabel(selectedDate)
+    val recurrenceLabel = recurrenceIntervalLabel(readyState?.recurrenceState?.interval ?: RecurrenceInterval.Off)
+    val taskTitle = mainTaskTitle.ifBlank { stringResource(Res.string.settings_task_fallback) }
+    val isReminderOn = readyState?.let { it.isNotificationEnabled && it.isNotificationToggleEnabled } == true
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MainTaskSettingsContent(
-    uiState: MainTaskSettingsUiState.Ready,
-    onDateSelected: (Long) -> Unit,
-    onRecurrenceIntervalSelected: (RecurrenceInterval) -> Unit,
-    onRecurrenceDetailChanged: (RecurrenceState) -> Unit,
-    onNotificationToggleChanged: (Boolean) -> Unit
-) {
-    val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = uiState.initialDateMillis
-    )
-
-    LaunchedEffect(datePickerState) {
-        snapshotFlow { datePickerState.selectedDateMillis }
-            .drop(1)
-            .filterNotNull()
-            .collect { selectedMillis ->
-                onDateSelected(selectedMillis)
+    ElNavigationScaffold(
+        isDesktop = isDesktop,
+        navigation = {
+            if (isDesktop) {
+                SettingsSidebar(
+                    taskListTitle = taskListTitle,
+                    mainTaskTitle = taskTitle,
+                    dueDateLabel = dueDateLabel,
+                    recurrenceLabel = recurrenceLabel,
+                    isReminderOn = isReminderOn
+                )
             }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
+        }
     ) {
-        DatePicker(
-            state = datePickerState,
-            modifier = Modifier.fillMaxWidth(),
-            title = null,
-            headline = null,
-            showModeToggle = false,
-            colors = DatePickerDefaults.colors(
-                containerColor = Color.Transparent
-            )
-        )
-
-        SettingsSection(title = "Repeat") {
-            RecurrenceIntervalPicker(
-                selectedInterval = uiState.recurrenceState.interval,
-                onIntervalSelected = onRecurrenceIntervalSelected
-            )
-
-            RecurrenceDetail(
-                recurrenceState = uiState.recurrenceState,
-                showValidationErrors = uiState.showRecurrenceValidationErrors,
-                onRecurrenceDetailChanged = onRecurrenceDetailChanged
-            )
-        }
-
-        SettingsSection(title = "Notifications") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Erinnern",
-                    style = EchoListTheme.typography.bodyMedium
+        Box(Modifier.fillMaxSize().imePadding()) {
+            Column(Modifier.fillMaxSize()) {
+                SettingsHeading(
+                    isDesktop = isDesktop,
+                    modifier = Modifier.fillMaxWidth().padding(
+                        start = sidePadding,
+                        end = sidePadding,
+                        top = if (isDesktop) dimensions.xxxl + dimensions.m else dimensions.xxxl,
+                        bottom = if (isDesktop) dimensions.xl else dimensions.m
+                    )
                 )
-                Switch(
-                    checked = uiState.isNotificationEnabled,
-                    onCheckedChange = onNotificationToggleChanged,
-                    enabled = uiState.isNotificationToggleEnabled
-                )
+                HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+                if (readyState == null) {
+                    CircularProgressIndicator(modifier = Modifier.padding(sidePadding), color = colors.primary)
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(
+                                start = sidePadding,
+                                end = sidePadding,
+                                top = if (isDesktop) dimensions.xxl else dimensions.xl - dimensions.xs,
+                                bottom = dimensions.buttonMinHeight + dimensions.xxxl
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(dimensions.l)
+                    ) {
+                        SchedulingContext(taskTitle)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            maxItemsInEachRow = if (hasSideBySideCards) 2 else 1,
+                            horizontalArrangement = Arrangement.spacedBy(dimensions.l),
+                            verticalArrangement = Arrangement.spacedBy(dimensions.l)
+                        ) {
+                            SettingsDueDate(
+                                selectedDate = selectedDate,
+                                dueDateLabel = dueDateLabel,
+                                onDateSelected = onDateSelected,
+                                onDateCleared = onDateCleared,
+                                modifier = Modifier.weight(0.45f)
+                            )
+                            Column(
+                                modifier = Modifier.weight(0.55f),
+                                verticalArrangement = Arrangement.spacedBy(dimensions.l)
+                            ) {
+                                SettingsRecurrence(
+                                    uiState = readyState,
+                                    recurrenceLabel = recurrenceLabel,
+                                    hasWideCard = hasSideBySideCards,
+                                    onIntervalSelected = onRecurrenceIntervalSelected,
+                                    onRecurrenceDetailChanged = onRecurrenceDetailChanged,
+                                    onWeekdayToggled = onWeekdayToggled
+                                )
+                                SettingsReminder(
+                                    isReminderOn = isReminderOn,
+                                    canToggleReminder = readyState.isNotificationToggleEnabled,
+                                    onReminderChanged = onNotificationToggleChanged
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
-            AnimatedVisibility(visible = !uiState.isNotificationToggleEnabled) {
-                Text(
-                    text = "Zum Erinnern bitte ein Fälligkeitsdatum wählen.",
-                    style = EchoListTheme.typography.bodySmall,
-                    color = EchoListTheme.materialColors.onSurfaceVariant
-                )
-            }
-        }
-
-        AnimatedVisibility(visible = uiState.showDueDateRequiredError) {
-            Text(
-                text = "A due date is required when recurrence is active.",
-                style = EchoListTheme.typography.bodySmall,
-                color = EchoListTheme.materialColors.error,
-                modifier = Modifier.padding(horizontal = EchoListTheme.dimensions.l)
+            ElBackButton(
+                onBack = onBack,
+                modifier = Modifier.align(Alignment.BottomEnd)
+                    .padding(end = dimensions.xl, bottom = dimensions.xl)
             )
         }
     }
 }
 
 @Composable
-private fun RecurrenceDetail(
-    recurrenceState: RecurrenceState,
-    showValidationErrors: Boolean,
-    onRecurrenceDetailChanged: (RecurrenceState) -> Unit
-) {
-    val hasDetail = recurrenceState is RecurrenceState.Daily ||
-        recurrenceState is RecurrenceState.Weekly ||
-        recurrenceState is RecurrenceState.Monthly
-
-    AnimatedVisibility(visible = hasDetail) {
-        Column(
-            modifier = Modifier.padding(top = EchoListTheme.dimensions.l)
-        ) {
-            when (recurrenceState) {
-                is RecurrenceState.Off -> Unit
-                is RecurrenceState.Yearly -> Unit
-                is RecurrenceState.Daily -> {
-                    DailyDetailContent(
-                        selectedDays = recurrenceState.selectedDays,
-                        onDayToggled = { day, checked ->
-                            val updatedDays = if (checked) {
-                                recurrenceState.selectedDays + day
-                            } else {
-                                recurrenceState.selectedDays - day
-                            }
-                            onRecurrenceDetailChanged(recurrenceState.copy(selectedDays = updatedDays))
-                        }
-                    )
-                }
-
-                is RecurrenceState.Weekly -> {
-                    WeeklyDetailContent(
-                        everyNWeeks = recurrenceState.everyNWeeks,
-                        onWeekCountChanged = { newCount ->
-                            onRecurrenceDetailChanged(recurrenceState.copy(everyNWeeks = newCount))
-                        },
-                        isError = showValidationErrors && !isValidPositiveInt(recurrenceState.everyNWeeks)
-                    )
-                }
-
-                is RecurrenceState.Monthly -> {
-                    MonthlyDetailContent(
-                        everyNMonths = recurrenceState.everyNMonths,
-                        dayOfMonth = recurrenceState.dayOfMonth,
-                        onMonthIntervalChanged = { newInterval ->
-                            onRecurrenceDetailChanged(recurrenceState.copy(everyNMonths = newInterval))
-                        },
-                        onDayOfMonthChanged = { newDay ->
-                            onRecurrenceDetailChanged(recurrenceState.copy(dayOfMonth = newDay))
-                        },
-                        isMonthIntervalError =
-                        showValidationErrors && !isValidPositiveInt(recurrenceState.everyNMonths),
-                        isDayOfMonthError = showValidationErrors && !isValidDayOfMonth(recurrenceState.dayOfMonth)
-                    )
-                }
+private fun SettingsHeading(isDesktop: Boolean, modifier: Modifier = Modifier) {
+    val colors = EchoListTheme.materialColors
+    val dimensions = EchoListTheme.dimensions
+    val taskColor = EchoListTheme.echoListColorScheme.taskColor
+    val titleStyle = if (isDesktop) EchoListTheme.typography.displaySmall else EchoListTheme.typography.headlineSmall
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.xs)) {
+            Text(
+                text = stringResource(Res.string.settings_scope),
+                style = EchoListTheme.typography.labelSmall,
+                color = taskColor
+            )
+            Text(
+                text = stringResource(Res.string.settings_title),
+                modifier = Modifier.semantics { heading() },
+                style = titleStyle,
+                color = colors.onBackground
+            )
+        }
+        if (isDesktop) {
+            ElPill(background = taskColor.copy(alpha = 0.13f), contentColor = taskColor) {
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(dimensions.m))
+                Text(
+                    text = stringResource(Res.string.settings_applies_on_return),
+                    modifier = Modifier.padding(start = dimensions.xs),
+                    style = EchoListTheme.typography.labelSmall
+                )
             }
         }
     }

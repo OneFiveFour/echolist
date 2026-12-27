@@ -20,6 +20,7 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaf
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSectionNavigation
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 
 @Composable
 internal fun EditTaskListScreen(
@@ -36,7 +37,7 @@ internal fun EditTaskListScreen(
     onMainTaskCheckedChange: (Int, Boolean) -> Unit,
     onSubTaskCheckedChange: (Int, Int, Boolean) -> Unit,
     onFieldFocusLost: () -> Unit,
-    onNavigateToSettings: (String, String, String, Boolean) -> Unit,
+    onNavigateToSettings: (String, TaskSettingsChanges) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val controller = rememberEditTaskListScreenController(

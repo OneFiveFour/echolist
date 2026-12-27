@@ -1,80 +1,78 @@
 package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import net.onefivefour.echolist.feature.tasksettings.resources.Res
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_daily
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_monthly
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_none
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_weekly
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_yearly
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun recurrenceIntervalLabel(interval: RecurrenceInterval): String = stringResource(
+    when (interval) {
+        RecurrenceInterval.Off -> Res.string.settings_none
+        RecurrenceInterval.Daily -> Res.string.settings_daily
+        RecurrenceInterval.Weekly -> Res.string.settings_weekly
+        RecurrenceInterval.Monthly -> Res.string.settings_monthly
+        RecurrenceInterval.Yearly -> Res.string.settings_yearly
+    }
+)
 
 @Composable
 internal fun RecurrenceIntervalPicker(
     selectedInterval: RecurrenceInterval,
-    onIntervalSelected: (RecurrenceInterval) -> Unit,
-    modifier: Modifier = Modifier
+    onIntervalSelected: (RecurrenceInterval) -> Unit
 ) {
-    val intervals = remember { RecurrenceInterval.entries }
-
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
-        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)
+    val dimensions = EchoListTheme.dimensions
+    val colors = EchoListTheme.materialColors
+    val taskColor = EchoListTheme.echoListColorScheme.taskColor
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .background(colors.surfaceVariant, EchoListTheme.shapes.medium)
+            .padding(dimensions.xs)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(dimensions.xxs),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        intervals.forEach { interval ->
+        RecurrenceInterval.entries.forEach { interval ->
             val isSelected = interval == selectedInterval
-
-            Surface(
-                onClick = { onIntervalSelected(interval) },
-                shape = EchoListTheme.shapes.small,
-                color = if (isSelected) {
-                    EchoListTheme.materialColors.primary
-                } else {
-                    EchoListTheme.materialColors.surfaceVariant
-                }
+            Box(
+                modifier = Modifier.weight(1f)
+                    .heightIn(min = dimensions.iconSmall)
+                    .clip(EchoListTheme.shapes.small)
+                    .then(if (isSelected) Modifier.background(taskColor) else Modifier)
+                    .selectable(
+                        selected = isSelected,
+                        role = Role.Tab,
+                        onClick = { if (!isSelected) onIntervalSelected(interval) }
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = interval.fullLabel,
-                    style = EchoListTheme.typography.labelMedium,
-                    color = if (isSelected) {
-                        EchoListTheme.materialColors.onPrimary
-                    } else {
-                        EchoListTheme.materialColors.onSurfaceVariant
-                    },
-                    modifier = Modifier.padding(
-                        horizontal = EchoListTheme.dimensions.l,
-                        vertical = EchoListTheme.dimensions.s
-                    )
+                    text = recurrenceIntervalLabel(interval),
+                    style = EchoListTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant
                 )
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun RecurrenceIntervalPickerPreview() {
-    EchoListTheme {
-        RecurrenceIntervalPicker(
-            selectedInterval = RecurrenceInterval.Off,
-            onIntervalSelected = {},
-            modifier = Modifier.padding(EchoListTheme.dimensions.l)
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun RecurrenceIntervalPickerWeeklyPreview() {
-    EchoListTheme {
-        RecurrenceIntervalPicker(
-            selectedInterval = RecurrenceInterval.Weekly,
-            onIntervalSelected = {},
-            modifier = Modifier.padding(EchoListTheme.dimensions.l)
-        )
     }
 }

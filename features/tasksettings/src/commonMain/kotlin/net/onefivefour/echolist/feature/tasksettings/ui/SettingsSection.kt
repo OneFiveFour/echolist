@@ -1,71 +1,78 @@
 package net.onefivefour.echolist.feature.tasksettings.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 
-/**
- * A titled section consisting of a header label and a bordered surface card that
- * groups related settings controls. Used to give the Main Task Settings screen a
- * clear, scannable visual hierarchy.
- */
 @Composable
 internal fun SettingsSection(
-    title: String,
+    number: String,
+    label: String,
+    value: String,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            style = EchoListTheme.typography.titleMedium,
-            color = EchoListTheme.materialColors.onBackground,
-            modifier = Modifier.padding(
-                start = EchoListTheme.dimensions.xs,
-                bottom = EchoListTheme.dimensions.s
-            )
-        )
+    val dimensions = EchoListTheme.dimensions
+    val colors = EchoListTheme.materialColors
+    val taskColor = EchoListTheme.echoListColorScheme.taskColor
 
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = EchoListTheme.shapes.medium,
-            color = EchoListTheme.materialColors.surface,
-            border = BorderStroke(
-                width = EchoListTheme.dimensions.borderWidth,
-                color = EchoListTheme.materialColors.surfaceVariant
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(EchoListTheme.dimensions.m),
-                content = content
-            )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = EchoListTheme.shapes.extraLarge,
+        color = colors.surface,
+        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = dimensions.buttonMinHeight + dimensions.xl)
+                    .padding(horizontal = dimensions.l, vertical = dimensions.m),
+                horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier.size(dimensions.xxl)
+                        .background(taskColor.copy(alpha = 0.13f), EchoListTheme.shapes.medium),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(number, style = EchoListTheme.typography.labelSmall, color = taskColor)
+                }
+                SettingsLabelValue(
+                    label = label.uppercase(),
+                    value = value,
+                    modifier = Modifier.weight(1f).semantics { heading() }
+                )
+                action?.invoke()
+            }
+            HorizontalDivider(thickness = dimensions.borderWidth, color = colors.outlineVariant)
+            content()
         }
     }
 }
 
-@Preview
 @Composable
-private fun SettingsSectionPreview() {
-    EchoListTheme {
-        SettingsSection(
-            title = "Due date",
-            modifier = Modifier.padding(EchoListTheme.dimensions.l)
-        ) {
-            Text(
-                text = "Section content",
-                style = EchoListTheme.typography.bodyMedium,
-                color = EchoListTheme.materialColors.onSurface
-            )
-        }
+internal fun SettingsLabelValue(label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = EchoListTheme.materialColors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs)) {
+        Text(label, style = EchoListTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        Text(value, style = EchoListTheme.typography.titleSmall, color = colors.onSurface)
     }
 }

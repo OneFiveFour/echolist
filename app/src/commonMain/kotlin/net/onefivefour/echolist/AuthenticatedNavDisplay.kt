@@ -89,7 +89,7 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                     navToDue = { backStack.add(TasksSummaryRoute(route.parentDir)) },
                     navToReminders = { backStack.add(RemindersSummaryRoute) },
                     settingsResults = mainTaskSettingsResults.receiveFor(route.taskListScreenId),
-                    navToMainTaskSettings = { taskListId, initial ->
+                    navToMainTaskSettings = { taskListId, taskListTitle, mainTaskTitle, initial ->
                         backStack.add(
                             MainTaskSettingsRoute(
                                 mainTaskId = initial.mainTaskId,
@@ -97,7 +97,9 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                                 currentRecurrence = initial.recurrence,
                                 currentIsNotificationEnabled = initial.isNotificationEnabled,
                                 taskListScreenId = route.taskListScreenId,
-                                taskListId = taskListId
+                                taskListId = taskListId,
+                                taskListTitle = taskListTitle,
+                                mainTaskTitle = mainTaskTitle
                             )
                         )
                     },
@@ -113,6 +115,9 @@ internal fun AuthenticatedNavDisplay(backStack: NavBackStack<NavKey>) {
                         route.currentRecurrence,
                         route.currentIsNotificationEnabled
                     ),
+                    taskListTitle = route.taskListTitle,
+                    mainTaskTitle = route.mainTaskTitle,
+                    onBack = { backStack.removeLastOrNull() },
                     onResult = mainTaskSettingsResults.senderTo(route.taskListScreenId)
                 )
             }

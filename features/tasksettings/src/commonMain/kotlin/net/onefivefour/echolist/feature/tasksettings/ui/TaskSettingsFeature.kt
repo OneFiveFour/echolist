@@ -12,6 +12,9 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun TaskSettingsFeature(
     initial: TaskSettingsChanges,
+    taskListTitle: String,
+    mainTaskTitle: String,
+    onBack: () -> Unit,
     onResult: TaskSettingsResultSink
 ) {
     val viewModel = koinViewModel<MainTaskSettingsViewModel>(
@@ -34,9 +37,14 @@ fun TaskSettingsFeature(
 
     MainTaskSettingsScreen(
         uiState = uiState,
+        taskListTitle = taskListTitle,
+        mainTaskTitle = mainTaskTitle,
+        onBack = onBack,
         onDateSelected = viewModel::onDateSelected,
+        onDateCleared = viewModel::onDateCleared,
         onRecurrenceIntervalSelected = viewModel::onRecurrenceIntervalSelected,
         onRecurrenceDetailChanged = viewModel::onRecurrenceDetailChanged,
+        onWeekdayToggled = viewModel::onWeekdayToggled,
         onNotificationToggleChanged = viewModel::onNotificationToggleChanged
     )
 }

@@ -16,7 +16,7 @@ fun TaskListFeature(
     parentDir: String,
     taskListId: String?,
     settingsResults: Flow<TaskSettingsChanges>,
-    navToMainTaskSettings: (String?, TaskSettingsChanges) -> Unit,
+    navToMainTaskSettings: (String?, String, String, TaskSettingsChanges) -> Unit,
     navToBrowse: () -> Unit,
     navToDue: () -> Unit,
     navToReminders: () -> Unit,
@@ -55,15 +55,13 @@ fun TaskListFeature(
         onMainTaskCheckedChange = viewModel::onMainTaskCheckedChange,
         onSubTaskCheckedChange = viewModel::onSubTaskCheckedChange,
         onFieldFocusLost = viewModel::onFieldFocusLost,
-        onNavigateToSettings = {
-                mainTaskId,
-                currentDueDate,
-                currentRecurrence,
-                currentIsNotificationEnabled ->
+        onNavigateToSettings = { mainTaskTitle, initialSettings ->
             viewModel.onSettingsNavigationStarted()
             navToMainTaskSettings(
                 viewModel.taskListId,
-                TaskSettingsChanges(mainTaskId, currentDueDate, currentRecurrence, currentIsNotificationEnabled)
+                uiState.titleState.text.toString(),
+                mainTaskTitle,
+                initialSettings
             )
         }
     )

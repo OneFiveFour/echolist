@@ -11,6 +11,7 @@ kotlin.sourceSets.getByName("commonMain").dependencies {
     implementation(project(":core:notifications"))
     implementation(project(":core:recurrence"))
     implementation(libs.kotlinx.datetime)
+    implementation(libs.compose.materialIconsExtended)
 }
 
 compose.resources { packageOfResClass = "net.onefivefour.echolist.feature.tasksettings.resources" }

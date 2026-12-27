@@ -89,7 +89,7 @@ class EditTaskListScreenTest : FunSpec({
                                 onMainTaskCheckedChange = { index, isChecked -> checkedTask = index to isChecked },
                                 onSubTaskCheckedChange = { _, _, _ -> },
                                 onFieldFocusLost = {},
-                                onNavigateToSettings = { taskId, _, _, _ -> settingsTaskId = taskId }
+                                onNavigateToSettings = { _, initial -> settingsTaskId = initial.mainTaskId }
                             )
                         }
                     }.use { scene ->

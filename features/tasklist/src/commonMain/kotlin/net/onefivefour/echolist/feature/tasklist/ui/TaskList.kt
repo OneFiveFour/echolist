@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
@@ -34,7 +35,7 @@ internal fun TaskList(
     onSubTaskCheckedChange: (Int, Int, Boolean) -> Unit,
     onFieldFocusLost: () -> Unit,
     onMainTaskDescriptionFocusChanged: (String, Boolean) -> Unit,
-    onNavigateToSettings: (String, String, String, Boolean) -> Unit,
+    onNavigateToSettings: (String, TaskSettingsChanges) -> Unit,
     focusTarget: FocusTarget?,
     onFocusHandled: () -> Unit,
     onMainTaskKeyboardAction: (String) -> Unit,
@@ -103,10 +104,13 @@ internal fun TaskList(
                 },
                 onNavigateToSettings = {
                     onNavigateToSettings(
-                        mainTask.id,
-                        mainTask.dueDateState.text.toString(),
-                        mainTask.recurrenceState.text.toString(),
-                        mainTask.isNotificationEnabled
+                        mainTask.descriptionState.text.toString(),
+                        TaskSettingsChanges(
+                            mainTaskId = mainTask.id,
+                            dueDate = mainTask.dueDateState.text.toString(),
+                            recurrence = mainTask.recurrenceState.text.toString(),
+                            isNotificationEnabled = mainTask.isNotificationEnabled
+                        )
                     )
                 },
                 onMainTaskKeyboardAction = onMainTaskKeyboardAction,
