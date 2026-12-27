@@ -33,15 +33,6 @@ internal fun displayLabel(interval: RecurrenceInterval, selected: RecurrenceInte
 }
 
 /**
- * Toggles the presence of [day] in [days].
- * If [day] is present, it is removed; if absent, it is added.
- * This mirrors the DailyDetailContent's onDayToggled callback behavior.
- */
-internal fun toggleDay(days: Set<DayOfWeek>, day: DayOfWeek): Set<DayOfWeek> {
-    return if (day in days) days - day else days + day
-}
-
-/**
  * Feature: recurrence-pattern-picker, Property 1: Label mapping correctness
  *
  * *For any* `RecurrenceInterval` in the entries list, its `shortLabel` and `fullLabel` must match

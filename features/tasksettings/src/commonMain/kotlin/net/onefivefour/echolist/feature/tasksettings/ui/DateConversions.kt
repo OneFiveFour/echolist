@@ -6,11 +6,11 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-internal fun dueDateToUtcMillis(dueDate: String): Long? = runCatching {
-    LocalDate.parse(dueDate)
-        .atStartOfDayIn(TimeZone.UTC)
-        .toEpochMilliseconds()
-}.getOrNull()
+internal fun String.toLocalDateOrNull(): LocalDate? =
+    runCatching { LocalDate.parse(this) }.getOrNull()
+
+internal fun dueDateToUtcMillis(dueDate: String): Long? =
+    dueDate.toLocalDateOrNull()?.atStartOfDayIn(TimeZone.UTC)?.toEpochMilliseconds()
 
 internal fun utcMillisToDueDate(utcMillis: Long): String =
     Instant.fromEpochMilliseconds(utcMillis)

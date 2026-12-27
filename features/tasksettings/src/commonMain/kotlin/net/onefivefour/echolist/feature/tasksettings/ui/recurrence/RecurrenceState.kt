@@ -1,6 +1,7 @@
 package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
 
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 
 internal sealed interface RecurrenceState {
     val interval: RecurrenceInterval
@@ -16,7 +17,8 @@ internal sealed interface RecurrenceState {
     }
 
     data class Weekly(
-        val everyNWeeks: Int? = 1
+        val everyNWeeks: Int? = 1,
+        val selectedDays: Set<DayOfWeek> = emptySet()
     ) : RecurrenceState {
         override val interval = RecurrenceInterval.Weekly
     }
@@ -32,3 +34,9 @@ internal sealed interface RecurrenceState {
         override val interval = RecurrenceInterval.Yearly
     }
 }
+
+internal fun RecurrenceState.Weekly.selectedDaysOrDueWeekday(dueDate: LocalDate?): Set<DayOfWeek> =
+    selectedDays.ifEmpty { dueDate?.let { setOf(it.dayOfWeek) }.orEmpty() }
+
+internal fun toggleDay(days: Set<DayOfWeek>, day: DayOfWeek): Set<DayOfWeek> =
+    if (day in days) days - day else days + day
