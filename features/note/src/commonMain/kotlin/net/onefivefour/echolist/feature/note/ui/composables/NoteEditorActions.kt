@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -35,6 +35,7 @@ import net.onefivefour.echolist.feature.note.resources.editor_edit
 import net.onefivefour.echolist.feature.note.resources.editor_preview
 import net.onefivefour.echolist.feature.note.resources.editor_save
 import net.onefivefour.echolist.feature.note.resources.editor_saving
+import net.onefivefour.echolist.feature.note.ui.EditNoteUiState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

@@ -33,7 +33,7 @@ internal class EditNoteScreenTest : FunSpec({
                             isDarkTheme = isDarkTheme,
                             themeManager = ThemeManager(listOf(EchoListDefaultTheme))
                         ) {
-                            EditNoteScreen(
+                            _root_ide_package_.net.onefivefour.echolist.feature.note.ui.composables.EditNoteScreen(
                                 uiState = EditNoteUiState(
                                     titleState = TextFieldState("Thoughts on making space"),
                                     contentState = TextFieldState(sampleMarkdown, TextRange.Zero),

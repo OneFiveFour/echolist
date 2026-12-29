@@ -87,7 +87,7 @@ internal class EditNoteViewModel(
         }
     }
 
-    fun onBackFromEditor(titleRequiredMessage: String, saveFailedMessage: String) {
+    fun onBackClick(titleRequiredMessage: String, saveFailedMessage: String) {
         if (isLeaving || uiState.value.isSaving) return
 
         val draft = currentDraft()

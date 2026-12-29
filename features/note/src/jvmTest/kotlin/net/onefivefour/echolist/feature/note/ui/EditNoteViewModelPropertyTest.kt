@@ -102,8 +102,8 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
             testScheduler.runCurrent()
 
             vm.uiState.value.contentState.edit { replace(0, length, "Updated") }
-            vm.onBackFromEditor("Title required", "Save failed")
-            vm.onBackFromEditor("Title required", "Save failed")
+            vm.onBackClick("Title required", "Save failed")
+            vm.onBackClick("Title required", "Save failed")
             testScheduler.runCurrent()
             vm.uiState.value.isSaving shouldBe true
             navigationCount shouldBe 0
@@ -127,11 +127,11 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
             testScheduler.runCurrent()
 
             vm.uiState.value.contentState.edit { append("Draft") }
-            vm.onBackFromEditor("Title required", "Save failed")
+            vm.onBackClick("Title required", "Save failed")
             vm.uiState.value.error shouldBe "Title required"
 
             vm.uiState.value.titleState.edit { append("Title") }
-            vm.onBackFromEditor("Title required", "Save failed")
+            vm.onBackClick("Title required", "Save failed")
             testScheduler.runCurrent()
             vm.uiState.value.error shouldBe "Save failed"
             vm.uiState.value.contentState.text.toString() shouldBe "Draft"
@@ -146,7 +146,7 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
             val vm = EditNoteViewModel(EditNoteMode.Edit(original.id), repo)
             testScheduler.runCurrent()
 
-            vm.onBackFromEditor("Title required", "Save failed")
+            vm.onBackClick("Title required", "Save failed")
             testScheduler.runCurrent()
             repo.updateNoteCalls.size shouldBe 0
             vm.navigateBack.first() shouldBe Unit

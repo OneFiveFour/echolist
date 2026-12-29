@@ -18,6 +18,7 @@ import io.kotest.matchers.shouldBe
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.designsystem.ui.theme.ThemeManager
 import net.onefivefour.echolist.core.designsystem.ui.theme.colorscheme.EchoListDefaultTheme
+import net.onefivefour.echolist.feature.note.ui.composables.NotePreviewScreen
 import java.io.File
 import javax.swing.SwingUtilities
 import kotlin.time.Clock

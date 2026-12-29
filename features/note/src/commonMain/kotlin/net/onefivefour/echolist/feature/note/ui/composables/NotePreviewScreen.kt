@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,8 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicat
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_title_placeholder
+import net.onefivefour.echolist.feature.note.ui.EditNoteUiState
+import net.onefivefour.echolist.feature.note.ui.MarkdownSubsetParser
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

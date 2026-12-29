@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import net.onefivefour.echolist.core.designsystem.ui.components.ElCard
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
+import net.onefivefour.echolist.feature.note.ui.MarkdownToolbarAction
 import org.jetbrains.compose.resources.painterResource
 
 private val formattingActions = listOf(

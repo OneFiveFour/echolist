@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,12 +26,12 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElIconContainer
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.preview_note
+import net.onefivefour.echolist.feature.note.ui.MarkdownBlock
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun NotePreviewHeader(isDesktop: Boolean) {
     val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val horizontalPadding = if (isDesktop) dimensions.xxxl + dimensions.xxl else dimensions.l + dimensions.xs
     Column(Modifier.fillMaxWidth()) {

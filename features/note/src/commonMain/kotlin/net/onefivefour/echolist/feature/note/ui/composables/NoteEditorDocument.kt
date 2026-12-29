@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +28,7 @@ import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_character_count
 import net.onefivefour.echolist.feature.note.resources.editor_title_label
 import net.onefivefour.echolist.feature.note.resources.editor_title_placeholder
+import net.onefivefour.echolist.feature.note.ui.EditNoteUiState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 

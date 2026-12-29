@@ -3,6 +3,7 @@ package net.onefivefour.echolist.feature.note.ui
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import net.onefivefour.echolist.feature.note.ui.composables.estimateReadingMinutes
 
 internal class MarkdownSubsetParserTest : FunSpec({
 

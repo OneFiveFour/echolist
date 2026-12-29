@@ -9,6 +9,8 @@ import net.onefivefour.echolist.core.files.domain.normalizePath
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.editor_save_failed
 import net.onefivefour.echolist.feature.note.resources.editor_title_required
+import net.onefivefour.echolist.feature.note.ui.composables.EditNoteScreen
+import net.onefivefour.echolist.feature.note.ui.composables.NotePreviewScreen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -31,7 +33,7 @@ fun NoteFeature(parentDir: String, noteId: String?, onBack: () -> Unit) {
     val notePreviewScrollState = rememberLazyListState()
     val titleRequiredMessage = stringResource(Res.string.editor_title_required)
     val saveFailedMessage = stringResource(Res.string.editor_save_failed)
-    val onBackClick = { viewModel.onBackFromEditor(titleRequiredMessage, saveFailedMessage) }
+    val onBackClick = { viewModel.onBackClick(titleRequiredMessage, saveFailedMessage) }
 
     if (uiState.isPreview || uiState.isLoading) {
         NotePreviewScreen(

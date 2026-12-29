@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,9 +31,9 @@ private val editorMaxWidth = 1000.dp
 
 @Composable
 internal fun EditNoteScreen(
-    uiState: EditNoteUiState,
+    uiState: net.onefivefour.echolist.feature.note.ui.EditNoteUiState,
     onPreviewToggle: () -> Unit,
-    onToolbarAction: (MarkdownToolbarAction) -> Unit,
+    onToolbarAction: (net.onefivefour.echolist.feature.note.ui.MarkdownToolbarAction) -> Unit,
     onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onBack: () -> Unit,
@@ -45,7 +45,7 @@ internal fun EditNoteScreen(
     val editorSidePadding = if (isDesktop) dimensions.xxxl else dimensions.l + dimensions.xs
     val footerSidePadding = if (isDesktop) dimensions.xl else dimensions.m
     val contentFocusRequester = remember { FocusRequester() }
-    val format: (MarkdownToolbarAction) -> Unit = { action ->
+    val format: (net.onefivefour.echolist.feature.note.ui.MarkdownToolbarAction) -> Unit = { action ->
         onToolbarAction(action)
         contentFocusRequester.requestFocus()
     }
@@ -60,7 +60,10 @@ internal fun EditNoteScreen(
                 onPreview = onPreviewToggle,
                 onSave = onSaveClick,
                 onDelete = onDeleteClick,
-                modifier = Modifier.padding(horizontal = editorSidePadding, vertical = dimensions.xl)
+                modifier = Modifier.padding(
+                    horizontal = editorSidePadding,
+                    vertical = dimensions.xl
+                )
                     .widthIn(max = editorMaxWidth)
                     .fillMaxWidth()
             )
@@ -101,7 +104,11 @@ internal fun EditNoteScreen(
                     bottom = dimensions.xl
                 )
             ) {
-                MarkdownToolbar(!uiState.isSaving, format, Modifier.align(Alignment.BottomCenter))
+                MarkdownToolbar(
+                    !uiState.isSaving,
+                    format,
+                    Modifier.align(Alignment.BottomCenter)
+                )
                 ElBackButton(
                     onBack = onBack,
                     modifier = Modifier.align(Alignment.BottomEnd),

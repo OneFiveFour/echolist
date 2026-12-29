@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +47,9 @@ import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.format_check_box_checked
 import net.onefivefour.echolist.feature.note.resources.format_check_box_unchecked
+import net.onefivefour.echolist.feature.note.ui.ChecklistItem
+import net.onefivefour.echolist.feature.note.ui.MarkdownBlock
+import net.onefivefour.echolist.feature.note.ui.MarkdownInline
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

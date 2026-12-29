@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.note.ui
+package net.onefivefour.echolist.feature.note.ui.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +18,7 @@ import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivi
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.note.resources.Res
 import net.onefivefour.echolist.feature.note.resources.preview_empty
+import net.onefivefour.echolist.feature.note.ui.MarkdownBlock
 import org.jetbrains.compose.resources.stringResource
 
 private val articleMaxWidth = 760.dp
