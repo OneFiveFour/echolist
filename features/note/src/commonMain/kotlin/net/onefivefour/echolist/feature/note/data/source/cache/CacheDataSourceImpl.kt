@@ -2,15 +2,15 @@ package net.onefivefour.echolist.feature.note.data.source.cache
 
 import net.onefivefour.echolist.core.database.data.DatabaseProvider
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.cash.sqldelight.async.coroutines.awaitAsList
-import net.onefivefour.echolist.feature.note.domain.model.Note
+import net.onefivefour.echolist.feature.note.domain.model.Note as DomainNote
+import net.onefivefour.echolist.cache.Note as CacheNote
 
 internal class CacheDataSourceImpl(
     private val databaseProvider: DatabaseProvider,
     private val currentTimeMillis: () -> Long = { currentEpochMillis() }
 ) : CacheDataSource {
 
-    override suspend fun saveNote(note: Note) {
+    override suspend fun saveNote(note: DomainNote) {
         val database = databaseProvider.get()
         database.notesQueries.insertOrReplace(
             id = note.id,
@@ -22,7 +22,7 @@ internal class CacheDataSourceImpl(
         )
     }
 
-    override suspend fun getNote(id: String): Note? {
+    override suspend fun getNote(id: String): DomainNote? {
         val database = databaseProvider.get()
         return database.notesQueries.selectById(id).awaitAsOneOrNull()?.toDomain()
     }
@@ -32,37 +32,14 @@ internal class CacheDataSourceImpl(
         database.notesQueries.deleteById(id)
     }
 
-    override suspend fun saveEntries(parentDir: String, entries: List<String>) {
-        val database = databaseProvider.get()
-        database.transaction {
-            database.folderQueries.deleteByParentPath(parentDir)
-            val now = currentTimeMillis()
-            entries.forEach { entryPath ->
-                database.folderQueries.insertOrReplace(
-                    parentPath = parentDir,
-                    entryPath = entryPath,
-                    cachedAt = now
-                )
-            }
-        }
-    }
-
-    override suspend fun listEntries(parentDir: String): List<String> {
-        val database = databaseProvider.get()
-        return database.folderQueries.selectByParentPath(parentDir).awaitAsList()
-    }
-
     override suspend fun clear() {
         val database = databaseProvider.get()
-        database.transaction {
-            database.notesQueries.deleteAll()
-            database.folderQueries.deleteAll()
-        }
+        database.notesQueries.deleteAll()
     }
 }
 
-private fun net.onefivefour.echolist.cache.Note.toDomain(): Note {
-    return Note(
+private fun CacheNote.toDomain(): DomainNote {
+    return DomainNote(
         id = id,
         parentDir = parentDir,
         title = title,

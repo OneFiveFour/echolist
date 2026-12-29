@@ -12,6 +12,7 @@ import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
 import net.onefivefour.echolist.cache.EchoListDatabase
 import app.cash.sqldelight.async.coroutines.synchronous
+import net.onefivefour.echolist.core.database.data.DatabaseProvider
 import net.onefivefour.echolist.feature.note.domain.model.Note
 
 /**
@@ -58,6 +59,22 @@ internal class CacheDataSourcePropertyTest : FunSpec({
             retrieved.title shouldBe note.title
             retrieved.content shouldBe note.content
             retrieved.updatedAt shouldBe note.updatedAt
+        }
+    }
+
+    test("clear removes all cached notes") {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            EchoListDatabase.Schema.synchronous().create(driver)
+            val database = EchoListDatabase(driver)
+            val cache = CacheDataSourceImpl(databaseProvider = DatabaseProvider { database })
+            val note = Note(id = "first", parentDir = "", title = "First", content = "Content", updatedAt = 1L)
+            cache.saveNote(note)
+            cache.saveNote(note.copy(id = "second", parentDir = "folder"))
+
+            cache.clear()
+
+            cache.getNote("first") shouldBe null
+            cache.getNote("second") shouldBe null
         }
     }
 

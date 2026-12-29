@@ -34,6 +34,7 @@
 
 ## Boundaries and verification
 
+- EchoList is unreleased. Before the first release, all existing installations and local databases can be recreated and initialized from scratch. Schema changes do not require migrations or compatibility code for pre-release installations.
 - UI depends on domain contracts; data implements them; DI wires implementations. Domain must not import UI, platform UI, Koin, Ktor, SQLDelight, generated protocol messages or data implementations.
 - Repository operations return `Result<T>`. Preserve coroutine cancellation. Common code uses an injected dispatcher or `Dispatchers.Default`, not `Dispatchers.IO`.
 - Use `EchoListTheme.*`, shared design tokens and module-owned resources for UI.
