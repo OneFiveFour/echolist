@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 private val articleMaxWidth = 760.dp
 
 @Composable
-internal fun NotePreviewArticle(
+internal fun NotePreview(
     title: String,
     markdownBlocks: List<MarkdownBlock>,
     updatedAt: Long?,

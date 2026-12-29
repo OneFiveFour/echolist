@@ -62,7 +62,7 @@ internal fun NotePreviewScreen(
                 ElLoadingIndicator(modifier = Modifier.fillMaxWidth().weight(1f))
             }
             else -> {
-                NotePreviewArticle(
+                NotePreview(
                     title = title,
                     markdownBlocks = markdownBlocks,
                     updatedAt = uiState.updatedAt,
@@ -75,7 +75,7 @@ internal fun NotePreviewScreen(
 
         uiState.error?.let { errorMessage ->
             Box(Modifier.padding(horizontal = actionPadding, vertical = EchoListTheme.dimensions.s)) {
-                EditNoteError(errorMessage)
+                NoteError(errorMessage)
             }
         }
 

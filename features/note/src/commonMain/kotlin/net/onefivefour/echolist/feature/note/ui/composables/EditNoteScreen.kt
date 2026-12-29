@@ -92,7 +92,7 @@ internal fun EditNoteScreen(
                 Modifier.padding(start = editorSidePadding, end = editorSidePadding, bottom = dimensions.s)
                     .widthIn(max = editorMaxWidth)
             ) {
-                EditNoteError(errorMessage)
+                NoteError(errorMessage)
             }
         }
 

@@ -29,15 +29,22 @@ internal fun NotePreviewActions(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dimensions = EchoListTheme.dimensions
     val canInteract = !uiState.isLoading && !uiState.isSaving
-    ElCard(modifier = modifier, shadowElevation = dimensions.m) {
+    ElCard(
+        modifier = modifier,
+        shadowElevation = EchoListTheme.dimensions.m
+    ) {
         Row(
-            modifier = Modifier.padding(dimensions.xs),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.xs),
+            modifier = Modifier.padding(EchoListTheme.dimensions.xs),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val buttonModifier = if (isDesktop) Modifier else Modifier.weight(1f)
+
+            val buttonModifier = when {
+                isDesktop -> Modifier
+                else -> Modifier.weight(1f)
+            }
+
             NoteActionButton(
                 label = stringResource(Res.string.editor_delete),
                 icon = Icons.Outlined.Delete,

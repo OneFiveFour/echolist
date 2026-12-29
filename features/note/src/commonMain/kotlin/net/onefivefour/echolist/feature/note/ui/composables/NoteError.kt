@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 
 @Composable
-internal fun EditNoteError(errorMessage: String) {
+internal fun NoteError(errorMessage: String) {
     Spacer(modifier = Modifier.height(EchoListTheme.dimensions.s))
     Text(
         text = errorMessage,
