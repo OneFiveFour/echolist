@@ -2,6 +2,9 @@
 
 package net.onefivefour.echolist.feature.tasksettings.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -23,9 +26,10 @@ import javax.swing.SwingUtilities
 class MainTaskSettingsScreenTest : FunSpec({
     test("renders the scheduling panels and exposes date, recurrence and reminder controls") {
         SwingUtilities.invokeAndWait {
-            for ((width, height) in listOf(402 to 1292, 1280 to 1080)) {
+            for ((width, height) in listOf(320 to 1292, 360 to 1292, 402 to 1292, 1280 to 1080)) {
                 for (isDarkTheme in listOf(false, true)) {
-                    var selectedDate: LocalDate? = null
+                    var dueDate by mutableStateOf<LocalDate?>(LocalDate(2026, 12, 31))
+                    val dateSelections = mutableListOf<LocalDate>()
                     var selectedInterval: RecurrenceInterval? = null
                     var toggledDay: DayOfWeek? = null
                     var recurrence: RecurrenceState? = null
@@ -39,15 +43,21 @@ class MainTaskSettingsScreenTest : FunSpec({
                         ) {
                             MainTaskSettingsScreen(
                                 uiState = MainTaskSettingsUiState(
-                                    selectedDueDate = LocalDate(2026, 12, 31),
+                                    selectedDueDate = dueDate,
                                     recurrenceState = RecurrenceState.Weekly(),
                                     isNotificationEnabled = false
                                 ),
                                 taskListTitle = "Weekly reset",
                                 mainTaskTitle = "Review next week’s calendar",
                                 onBack = { backClicks++ },
-                                onDateSelected = { selectedDate = it },
-                                onDateCleared = { clearClicks++ },
+                                onDateSelected = {
+                                    dateSelections.add(it)
+                                    dueDate = it
+                                },
+                                onDateCleared = {
+                                    clearClicks++
+                                    dueDate = null
+                                },
                                 onRecurrenceIntervalSelected = { selectedInterval = it },
                                 onRecurrenceDetailChanged = { recurrence = it },
                                 onWeekdayToggled = { toggledDay = it },
@@ -55,12 +65,15 @@ class MainTaskSettingsScreenTest : FunSpec({
                             )
                         }
                     }.use { scene ->
-                        scene.render().use { image ->
+                        scene.render(0L).close()
+                        var frameTime = 16_666_667L
+                        scene.render(frameTime).use { image ->
                             val mode = if (isDarkTheme) "dark" else "light"
                             File("build/task-settings-$width-$height-$mode.png")
                                 .writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
                         val nodes = scene.settingsNodes()
+                        dateSelections.isEmpty() shouldBe true
                         val isWide = width >= 1200
                         nodes.any { it.hasText("Weekly reset") } shouldBe isWide
                         nodes.any { it.hasText("Applies on return") } shouldBe isWide
@@ -81,12 +94,33 @@ class MainTaskSettingsScreenTest : FunSpec({
                         isReminderEnabled shouldBe true
                         nodes.clickControl { it.hasText("Clear") }
                         clearClicks shouldBe 1
-                        nodes.clickControl { it.hasText("30") }
-                        selectedDate shouldBe LocalDate(2026, 12, 30)
-                        nodes.clickControl { it.hasDescription("Next month") }
-                        scene.render().close()
-                        scene.settingsNodes().clickControl { it.hasText("30") }
-                        selectedDate shouldBe LocalDate(2027, 1, 30)
+                        repeat(3) {
+                            frameTime += 16_666_667
+                            scene.render(frameTime).close()
+                        }
+                        val clearedNodes = scene.settingsNodes()
+                        clearedNodes.any {
+                            it.hasTextContaining("December 31") && it.config.getOrNull(SemanticsProperties.Selected) == true
+                        } shouldBe false
+                        clearedNodes.clickControl { it.hasTextContaining("December 30") }
+                        dateSelections.last() shouldBe LocalDate(2026, 12, 30)
+                        clearedNodes.clickControl { it.hasDescription("Change to next month") }
+                        repeat(40) {
+                            frameTime += 16_666_667
+                            scene.render(frameTime).close()
+                        }
+                        scene.settingsNodes().clickControl { it.hasTextContaining("January 30") }
+                        dateSelections.last() shouldBe LocalDate(2027, 1, 30)
+
+                        dueDate = LocalDate(2027, 2, 2)
+                        repeat(3) {
+                            frameTime += 16_666_667
+                            scene.render(frameTime).close()
+                        }
+                        scene.settingsNodes().any {
+                            it.hasTextContaining("February 2") && it.config.getOrNull(SemanticsProperties.Selected) == true
+                        } shouldBe true
+                        dateSelections.size shouldBe 2
                         nodes.first { it.config.getOrNull(SemanticsProperties.TestTag) == "browser-back" }
                             .config[SemanticsActions.OnClick].action!!.invoke()
                         backClicks shouldBe 1
@@ -109,6 +143,9 @@ private fun List<SemanticsNode>.clickControl(matches: (SemanticsNode) -> Boolean
 
 private fun SemanticsNode.hasText(text: String): Boolean =
     config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true
+
+private fun SemanticsNode.hasTextContaining(text: String): Boolean =
+    config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(text) } == true
 
 private fun SemanticsNode.hasDescription(label: String): Boolean =
     config.getOrNull(SemanticsProperties.ContentDescription) == listOf(label)

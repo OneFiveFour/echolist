@@ -1,82 +1,17 @@
 package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.format
-import kotlinx.datetime.format.DayOfWeekNames
-import kotlinx.datetime.format.MonthNames
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.minusMonth
-import kotlinx.datetime.onDay
-import kotlinx.datetime.plusMonth
-import kotlinx.datetime.todayIn
-import kotlinx.datetime.yearMonth
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_choose_year
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_clear_date
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_due_date
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_next_month
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_previous_month
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-
-private val monthAndYearFormat = YearMonth.Format {
-    monthName(MonthNames.ENGLISH_FULL)
-    chars(" ")
-    year(Padding.NONE)
-}
-
-private val fullDateFormat = LocalDate.Format {
-    dayOfWeek(DayOfWeekNames.ENGLISH_FULL)
-    chars(", ")
-    monthName(MonthNames.ENGLISH_FULL)
-    chars(" ")
-    day(Padding.NONE)
-    chars(", ")
-    year(Padding.NONE)
-}
 
 @Composable
 internal fun SettingsDueDate(
@@ -113,179 +48,9 @@ internal fun SettingsDueDate(
             }
         }
     ) {
-        SettingsCalendar(selectedDate, onDateSelected)
-    }
-}
-
-@Composable
-private fun SettingsCalendar(
-    selectedDate: LocalDate?,
-    onDateSelected: (LocalDate) -> Unit
-) {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-    var displayedMonthKey by rememberSaveable {
-        mutableStateOf((selectedDate ?: today).yearMonth.toString())
-    }
-    val displayedMonth = YearMonth.parse(displayedMonthKey)
-    val previousMonth = displayedMonth.minusMonth()
-    val nextMonth = displayedMonth.plusMonth()
-    val defaultYearRange = DatePickerDefaults.YearRange
-    val selectedYear = selectedDate?.year ?: displayedMonth.year
-    val yearRange = minOf(defaultYearRange.first, selectedYear)..maxOf(defaultYearRange.last, selectedYear)
-    var isYearPickerVisible by rememberSaveable { mutableStateOf(false) }
-    var lastSelectedEpochDay by rememberSaveable { mutableStateOf(selectedDate?.toEpochDays()) }
-
-    LaunchedEffect(selectedDate) {
-        val selectedEpochDay = selectedDate?.toEpochDays()
-        if (selectedEpochDay != lastSelectedEpochDay && selectedDate != null) {
-            displayedMonthKey = selectedDate.yearMonth.toString()
-        }
-        lastSelectedEpochDay = selectedEpochDay
-    }
-
-    fun showMonth(month: YearMonth) {
-        displayedMonthKey = month.toString()
-        isYearPickerVisible = false
-    }
-
-    Column(Modifier.fillMaxWidth().padding(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.m)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = { showMonth(previousMonth) },
-                enabled = previousMonth.year in yearRange
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = stringResource(Res.string.settings_previous_month),
-                    modifier = Modifier.size(EchoListTheme.dimensions.xl)
-                )
-            }
-            val chooseYearLabel = stringResource(Res.string.settings_choose_year)
-            TextButton(
-                onClick = { isYearPickerVisible = !isYearPickerVisible },
-                modifier = Modifier.weight(1f).semantics { contentDescription = chooseYearLabel }
-            ) {
-                Text(
-                    text = displayedMonth.format(monthAndYearFormat),
-                    style = EchoListTheme.typography.titleSmall,
-                    color = EchoListTheme.materialColors.onSurface
-                )
-            }
-            IconButton(
-                onClick = { showMonth(nextMonth) },
-                enabled = nextMonth.year in yearRange
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(Res.string.settings_next_month),
-                    modifier = Modifier.size(EchoListTheme.dimensions.xl)
-                )
-            }
-        }
-
-        if (isYearPickerVisible) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                state = rememberLazyGridState(initialFirstVisibleItemIndex = displayedMonth.year - yearRange.first),
-                modifier = Modifier.fillMaxWidth().height(EchoListTheme.dimensions.xxxl * 5).selectableGroup()
-            ) {
-                items(yearRange.toList()) { year ->
-                    Box(
-                        modifier = Modifier.height(EchoListTheme.dimensions.xxxl)
-                            .clip(EchoListTheme.shapes.small)
-                            .selectable(
-                                selected = year == displayedMonth.year,
-                                role = Role.RadioButton,
-                                onClick = { showMonth(YearMonth(year, displayedMonth.month)) }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = year.toString(),
-                            style = EchoListTheme.typography.labelLarge,
-                            color = if (year == displayedMonth.year) {
-                                EchoListTheme.echoListColorScheme.taskColor
-                            } else {
-                                EchoListTheme.materialColors.onSurface
-                            }
-                        )
-                    }
-                }
-            }
-        } else {
-            MonthDays(
-                displayedMonth = displayedMonth,
-                today = today,
-                selectedDate = selectedDate,
-                onDateSelected = onDateSelected
-            )
-        }
-    }
-}
-
-@Composable
-private fun MonthDays(
-    displayedMonth: YearMonth,
-    today: LocalDate,
-    selectedDate: LocalDate?,
-    onDateSelected: (LocalDate) -> Unit
-) {
-    val startOffset = displayedMonth.firstDay.dayOfWeek.ordinal
-    val dayCount = displayedMonth.numberOfDays
-    val weekCount = (startOffset + dayCount + DayOfWeek.entries.lastIndex) / DayOfWeek.entries.size
-
-    Row(Modifier.fillMaxWidth()) {
-        DayOfWeekNames.ENGLISH_FULL.names.forEach { day ->
-            Box(
-                modifier = Modifier.weight(1f).height(EchoListTheme.dimensions.xl).semantics { contentDescription = day },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(day.take(1), style = EchoListTheme.typography.labelSmall, color = EchoListTheme.materialColors.onSurfaceVariant)
-            }
-        }
-    }
-
-    Column(Modifier.selectableGroup()) {
-        repeat(weekCount) { week ->
-            Row(Modifier.fillMaxWidth()) {
-                repeat(DayOfWeek.entries.size) { column ->
-                    val day = week * DayOfWeek.entries.size + column - startOffset + 1
-                    if (day in 1..dayCount) {
-                        val date = displayedMonth.onDay(day)
-                        val isSelected = date == selectedDate
-                        val description = date.format(fullDateFormat)
-                        Box(
-                            modifier = Modifier.weight(1f).padding(EchoListTheme.dimensions.xxs)
-                                .height(EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.xs)
-                                .clip(EchoListTheme.shapes.small)
-                                .then(if (isSelected) Modifier.background(EchoListTheme.echoListColorScheme.taskColor) else Modifier)
-                                .selectable(
-                                    selected = isSelected,
-                                    role = Role.RadioButton,
-                                    onClick = { onDateSelected(date) }
-                                )
-                                .semantics { contentDescription = description },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = day.toString(),
-                                style = EchoListTheme.typography.labelMedium,
-                                color = when {
-                                    isSelected -> EchoListTheme.materialColors.onPrimary
-                                    date == today -> EchoListTheme.echoListColorScheme.taskColor
-                                    else -> EchoListTheme.materialColors.onSurface
-                                }
-                            )
-                        }
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
+        SettingsDatePicker(
+            selectedDate = selectedDate,
+            onDateSelected = onDateSelected
+        )
     }
 }

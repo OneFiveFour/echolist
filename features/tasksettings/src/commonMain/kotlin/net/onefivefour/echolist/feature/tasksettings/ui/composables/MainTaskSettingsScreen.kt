@@ -3,7 +3,6 @@ package net.onefivefour.echolist.feature.tasksettings.ui.composables
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +16,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -130,38 +131,38 @@ internal fun MainTaskSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                 ) {
                     SchedulingContext(taskTitle)
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        maxItemsInEachRow = if (hasSideBySideCards) 2 else 1,
-                        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l),
-                        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
-                    ) {
-                        SettingsDueDate(
-                            selectedDate = selectedDate,
-                            dueDateLabel = dueDateLabel,
-                            onDateSelected = onDateSelected,
-                            onDateCleared = onDateCleared,
-                            modifier = Modifier.weight(0.45f)
-                        )
-                        Column(
-                            modifier = Modifier.weight(0.55f),
-                            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
-                        ) {
-                            SettingsRecurrence(
-                                uiState = uiState,
-                                recurrenceLabel = recurrenceLabel,
-                                hasWideCard = hasSideBySideCards,
-                                onIntervalSelected = onRecurrenceIntervalSelected,
-                                onRecurrenceDetailChanged = onRecurrenceDetailChanged,
-                                onWeekdayToggled = onWeekdayToggled
+                    SettingsCards(
+                        hasSideBySideCards = hasSideBySideCards,
+                        dueDateCard = { modifier ->
+                            SettingsDueDate(
+                                selectedDate = selectedDate,
+                                dueDateLabel = dueDateLabel,
+                                onDateSelected = onDateSelected,
+                                onDateCleared = onDateCleared,
+                                modifier = modifier
                             )
-                            SettingsReminder(
-                                isReminderOn = isReminderOn,
-                                canToggleReminder = uiState.isNotificationToggleEnabled,
-                                onReminderChanged = onNotificationToggleChanged
-                            )
+                        },
+                        recurrenceCards = { modifier ->
+                            Column(
+                                modifier = modifier,
+                                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
+                            ) {
+                                SettingsRecurrence(
+                                    uiState = uiState,
+                                    recurrenceLabel = recurrenceLabel,
+                                    hasWideCard = hasSideBySideCards,
+                                    onIntervalSelected = onRecurrenceIntervalSelected,
+                                    onRecurrenceDetailChanged = onRecurrenceDetailChanged,
+                                    onWeekdayToggled = onWeekdayToggled
+                                )
+                                SettingsReminder(
+                                    isReminderOn = isReminderOn,
+                                    canToggleReminder = uiState.isNotificationToggleEnabled,
+                                    onReminderChanged = onNotificationToggleChanged
+                                )
+                            }
                         }
-                    }
+                    )
                 }
             }
 
@@ -170,6 +171,35 @@ internal fun MainTaskSettingsScreen(
                 modifier = Modifier.align(Alignment.BottomEnd)
                     .padding(end = EchoListTheme.dimensions.xl, bottom = EchoListTheme.dimensions.xl)
             )
+        }
+    }
+}
+
+@Composable
+private fun SettingsCards(
+    hasSideBySideCards: Boolean,
+    dueDateCard: @Composable (Modifier) -> Unit,
+    recurrenceCards: @Composable (Modifier) -> Unit
+) {
+    val movableDueDateCard = remember {
+        movableContentOf { content: @Composable (Modifier) -> Unit, modifier: Modifier -> content(modifier) }
+    }
+    val movableRecurrenceCards = remember {
+        movableContentOf { content: @Composable (Modifier) -> Unit, modifier: Modifier -> content(modifier) }
+    }
+
+    if (hasSideBySideCards) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
+        ) {
+            movableDueDateCard(dueDateCard, Modifier.weight(0.45f))
+            movableRecurrenceCards(recurrenceCards, Modifier.weight(0.55f))
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)) {
+            movableDueDateCard(dueDateCard, Modifier.fillMaxWidth())
+            movableRecurrenceCards(recurrenceCards, Modifier.fillMaxWidth())
         }
     }
 }

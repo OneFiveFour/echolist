@@ -7,9 +7,6 @@
     <string name="settings_due_date">Due date</string>
     <string name="settings_no_due_date">No due date</string>
     <string name="settings_clear_date">Clear</string>
-    <string name="settings_previous_month">Previous month</string>
-    <string name="settings_next_month">Next month</string>
-    <string name="settings_choose_year">Choose year</string>
     <string name="settings_recurrence">Recurrence</string>
     <string name="settings_none">None</string>
     <string name="settings_daily">Daily</string>
