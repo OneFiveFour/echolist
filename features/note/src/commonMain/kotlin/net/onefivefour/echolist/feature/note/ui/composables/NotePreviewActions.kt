@@ -28,7 +28,6 @@ internal fun NotePreviewActions(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
     val canInteract = !uiState.isLoading && !uiState.isSaving
     ElCard(
         modifier = modifier,
@@ -41,7 +40,7 @@ internal fun NotePreviewActions(
         ) {
 
             val buttonModifier = when {
-                isDesktop -> Modifier
+                EchoListTheme.isDesktop -> Modifier
                 else -> Modifier.weight(1f)
             }
 

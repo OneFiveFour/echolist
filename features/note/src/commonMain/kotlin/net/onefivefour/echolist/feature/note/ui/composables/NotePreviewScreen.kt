@@ -29,7 +29,6 @@ internal fun NotePreviewScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
 
     val markdown = uiState.contentState.text.toString()
 
@@ -46,7 +45,7 @@ internal fun NotePreviewScreen(
     val canNavigateBack = !uiState.isSaving
 
     val actionPadding = when {
-        isDesktop -> EchoListTheme.dimensions.xl
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xl
         else -> EchoListTheme.dimensions.m
     }
 
@@ -74,7 +73,7 @@ internal fun NotePreviewScreen(
             }
         }
 
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             Box(Modifier.fillMaxWidth().padding(actionPadding)) {
                 NotePreviewActions(
                     uiState = uiState,

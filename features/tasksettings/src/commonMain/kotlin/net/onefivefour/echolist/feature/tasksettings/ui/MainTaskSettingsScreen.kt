@@ -52,14 +52,11 @@ internal fun MainTaskSettingsScreen(
     onWeekdayToggled: (DayOfWeek) -> Unit,
     onNotificationToggleChanged: (Boolean) -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val windowSize = EchoListTheme.adaptiveInfo.windowSizeClass
-    val hasSideBySideCards = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
-    val dimensions = EchoListTheme.dimensions
+    val hasSideBySideCards = EchoListTheme.adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
     val sidePadding = when {
-        hasSideBySideCards -> dimensions.xxxl + dimensions.xxl
-        isDesktop -> dimensions.xxl
-        else -> dimensions.l + dimensions.xs
+        hasSideBySideCards -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
+        else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
     }
     val readyState = uiState as? MainTaskSettingsUiState.Ready
     val selectedDate = readyState?.selectedDueDate?.toLocalDateOrNull()
@@ -70,7 +67,7 @@ internal fun MainTaskSettingsScreen(
 
     ElNavigationScaffold(
         navigation = {
-            if (isDesktop) {
+            if (EchoListTheme.isDesktop) {
                 SettingsSidebar(
                     taskListTitle = taskListTitle,
                     mainTaskTitle = taskTitle,
@@ -87,8 +84,14 @@ internal fun MainTaskSettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(
                         start = sidePadding,
                         end = sidePadding,
-                        top = if (isDesktop) dimensions.xxxl + dimensions.m else dimensions.xxxl,
-                        bottom = if (isDesktop) dimensions.xl else dimensions.m
+                        top = when {
+                            EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.m
+                            else -> EchoListTheme.dimensions.xxxl
+                        },
+                        bottom = when {
+                            EchoListTheme.isDesktop -> EchoListTheme.dimensions.xl
+                            else -> EchoListTheme.dimensions.m
+                        }
                     )
                 )
                 ElHorizontalDivider()
@@ -101,17 +104,20 @@ internal fun MainTaskSettingsScreen(
                             .padding(
                                 start = sidePadding,
                                 end = sidePadding,
-                                top = if (isDesktop) dimensions.xxl else dimensions.xl - dimensions.xs,
-                                bottom = dimensions.buttonMinHeight + dimensions.xxxl
+                                top = when {
+                                    EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
+                                    else -> EchoListTheme.dimensions.xl - EchoListTheme.dimensions.xs
+                                },
+                                bottom = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xxxl
                             ),
-                        verticalArrangement = Arrangement.spacedBy(dimensions.l)
+                        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                     ) {
                         SchedulingContext(taskTitle)
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             maxItemsInEachRow = if (hasSideBySideCards) 2 else 1,
-                            horizontalArrangement = Arrangement.spacedBy(dimensions.l),
-                            verticalArrangement = Arrangement.spacedBy(dimensions.l)
+                            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l),
+                            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                         ) {
                             SettingsDueDate(
                                 selectedDate = selectedDate,
@@ -122,7 +128,7 @@ internal fun MainTaskSettingsScreen(
                             )
                             Column(
                                 modifier = Modifier.weight(0.55f),
-                                verticalArrangement = Arrangement.spacedBy(dimensions.l)
+                                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                             ) {
                                 SettingsRecurrence(
                                     uiState = readyState,
@@ -146,7 +152,7 @@ internal fun MainTaskSettingsScreen(
             ElBackButton(
                 onBack = onBack,
                 modifier = Modifier.align(Alignment.BottomEnd)
-                    .padding(end = dimensions.xl, bottom = dimensions.xl)
+                    .padding(end = EchoListTheme.dimensions.xl, bottom = EchoListTheme.dimensions.xl)
             )
         }
     }
@@ -154,35 +160,34 @@ internal fun MainTaskSettingsScreen(
 
 @Composable
 private fun SettingsHeading(modifier: Modifier = Modifier) {
-    val isDesktop = EchoListTheme.isDesktop
-    val colors = EchoListTheme.materialColors
-    val dimensions = EchoListTheme.dimensions
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
-    val titleStyle = if (isDesktop) EchoListTheme.typography.displaySmall else EchoListTheme.typography.headlineSmall
+    val titleStyle = when {
+        EchoListTheme.isDesktop -> EchoListTheme.typography.displaySmall
+        else -> EchoListTheme.typography.headlineSmall
+    }
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
         verticalAlignment = Alignment.Bottom
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.xs)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)) {
             Text(
                 text = stringResource(Res.string.settings_scope),
                 style = EchoListTheme.typography.labelSmall,
-                color = taskColor
+                color = EchoListTheme.echoListColorScheme.taskColor
             )
             Text(
                 text = stringResource(Res.string.settings_title),
                 modifier = Modifier.semantics { heading() },
                 style = titleStyle,
-                color = colors.onBackground
+                color = EchoListTheme.materialColors.onBackground
             )
         }
-        if (isDesktop) {
-            ElPill(background = taskColor.copy(alpha = 0.13f), contentColor = taskColor) {
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(dimensions.m))
+        if (EchoListTheme.isDesktop) {
+            ElPill(background = EchoListTheme.echoListColorScheme.taskColor.copy(alpha = 0.13f), contentColor = EchoListTheme.echoListColorScheme.taskColor) {
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(EchoListTheme.dimensions.m))
                 Text(
                     text = stringResource(Res.string.settings_applies_on_return),
-                    modifier = Modifier.padding(start = dimensions.xs),
+                    modifier = Modifier.padding(start = EchoListTheme.dimensions.xs),
                     style = EchoListTheme.typography.labelSmall
                 )
             }

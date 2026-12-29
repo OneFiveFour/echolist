@@ -41,24 +41,21 @@ internal fun RecurrenceIntervalPicker(
     selectedInterval: RecurrenceInterval,
     onIntervalSelected: (RecurrenceInterval) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     Row(
         modifier = Modifier.fillMaxWidth()
-            .background(colors.surfaceVariant, EchoListTheme.shapes.medium)
-            .padding(dimensions.xs)
+            .background(EchoListTheme.materialColors.surfaceVariant, EchoListTheme.shapes.medium)
+            .padding(EchoListTheme.dimensions.xs)
             .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(dimensions.xxs),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RecurrenceInterval.entries.forEach { interval ->
             val isSelected = interval == selectedInterval
             Box(
                 modifier = Modifier.weight(1f)
-                    .heightIn(min = dimensions.iconSmall)
+                    .heightIn(min = EchoListTheme.dimensions.iconSmall)
                     .clip(EchoListTheme.shapes.small)
-                    .then(if (isSelected) Modifier.background(taskColor) else Modifier)
+                    .then(if (isSelected) Modifier.background(EchoListTheme.echoListColorScheme.taskColor) else Modifier)
                     .selectable(
                         selected = isSelected,
                         role = Role.Tab,
@@ -70,7 +67,10 @@ internal fun RecurrenceIntervalPicker(
                     text = recurrenceIntervalLabel(interval),
                     style = EchoListTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
-                    color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant
+                    color = when {
+                        isSelected -> EchoListTheme.materialColors.onPrimary
+                        else -> EchoListTheme.materialColors.onSurfaceVariant
+                    }
                 )
             }
         }

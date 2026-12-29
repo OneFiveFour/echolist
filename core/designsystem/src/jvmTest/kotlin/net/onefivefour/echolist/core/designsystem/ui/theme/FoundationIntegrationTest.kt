@@ -93,37 +93,36 @@ class FoundationIntegrationTest : FunSpec({
                             modifier = Modifier.fillMaxSize().padding(32.dp),
                             verticalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
-                            val material = EchoListTheme.typography
-                            material shouldBe MaterialTheme.typography
+                            EchoListTheme.typography shouldBe MaterialTheme.typography
                             val headingFamily = SpaceGroteskFontFamily
                             val textFamily = WorkSansFontFamily
                             val expectedStyles = listOf(
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(650), fontSynthesis = FontSynthesis.None, fontSize = 72.sp, lineHeight = 71.sp, letterSpacing = (-4.32).sp) to material.displayLarge,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(650), fontSynthesis = FontSynthesis.None, fontSize = 52.sp, lineHeight = 56.sp, letterSpacing = (-2.34).sp) to material.displayMedium,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 42.sp, lineHeight = 46.sp, letterSpacing = (-1.89).sp) to material.displaySmall,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-1.71).sp) to material.headlineLarge,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 31.sp, lineHeight = 37.sp, letterSpacing = (-1.4).sp) to material.headlineMedium,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.7).sp) to material.headlineSmall,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.6).sp) to material.titleLarge,
-                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.5).sp) to material.titleMedium,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (0).sp) to material.titleSmall,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(400), fontSynthesis = FontSynthesis.None, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = (-0.4).sp) to material.bodyLarge,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(400), fontSynthesis = FontSynthesis.None, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = (0).sp) to material.bodyMedium,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(400), fontSynthesis = FontSynthesis.None, fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = (0).sp) to material.bodySmall,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (0).sp) to material.labelLarge,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = (0).sp) to material.labelMedium,
-                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 10.sp, lineHeight = 15.sp, letterSpacing = (0).sp) to material.labelSmall
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(650), fontSynthesis = FontSynthesis.None, fontSize = 72.sp, lineHeight = 71.sp, letterSpacing = (-4.32).sp) to EchoListTheme.typography.displayLarge,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(650), fontSynthesis = FontSynthesis.None, fontSize = 52.sp, lineHeight = 56.sp, letterSpacing = (-2.34).sp) to EchoListTheme.typography.displayMedium,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 42.sp, lineHeight = 46.sp, letterSpacing = (-1.89).sp) to EchoListTheme.typography.displaySmall,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-1.71).sp) to EchoListTheme.typography.headlineLarge,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 31.sp, lineHeight = 37.sp, letterSpacing = (-1.4).sp) to EchoListTheme.typography.headlineMedium,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(620), fontSynthesis = FontSynthesis.None, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.7).sp) to EchoListTheme.typography.headlineSmall,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.6).sp) to EchoListTheme.typography.titleLarge,
+                                TextStyle(fontFamily = headingFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.5).sp) to EchoListTheme.typography.titleMedium,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (0).sp) to EchoListTheme.typography.titleSmall,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(400), fontSynthesis = FontSynthesis.None, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = (-0.4).sp) to EchoListTheme.typography.bodyLarge,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(400), fontSynthesis = FontSynthesis.None, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = (0).sp) to EchoListTheme.typography.bodyMedium,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(400), fontSynthesis = FontSynthesis.None, fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = (0).sp) to EchoListTheme.typography.bodySmall,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (0).sp) to EchoListTheme.typography.labelLarge,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = (0).sp) to EchoListTheme.typography.labelMedium,
+                                TextStyle(fontFamily = textFamily, fontWeight = FontWeight(600), fontSynthesis = FontSynthesis.None, fontSize = 10.sp, lineHeight = 15.sp, letterSpacing = (0).sp) to EchoListTheme.typography.labelSmall
                             )
                             for ((expected, style) in expectedStyles) {
                                 style shouldBe expected
                             }
                             for ((text, style) in listOf(
-                                "A clearer day" to material.displayLarge,
-                                "Plans and thoughts" to material.titleLarge,
-                                "Weekend errands" to material.titleMedium,
-                                "Keep the details close, calm, and easy to scan." to material.bodyLarge,
-                                "Updated a few minutes ago · Äöü ß" to material.bodySmall,
-                                "DUE TOMORROW" to material.labelLarge
+                                "A clearer day" to EchoListTheme.typography.displayLarge,
+                                "Plans and thoughts" to EchoListTheme.typography.titleLarge,
+                                "Weekend errands" to EchoListTheme.typography.titleMedium,
+                                "Keep the details close, calm, and easy to scan." to EchoListTheme.typography.bodyLarge,
+                                "Updated a few minutes ago · Äöü ß" to EchoListTheme.typography.bodySmall,
+                                "DUE TOMORROW" to EchoListTheme.typography.labelLarge
                             )) {
                                 Text(text, style = style, color = EchoListTheme.materialColors.onBackground)
                             }

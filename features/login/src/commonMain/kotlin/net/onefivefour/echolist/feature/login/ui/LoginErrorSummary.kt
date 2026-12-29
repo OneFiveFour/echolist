@@ -57,14 +57,13 @@ internal fun authErrorMessage(error: AuthError): String {
 
 @Composable
 internal fun LoginErrorSummary(messages: List<String>, modifier: Modifier = Modifier) {
-    val colors = EchoListTheme.materialColors
     Row(
         modifier.fillMaxWidth().heightIn(min = EchoListTheme.dimensions.iconSmall),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)
     ) {
         Box(
-            Modifier.size(EchoListTheme.dimensions.l).background(colors.error, CircleShape)
+            Modifier.size(EchoListTheme.dimensions.l).background(EchoListTheme.materialColors.error, CircleShape)
                 .semantics { testTag = "login-error-icon" },
             contentAlignment = Alignment.Center
         ) {
@@ -74,13 +73,13 @@ internal fun LoginErrorSummary(messages: List<String>, modifier: Modifier = Modi
                     fontSize = 11.sp, lineHeight = 16.5.sp,
                     letterSpacing = 0.sp, fontWeight = FontWeight.Bold
                 ),
-                color = colors.onError
+                color = EchoListTheme.materialColors.onError
             )
         }
         Text(
             if (messages.size == 1) messages.single() else messages.joinToString("\n") { "• $it" },
             style = EchoListTheme.typography.bodySmall,
-            color = colors.error,
+            color = EchoListTheme.materialColors.error,
             modifier = Modifier.weight(1f)
         )
     }

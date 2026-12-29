@@ -38,6 +38,10 @@
 - UI depends on domain contracts; data implements them; DI wires implementations. Domain must not import UI, platform UI, Koin, Ktor, SQLDelight, generated protocol messages or data implementations.
 - Repository operations return `Result<T>`. Preserve coroutine cancellation. Common code uses an injected dispatcher or `Dispatchers.Default`, not `Dispatchers.IO`.
 - Use `EchoListTheme.*`, shared design tokens and module-owned resources for UI.
+- Read theme values directly at the point of use, for example `EchoListTheme.dimensions.m`,
+  `EchoListTheme.materialColors.primary` and `EchoListTheme.isDesktop`. Avoid local aliases.
+  When a non-composable block such as a `Canvas` draw lambda needs a theme value, read the
+  specific value in the enclosing composable and capture it in the block.
 - Keep tests and test doubles in the owning module. When extending a shared interface, update its implementations and test doubles across modules.
 - On Windows use `.\gradlew.bat verifyArchitecture` and affected module tests, e.g. `:core:tasks:jvmTest`. Root `jvmTest` runs JVM tests across modules.
 - Platform build entrypoints are `:apps:android:assembleDebug`, `:apps:desktop:run`, `:apps:web:jsBrowserDevelopmentRun` and `:apps:web:wasmJsBrowserDevelopmentRun`.

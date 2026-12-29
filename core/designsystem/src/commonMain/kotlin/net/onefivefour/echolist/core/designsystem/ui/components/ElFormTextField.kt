@@ -43,18 +43,15 @@ fun ElFormTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null
 ) {
-    val colors = EchoListTheme.materialColors
-    val dimensions = EchoListTheme.dimensions
     val interaction = remember { MutableInteractionSource() }
     val isFocused by interaction.collectIsFocusedAsState()
-    val textStyle = EchoListTheme.typography.bodyMedium
 
-    Column(verticalArrangement = Arrangement.spacedBy(dimensions.s)) {
+    Column(verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)) {
 
         Text(
             label,
             style = EchoListTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant
+            color = EchoListTheme.materialColors.onSurfaceVariant
         )
 
         BasicTextField(
@@ -66,50 +63,50 @@ fun ElFormTextField(
                     contentDescription = label
                     if (errorMessage != null) error(errorMessage)
                 },
-            textStyle = textStyle.copy(color = colors.onSurface),
+            textStyle = EchoListTheme.typography.bodyMedium.copy(color = EchoListTheme.materialColors.onSurface),
             singleLine = true,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,
             interactionSource = interaction,
-            cursorBrush = SolidColor(colors.primary),
+            cursorBrush = SolidColor(EchoListTheme.materialColors.primary),
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = dimensions.formFieldMinHeight)
-                        .background(colors.surface, EchoListTheme.shapes.large)
+                        .heightIn(min = EchoListTheme.dimensions.formFieldMinHeight)
+                        .background(EchoListTheme.materialColors.surface, EchoListTheme.shapes.large)
                         .border(
-                            dimensions.borderWidth,
+                            EchoListTheme.dimensions.borderWidth,
                             when {
-                                errorMessage != null -> colors.error
-                                isFocused -> colors.primary
-                                else -> colors.outlineVariant
+                                errorMessage != null -> EchoListTheme.materialColors.error
+                                isFocused -> EchoListTheme.materialColors.primary
+                                else -> EchoListTheme.materialColors.outlineVariant
                             },
                             EchoListTheme.shapes.large
                         )
-                        .padding(horizontal = dimensions.l, vertical = dimensions.s),
+                        .padding(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.s),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
                     if (leadingIcon != null) {
-                        Box(Modifier.width(dimensions.formFieldLeadingIconWidth)) { leadingIcon() }
-                        Box(Modifier.width(dimensions.m))
+                        Box(Modifier.width(EchoListTheme.dimensions.formFieldLeadingIconWidth)) { leadingIcon() }
+                        Box(Modifier.width(EchoListTheme.dimensions.m))
                     }
 
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) {
                             Text(
                                 text = placeholder,
-                                style = textStyle,
-                                color = colors.onSurfaceVariant.copy(alpha = 0.68f)
+                                style = EchoListTheme.typography.bodyMedium,
+                                color = EchoListTheme.materialColors.onSurfaceVariant.copy(alpha = 0.68f)
                             )
                         }
                         innerTextField()
                     }
 
                     if (trailingIcon != null) {
-                        Box(Modifier.width(dimensions.m))
+                        Box(Modifier.width(EchoListTheme.dimensions.m))
                         trailingIcon()
                     }
                 }

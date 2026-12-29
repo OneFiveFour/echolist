@@ -40,31 +40,28 @@ internal fun TaskListHeading(
     onFocusLost: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val colors = EchoListTheme.materialColors
-    val dimensions = EchoListTheme.dimensions
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensions.xs)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimensions.xs)
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
         ) {
             val location = parentDir.trim('/').substringAfterLast('/')
                 .ifBlank { stringResource(Res.string.editor_home) }
-            Text(location, style = EchoListTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(location, style = EchoListTheme.typography.labelSmall, color = EchoListTheme.materialColors.onSurfaceVariant)
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(dimensions.m),
-                tint = colors.onSurfaceVariant
+                modifier = Modifier.size(EchoListTheme.dimensions.m),
+                tint = EchoListTheme.materialColors.onSurfaceVariant
             )
             Text(
                 text = stringResource(Res.string.editor_task_list),
                 style = EchoListTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant
+                color = EchoListTheme.materialColors.onSurfaceVariant
             )
         }
         val titleStyle = when {
-            isDesktop -> EchoListTheme.typography.displaySmall
+            EchoListTheme.isDesktop -> EchoListTheme.typography.displaySmall
             else -> EchoListTheme.typography.headlineSmall
         }
         val titleLabel = stringResource(Res.string.editor_list_title)
@@ -75,34 +72,31 @@ internal fun TaskListHeading(
             onFocusLost = onFocusLost,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = titleLabel },
             textStyle = titleStyle,
-            placeholder = { Text(titleLabel, style = titleStyle, color = colors.outline) }
+            placeholder = { Text(titleLabel, style = titleStyle, color = EchoListTheme.materialColors.outline) }
         )
     }
 }
 
 @Composable
 internal fun TaskListSectionHeading(taskCount: Int, isAutoDelete: Boolean, modifier: Modifier = Modifier) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(dimensions.s),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = stringResource(Res.string.editor_tasks),
             style = EchoListTheme.typography.titleSmall,
-            color = colors.onBackground
+            color = EchoListTheme.materialColors.onBackground
         )
-        ElCountBadge(count = taskCount, accentColor = taskColor)
+        ElCountBadge(count = taskCount, accentColor = EchoListTheme.echoListColorScheme.taskColor)
         if (!isAutoDelete) {
             Text(
                 text = stringResource(Res.string.editor_completed_tasks_stay),
                 modifier = Modifier.weight(1f),
                 style = EchoListTheme.typography.labelSmall,
                 textAlign = TextAlign.End,
-                color = colors.onSurfaceVariant
+                color = EchoListTheme.materialColors.onSurfaceVariant
             )
         }
     }
@@ -111,23 +105,21 @@ internal fun TaskListSectionHeading(taskCount: Int, isAutoDelete: Boolean, modif
 @Composable
 internal fun TaskListProgress(completedCount: Int, taskCount: Int) {
     val ratio = if (taskCount == 0) 0f else completedCount.toFloat() / taskCount
-    val color = EchoListTheme.echoListColorScheme.taskColor
-    val dimensions = EchoListTheme.dimensions
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = dimensions.m),
-        verticalArrangement = Arrangement.spacedBy(dimensions.s)
+        modifier = Modifier.fillMaxWidth().padding(top = EchoListTheme.dimensions.m),
+        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)
     ) {
         Text(
             text = stringResource(Res.string.editor_complete_percentage, (ratio * 100).roundToInt()),
             style = EchoListTheme.typography.titleLarge,
-            color = color
+            color = EchoListTheme.echoListColorScheme.taskColor
         )
         LinearProgressIndicator(
             progress = { ratio },
-            modifier = Modifier.fillMaxWidth().height(dimensions.xs),
-            color = color,
+            modifier = Modifier.fillMaxWidth().height(EchoListTheme.dimensions.xs),
+            color = EchoListTheme.echoListColorScheme.taskColor,
             trackColor = EchoListTheme.materialColors.surfaceVariant,
-            gapSize = dimensions.xxs,
+            gapSize = EchoListTheme.dimensions.xxs,
             drawStopIndicator = {}
         )
         Text(

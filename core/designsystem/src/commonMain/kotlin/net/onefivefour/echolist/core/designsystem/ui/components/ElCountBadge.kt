@@ -23,9 +23,8 @@ fun ElCountBadge(
     label: String? = null,
     horizontalPadding: Dp = EchoListTheme.dimensions.xs
 ) {
-    val dimensions = EchoListTheme.dimensions
     Box(
-        modifier = modifier.sizeIn(minWidth = dimensions.xl, minHeight = dimensions.xl)
+        modifier = modifier.sizeIn(minWidth = EchoListTheme.dimensions.xl, minHeight = EchoListTheme.dimensions.xl)
             .background(accentColor.copy(alpha = 0.13f), CircleShape)
             .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center

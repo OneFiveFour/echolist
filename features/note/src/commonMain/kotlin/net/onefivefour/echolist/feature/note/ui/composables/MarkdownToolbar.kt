@@ -36,26 +36,24 @@ internal fun MarkdownToolbar(
     onToolbarAction: (MarkdownToolbarAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
-    ElCard(modifier = modifier, shadowElevation = dimensions.m) {
+    ElCard(modifier = modifier, shadowElevation = EchoListTheme.dimensions.m) {
         Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(dimensions.xs),
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(EchoListTheme.dimensions.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
             formattingActions.forEach { action ->
                 if (action == MarkdownToolbarAction.Heading1 || action == MarkdownToolbarAction.BulletList) {
                     VerticalDivider(
-                        modifier = Modifier.padding(horizontal = dimensions.xxs).height(dimensions.xl),
-                        thickness = dimensions.borderWidth,
-                        color = colors.outlineVariant
+                        modifier = Modifier.padding(horizontal = EchoListTheme.dimensions.xxs).height(EchoListTheme.dimensions.xl),
+                        thickness = EchoListTheme.dimensions.borderWidth,
+                        color = EchoListTheme.materialColors.outlineVariant
                     )
                 }
                 Box(
                     modifier = Modifier.size(
-                        width = dimensions.iconMedium + dimensions.xxs,
-                        height = dimensions.iconMedium + dimensions.xs
+                        width = EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.xxs,
+                        height = EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.xs
                     )
                         .clip(EchoListTheme.shapes.small)
                         .clickable(enabled = canFormat, role = Role.Button, onClick = { onToolbarAction(action) }),
@@ -64,8 +62,11 @@ internal fun MarkdownToolbar(
                     Icon(
                         painter = painterResource(action.iconRes),
                         contentDescription = action.label,
-                        modifier = Modifier.size(dimensions.l + dimensions.xxs),
-                        tint = if (canFormat) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.45f)
+                        modifier = Modifier.size(EchoListTheme.dimensions.l + EchoListTheme.dimensions.xxs),
+                        tint = when {
+                            canFormat -> EchoListTheme.materialColors.onSurfaceVariant
+                            else -> EchoListTheme.materialColors.onSurfaceVariant.copy(alpha = 0.45f)
+                        }
                     )
                 }
             }

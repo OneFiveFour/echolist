@@ -17,13 +17,12 @@ internal fun LogoutFailedDialog(
     onRetry: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val colors = EchoListTheme.materialColors
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        titleContentColor = colors.onSurface,
-        textContentColor = colors.onSurfaceVariant,
+        containerColor = EchoListTheme.materialColors.surface,
+        titleContentColor = EchoListTheme.materialColors.onSurface,
+        textContentColor = EchoListTheme.materialColors.onSurfaceVariant,
         title = {
             Text(
                 text = stringResource(Res.string.logout_failed_title),
@@ -41,7 +40,7 @@ internal fun LogoutFailedDialog(
                 Text(
                     text = stringResource(Res.string.logout_retry),
                     style = EchoListTheme.typography.labelLarge,
-                    color = colors.primary
+                    color = EchoListTheme.materialColors.primary
                 )
             }
         },
@@ -50,7 +49,7 @@ internal fun LogoutFailedDialog(
                 Text(
                     text = stringResource(Res.string.logout_cancel),
                     style = EchoListTheme.typography.labelLarge,
-                    color = colors.primary
+                    color = EchoListTheme.materialColors.primary
                 )
             }
         }

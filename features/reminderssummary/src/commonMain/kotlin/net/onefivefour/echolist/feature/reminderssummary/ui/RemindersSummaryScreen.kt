@@ -45,11 +45,9 @@ internal fun RemindersSummaryScreen(
     onToggle: (String, Boolean) -> Unit,
     onRetry: () -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
     val horizontalPadding = when {
-        isDesktop -> dimensions.xxxl + dimensions.xxl
-        else -> dimensions.l + dimensions.xs
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
+        else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
     }
     val groups = remember(remindersUiState.tasks) {
         remindersUiState.tasks.groupBy { it.taskListId }.values.toList()
@@ -72,8 +70,11 @@ internal fun RemindersSummaryScreen(
                     modifier = Modifier.fillMaxWidth().padding(
                         start = horizontalPadding,
                         end = horizontalPadding,
-                        top = dimensions.xxxl + (if (isDesktop) dimensions.m else dimensions.xxs),
-                        bottom = if (isDesktop) dimensions.xl - dimensions.xs else dimensions.s
+                        top = EchoListTheme.dimensions.xxxl + (if (EchoListTheme.isDesktop) EchoListTheme.dimensions.m else EchoListTheme.dimensions.xxs),
+                        bottom = when {
+                            EchoListTheme.isDesktop -> EchoListTheme.dimensions.xl - EchoListTheme.dimensions.xs
+                            else -> EchoListTheme.dimensions.s
+                        }
                     )
                 )
                 ElHorizontalDivider()
@@ -82,10 +83,13 @@ internal fun RemindersSummaryScreen(
                     contentPadding = PaddingValues(
                         start = horizontalPadding,
                         end = horizontalPadding,
-                        top = if (isDesktop) dimensions.xxl else horizontalPadding,
-                        bottom = if (isDesktop) dimensions.xxl else dimensions.buttonMinHeight + dimensions.xl
+                        top = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xxl else horizontalPadding,
+                        bottom = when {
+                            EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
+                            else -> EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xl
+                        }
                     ),
-                    verticalArrangement = Arrangement.spacedBy(if (isDesktop) dimensions.xxl else dimensions.xl)
+                    verticalArrangement = Arrangement.spacedBy(if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xxl else EchoListTheme.dimensions.xl)
                 ) {
                     remindersUiState.error?.let { error ->
                         item { ReminderErrorMessage(error, onRetry) }
@@ -127,8 +131,8 @@ internal fun RemindersSummaryScreen(
             ElBackButton(
                 onBack = onBack,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(
-                    end = if (isDesktop) dimensions.xl else horizontalPadding,
-                    bottom = if (isDesktop) dimensions.xl else dimensions.m
+                    end = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xl else horizontalPadding,
+                    bottom = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xl else EchoListTheme.dimensions.m
                 )
             )
         }
@@ -137,12 +141,11 @@ internal fun RemindersSummaryScreen(
 
 @Composable
 private fun RemindersHeading(modifier: Modifier = Modifier) {
-    val isDesktop = EchoListTheme.isDesktop
     Column(modifier, verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)) {
         Text(
             text = stringResource(Res.string.reminders_summary_scope),
             style = when {
-                isDesktop -> EchoListTheme.typography.labelMedium
+                EchoListTheme.isDesktop -> EchoListTheme.typography.labelMedium
                 else -> EchoListTheme.typography.labelSmall
             },
             color = EchoListTheme.materialColors.onSurfaceVariant
@@ -151,7 +154,7 @@ private fun RemindersHeading(modifier: Modifier = Modifier) {
             text = stringResource(Res.string.reminders_summary_title),
             modifier = Modifier.semantics { heading() },
             style = when {
-                isDesktop -> EchoListTheme.typography.displaySmall
+                EchoListTheme.isDesktop -> EchoListTheme.typography.displaySmall
                 else -> EchoListTheme.typography.headlineSmall
             },
             color = EchoListTheme.materialColors.onBackground

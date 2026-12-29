@@ -129,8 +129,6 @@ internal fun FolderDraftItem(
 
     val nameLabel = stringResource(Res.string.folder_name)
 
-    val colors = EchoListTheme.materialColors
-
     BrowserItemCard(
         title = "",
         icon = DesignRes.drawable.ic_folder,
@@ -171,8 +169,8 @@ internal fun FolderDraftItem(
                     },
                     enabled = !draft.isSaving,
                     singleLine = true,
-                    cursorBrush = SolidColor(colors.primary),
-                    textStyle = EchoListTheme.typography.titleSmall.copy(color = colors.onSurface),
+                    cursorBrush = SolidColor(EchoListTheme.materialColors.primary),
+                    textStyle = EchoListTheme.typography.titleSmall.copy(color = EchoListTheme.materialColors.onSurface),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { confirm() }),
                     modifier = Modifier
@@ -192,7 +190,7 @@ internal fun FolderDraftItem(
                             .padding(EchoListTheme.dimensions.m)
                             .size(EchoListTheme.dimensions.xl)
                             .semantics { contentDescription = savingLabel },
-                        color = colors.primary
+                        color = EchoListTheme.materialColors.primary
                     )
                 } else {
                     IconButton(
@@ -203,14 +201,17 @@ internal fun FolderDraftItem(
                         Icon(
                             Icons.Default.Check,
                             confirmLabel,
-                            tint = if (draft.canConfirm) colors.primary else colors.onSurfaceVariant
+                            tint = when {
+                                draft.canConfirm -> EchoListTheme.materialColors.primary
+                                else -> EchoListTheme.materialColors.onSurfaceVariant
+                            }
                         )
                     }
                     IconButton(
                         onClick = { cancel() },
                         modifier = Modifier.testTag("folder-draft-cancel")
                     ) {
-                        Icon(Icons.Default.Close, cancelLabel, tint = colors.onSurfaceVariant)
+                        Icon(Icons.Default.Close, cancelLabel, tint = EchoListTheme.materialColors.onSurfaceVariant)
                     }
                 }
             }
@@ -219,7 +220,7 @@ internal fun FolderDraftItem(
         draft.error?.let { message ->
             Text(
                 message,
-                color = colors.error,
+                color = EchoListTheme.materialColors.error,
                 style = EchoListTheme.typography.bodySmall,
                 modifier = Modifier.testTag("folder-draft-error")
             )

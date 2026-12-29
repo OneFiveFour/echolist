@@ -38,7 +38,6 @@ internal fun BrowserScreen(
     onTaskListClick: (taskListId: String) -> Unit = {},
     onLogout: (() -> Unit)? = null
 ) {
-    val isDesktop = EchoListTheme.isDesktop
 
     val gridState = rememberLazyGridState()
 
@@ -47,7 +46,7 @@ internal fun BrowserScreen(
             browserUiState = browserUiState,
             heading = {
                 when {
-                    isDesktop -> DesktopBrowserHeading(browserUiState.breadcrumbs)
+                    EchoListTheme.isDesktop -> DesktopBrowserHeading(browserUiState.breadcrumbs)
                     else -> PhoneBrowserHeading(browserUiState.breadcrumbs, onFolderClick)
                 }
             },
@@ -90,7 +89,7 @@ internal fun BrowserScreen(
                 navToBrowse = {},
                 navToDue = navToTasksSummary,
                 navToReminders = navToRemindersSummary,
-                modifier = if (isDesktop) Modifier.testTag("browser-sidebar") else Modifier,
+                modifier = if (EchoListTheme.isDesktop) Modifier.testTag("browser-sidebar") else Modifier,
                 desktopFooter = {
                     Spacer(Modifier.height(EchoListTheme.dimensions.xxl))
                     DesktopBreadcrumbs(

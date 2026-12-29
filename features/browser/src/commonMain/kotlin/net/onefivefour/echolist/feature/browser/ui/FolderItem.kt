@@ -23,12 +23,11 @@ internal fun FolderItem(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null
 ) {
-    val color = EchoListTheme.echoListColorScheme.folderColor
 
     BrowserItemCard(
         title = title,
         icon = DesignRes.drawable.ic_folder,
-        accent = color,
+        accent = EchoListTheme.echoListColorScheme.folderColor,
         isFolder = true,
         onClick = onClick,
         modifier = modifier,
@@ -43,7 +42,7 @@ internal fun FolderItem(
                 },
                 modifier = Modifier.padding(top = EchoListTheme.dimensions.xxs),
                 style = EchoListTheme.typography.labelSmall,
-                color = color
+                color = EchoListTheme.echoListColorScheme.folderColor
             )
         }
     }

@@ -57,12 +57,10 @@ internal fun MarkdownBlockPreview(
     block: MarkdownBlock,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
     when (block) {
         is MarkdownBlock.Heading -> MarkdownText(
             inlines = block.content,
-            modifier = modifier.padding(top = dimensions.m).semantics { heading() },
+            modifier = modifier.padding(top = EchoListTheme.dimensions.m).semantics { heading() },
             style = when (block.level) {
                 1 -> EchoListTheme.typography.headlineSmall
                 2 -> EchoListTheme.typography.titleLarge
@@ -73,8 +71,8 @@ internal fun MarkdownBlockPreview(
         is MarkdownBlock.Paragraph -> MarkdownText(inlines = block.content, modifier = modifier)
 
         is MarkdownBlock.BulletList -> Column(
-            modifier = modifier.fillMaxWidth().padding(start = dimensions.xxl),
-            verticalArrangement = Arrangement.spacedBy(if (isDesktop) dimensions.m else dimensions.s)
+            modifier = modifier.fillMaxWidth().padding(start = EchoListTheme.dimensions.xxl),
+            verticalArrangement = Arrangement.spacedBy(if (EchoListTheme.isDesktop) EchoListTheme.dimensions.m else EchoListTheme.dimensions.s)
         ) {
             block.items.forEach { MarkdownText(it) }
         }
@@ -83,19 +81,16 @@ internal fun MarkdownBlockPreview(
 
         is MarkdownBlock.Quote -> MarkdownQuote(block, modifier)
 
-        MarkdownBlock.Divider -> ElHorizontalDivider(modifier = modifier.padding(vertical = dimensions.s))
+        MarkdownBlock.Divider -> ElHorizontalDivider(modifier = modifier.padding(vertical = EchoListTheme.dimensions.s))
     }
 }
 
 @Composable
 private fun MarkdownChecklist(items: List<ChecklistItem>, modifier: Modifier = Modifier) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
     ElCard(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(horizontal = dimensions.l, vertical = dimensions.xl),
-            verticalArrangement = Arrangement.spacedBy(dimensions.l)
+            modifier = Modifier.padding(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.xl),
+            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
         ) {
             items.forEach { item ->
                 Row(
@@ -103,7 +98,7 @@ private fun MarkdownChecklist(items: List<ChecklistItem>, modifier: Modifier = M
                         role = Role.Checkbox
                         toggleableState = ToggleableState(item.isChecked)
                     },
-                    horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+                    horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
                     verticalAlignment = Alignment.Top
                 ) {
                     val checkboxIcon = if (item.isChecked) {
@@ -114,8 +109,11 @@ private fun MarkdownChecklist(items: List<ChecklistItem>, modifier: Modifier = M
                     Icon(
                         painter = painterResource(checkboxIcon),
                         contentDescription = null,
-                        modifier = Modifier.padding(top = dimensions.xs).size(dimensions.l + dimensions.xxs),
-                        tint = if (item.isChecked) noteColor else colors.outline
+                        modifier = Modifier.padding(top = EchoListTheme.dimensions.xs).size(EchoListTheme.dimensions.l + EchoListTheme.dimensions.xxs),
+                        tint = when {
+                            item.isChecked -> EchoListTheme.echoListColorScheme.noteColor
+                            else -> EchoListTheme.materialColors.outline
+                        }
                     )
                     MarkdownText(item.content, Modifier.weight(1f))
                 }
@@ -126,24 +124,21 @@ private fun MarkdownChecklist(items: List<ChecklistItem>, modifier: Modifier = M
 
 @Composable
 private fun MarkdownQuote(block: MarkdownBlock.Quote, modifier: Modifier = Modifier) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
-    val quoteBackground = noteColor.copy(alpha = 0.08f).compositeOver(EchoListTheme.materialColors.surface)
+    val quoteBackground = EchoListTheme.echoListColorScheme.noteColor.copy(alpha = 0.08f).compositeOver(EchoListTheme.materialColors.surface)
     Box(
         modifier = modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(topEnd = dimensions.l, bottomEnd = dimensions.l))
+            .clip(RoundedCornerShape(topEnd = EchoListTheme.dimensions.l, bottomEnd = EchoListTheme.dimensions.l))
             .background(quoteBackground)
     ) {
         Box(Modifier.matchParentSize()) {
-            Box(Modifier.fillMaxHeight().width(dimensions.xxs + dimensions.borderWidth).background(noteColor))
+            Box(Modifier.fillMaxHeight().width(EchoListTheme.dimensions.xxs + EchoListTheme.dimensions.borderWidth).background(EchoListTheme.echoListColorScheme.noteColor))
         }
         Column(
             modifier = Modifier.padding(
-                horizontal = if (isDesktop) dimensions.xxl else dimensions.xl,
-                vertical = dimensions.xl
+                horizontal = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xxl else EchoListTheme.dimensions.xl,
+                vertical = EchoListTheme.dimensions.xl
             ),
-            verticalArrangement = Arrangement.spacedBy(dimensions.s)
+            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)
         ) {
             MarkdownText(block.text, style = EchoListTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
             block.attribution?.let {
@@ -166,9 +161,7 @@ internal fun MarkdownText(
     style: TextStyle = EchoListTheme.typography.bodyLarge,
     color: Color = EchoListTheme.materialColors.onBackground
 ) {
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
-    val secondaryColor = EchoListTheme.materialColors.onSurfaceVariant
-    val text = buildAnnotatedString { appendInlines(inlines, noteColor, secondaryColor) }
+    val text = buildAnnotatedString { appendInlines(inlines, EchoListTheme.echoListColorScheme.noteColor, EchoListTheme.materialColors.onSurfaceVariant) }
 
     Text(
         text = text,
@@ -181,7 +174,7 @@ internal fun MarkdownText(
                     imageVector = Icons.Outlined.Link,
                     contentDescription = null,
                     modifier = Modifier.fillMaxWidth(),
-                    tint = noteColor
+                    tint = EchoListTheme.echoListColorScheme.noteColor
                 )
             }
         )

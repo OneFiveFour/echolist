@@ -30,35 +30,33 @@ internal fun BrowserLayout(
     toolbar: @Composable () -> Unit,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
 
     val spacing = when {
-        isDesktop -> BrowserLayoutSpacing(
-            horizontal = dimensions.xxxl,
-            top = dimensions.xxxl,
-            contentGap = dimensions.xxl
+        EchoListTheme.isDesktop -> BrowserLayoutSpacing(
+            horizontal = EchoListTheme.dimensions.xxxl,
+            top = EchoListTheme.dimensions.xxxl,
+            contentGap = EchoListTheme.dimensions.xxl
         )
 
         else -> BrowserLayoutSpacing(
-            horizontal = dimensions.xl - dimensions.xs,
-            top = dimensions.l,
-            contentGap = dimensions.xl
+            horizontal = EchoListTheme.dimensions.xl - EchoListTheme.dimensions.xs,
+            top = EchoListTheme.dimensions.l,
+            contentGap = EchoListTheme.dimensions.xl
         )
     }
 
-    val hasFloatingActions = isDesktop || canNavigateBack
-    val actionCount = if (isDesktop && canNavigateBack) 2 else 1
+    val hasFloatingActions = EchoListTheme.isDesktop || canNavigateBack
+    val actionCount = if (EchoListTheme.isDesktop && canNavigateBack) 2 else 1
 
     val contentPadding = PaddingValues(
         bottom = when {
             hasFloatingActions -> {
-                dimensions.buttonMinHeight * actionCount +
-                    dimensions.m * (actionCount - 1) +
-                    dimensions.l * 2
+                EchoListTheme.dimensions.buttonMinHeight * actionCount +
+                    EchoListTheme.dimensions.m * (actionCount - 1) +
+                    EchoListTheme.dimensions.l * 2
             }
 
-            else -> dimensions.l
+            else -> EchoListTheme.dimensions.l
         }
     )
 
@@ -73,7 +71,7 @@ internal fun BrowserLayout(
                     .fillMaxWidth()
                     .padding(
                         top = spacing.top,
-                        bottom = dimensions.m
+                        bottom = EchoListTheme.dimensions.m
                     ),
                 contentAlignment = Alignment.BottomStart
             ) {
@@ -88,14 +86,14 @@ internal fun BrowserLayout(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = dimensions.l),
+                .padding(bottom = EchoListTheme.dimensions.l),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimensions.m)
+            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m)
         ) {
             if (canNavigateBack) {
                 ElBackButton(onBack)
             }
-            if (isDesktop) {
+            if (EchoListTheme.isDesktop) {
                 CreateItemButton(createItemCallbacks)
             }
         }

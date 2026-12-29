@@ -32,27 +32,25 @@ internal fun ElNavigationButton(
     modifier: Modifier = Modifier,
     badgeCount: Int? = null
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val colors = EchoListTheme.materialColors
 
     val contentColor = when {
         isSelected -> when {
-            isDesktop -> colors.onPrimary
-            else -> colors.primary
+            EchoListTheme.isDesktop -> EchoListTheme.materialColors.onPrimary
+            else -> EchoListTheme.materialColors.primary
         }
 
-        else -> colors.onSurfaceVariant
+        else -> EchoListTheme.materialColors.onSurfaceVariant
     }
 
     val containerColor = when {
-        isSelected -> colors.primary.copy(
+        isSelected -> EchoListTheme.materialColors.primary.copy(
             alpha = when {
-                isDesktop -> 1f
+                EchoListTheme.isDesktop -> 1f
                 else -> 0.1f
             }
         )
 
-        else -> colors.surface
+        else -> EchoListTheme.materialColors.surface
     }
 
     val buttonModifier = modifier
@@ -62,7 +60,7 @@ internal fun ElNavigationButton(
         .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
         .testTag("nav-$label")
 
-    if (isDesktop) {
+    if (EchoListTheme.isDesktop) {
         Row(
             modifier = buttonModifier
                 .fillMaxWidth()
@@ -88,13 +86,13 @@ internal fun ElNavigationButton(
                 Box(
                     Modifier
                         .size(EchoListTheme.dimensions.xl)
-                        .background(colors.onPrimary, CircleShape),
+                        .background(EchoListTheme.materialColors.onPrimary, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = badgeCount.toString(),
                         style = EchoListTheme.typography.labelSmall,
-                        color = colors.primary
+                        color = EchoListTheme.materialColors.primary
                     )
                 }
             }

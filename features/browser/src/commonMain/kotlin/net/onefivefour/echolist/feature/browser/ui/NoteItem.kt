@@ -23,12 +23,11 @@ internal fun NoteItem(
     onClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val color = EchoListTheme.echoListColorScheme.noteColor
 
     BrowserItemCard(
         title = title,
         icon = Res.drawable.browser_note,
-        accent = color,
+        accent = EchoListTheme.echoListColorScheme.noteColor,
         isFolder = false,
         onClick = { onClick(id) },
         modifier = modifier
@@ -39,7 +38,7 @@ internal fun NoteItem(
             Modifier
                 .width(EchoListTheme.dimensions.xxl)
                 .height(EchoListTheme.dimensions.xxs)
-                .background(color)
+                .background(EchoListTheme.echoListColorScheme.noteColor)
         )
 
         if (!preview.isNullOrEmpty()) {

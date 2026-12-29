@@ -32,7 +32,6 @@ internal fun SettingsReminder(
     canToggleReminder: Boolean,
     onReminderChanged: (Boolean) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
     val reminderLabel = stringResource(Res.string.settings_reminder)
     val value = if (isReminderOn) Res.string.settings_remind_on_due_date else Res.string.settings_no_reminder
     SettingsSection(
@@ -49,8 +48,8 @@ internal fun SettingsReminder(
         }
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(dimensions.l),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+            modifier = Modifier.fillMaxWidth().padding(EchoListTheme.dimensions.l),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ScheduleIcon(Icons.Outlined.Schedule)
@@ -61,23 +60,21 @@ internal fun SettingsReminder(
 
 @Composable
 private fun SettingsReminderNote(isReminderOn: Boolean, canToggleReminder: Boolean) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val detail = when {
         !canToggleReminder -> Res.string.settings_reminder_needs_date
         isReminderOn -> Res.string.settings_reminder_enabled_description
         else -> Res.string.settings_reminder_disabled_description
     }
-    Column(verticalArrangement = Arrangement.spacedBy(dimensions.xxs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs)) {
         Text(
             text = stringResource(if (isReminderOn) Res.string.settings_on else Res.string.settings_stay_quiet),
             style = EchoListTheme.typography.labelMedium,
-            color = colors.onSurface
+            color = EchoListTheme.materialColors.onSurface
         )
         Text(
             text = stringResource(detail),
             style = EchoListTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant
+            color = EchoListTheme.materialColors.onSurfaceVariant
         )
     }
 }

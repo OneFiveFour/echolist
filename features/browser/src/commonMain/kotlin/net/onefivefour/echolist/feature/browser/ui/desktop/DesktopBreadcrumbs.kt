@@ -40,7 +40,6 @@ internal fun DesktopBreadcrumbs(
     breadcrumbs: List<BreadcrumbItem>,
     onFolderClick: (String) -> Unit
 ) {
-    val colors = EchoListTheme.materialColors
     Column(
         modifier = Modifier.padding(horizontal = EchoListTheme.dimensions.s).testTag("browser-location"),
         verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
@@ -67,12 +66,12 @@ internal fun DesktopBreadcrumbs(
                                 width = EchoListTheme.dimensions.borderWidth,
                                 height = EchoListTheme.dimensions.m
                             )
-                            .background(colors.outlineVariant)
+                            .background(EchoListTheme.materialColors.outlineVariant)
                     )
                 }
 
                 val backgroundColor = when {
-                    isCurrent -> colors.surfaceVariant
+                    isCurrent -> EchoListTheme.materialColors.surfaceVariant
                     else -> Color.Transparent
                 }
                 Row(
@@ -102,7 +101,10 @@ internal fun DesktopBreadcrumbs(
                         painter = painterResource(resource = icon),
                         contentDescription = null,
                         modifier = Modifier.size(EchoListTheme.dimensions.l),
-                        tint = if (isCurrent) colors.onSurface else colors.onSurfaceVariant
+                        tint = when {
+                            isCurrent -> EchoListTheme.materialColors.onSurface
+                            else -> EchoListTheme.materialColors.onSurfaceVariant
+                        }
                     )
 
                     Text(
@@ -117,8 +119,8 @@ internal fun DesktopBreadcrumbs(
                             }
                         ),
                         color = when {
-                            isCurrent -> colors.onSurface
-                            else -> colors.onSurfaceVariant
+                            isCurrent -> EchoListTheme.materialColors.onSurface
+                            else -> EchoListTheme.materialColors.onSurfaceVariant
                         }
                     )
                 }

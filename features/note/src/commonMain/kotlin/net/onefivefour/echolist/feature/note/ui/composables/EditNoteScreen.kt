@@ -38,10 +38,11 @@ internal fun EditNoteScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val editorSidePadding = if (isDesktop) dimensions.xxxl else dimensions.l + dimensions.xs
-    val footerSidePadding = if (isDesktop) dimensions.xl else dimensions.m
+    val editorSidePadding = when {
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl
+        else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
+    }
+    val footerSidePadding = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xl else EchoListTheme.dimensions.m
     val contentFocusRequester = remember { FocusRequester() }
     val format: (net.onefivefour.echolist.feature.note.ui.MarkdownToolbarAction) -> Unit = { action ->
         onToolbarAction(action)
@@ -51,7 +52,7 @@ internal fun EditNoteScreen(
     Column(modifier = modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         NoteEditorHeader()
 
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             NoteEditorActions(
                 uiState = uiState,
                 onPreview = onPreviewToggle,
@@ -59,7 +60,7 @@ internal fun EditNoteScreen(
                 onDelete = onDeleteClick,
                 modifier = Modifier.padding(
                     horizontal = editorSidePadding,
-                    vertical = dimensions.xl
+                    vertical = EchoListTheme.dimensions.xl
                 )
                     .widthIn(max = editorMaxWidth)
                     .fillMaxWidth()
@@ -71,8 +72,8 @@ internal fun EditNoteScreen(
                 .padding(
                     start = editorSidePadding,
                     end = editorSidePadding,
-                    top = if (isDesktop) dimensions.s else dimensions.l,
-                    bottom = dimensions.m
+                    top = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.s else EchoListTheme.dimensions.l,
+                    bottom = EchoListTheme.dimensions.m
                 ),
             contentAlignment = Alignment.TopCenter
         ) {
@@ -85,19 +86,19 @@ internal fun EditNoteScreen(
 
         uiState.error?.let { errorMessage ->
             Box(
-                Modifier.padding(start = editorSidePadding, end = editorSidePadding, bottom = dimensions.s)
+                Modifier.padding(start = editorSidePadding, end = editorSidePadding, bottom = EchoListTheme.dimensions.s)
                     .widthIn(max = editorMaxWidth)
             ) {
                 NoteError(errorMessage)
             }
         }
 
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             Box(
                 modifier = Modifier.fillMaxWidth().padding(
                     start = footerSidePadding,
                     end = footerSidePadding,
-                    bottom = dimensions.xl
+                    bottom = EchoListTheme.dimensions.xl
                 )
             ) {
                 MarkdownToolbar(
@@ -114,7 +115,7 @@ internal fun EditNoteScreen(
         } else {
             Box(
                 Modifier.fillMaxWidth()
-                    .padding(start = editorSidePadding, end = editorSidePadding, bottom = dimensions.m)
+                    .padding(start = editorSidePadding, end = editorSidePadding, bottom = EchoListTheme.dimensions.m)
             ) {
                 ElBackButton(
                     onBack = onBack,
@@ -135,8 +136,8 @@ internal fun EditNoteScreen(
                 modifier = Modifier.padding(
                     start = footerSidePadding,
                     end = footerSidePadding,
-                    top = dimensions.s,
-                    bottom = dimensions.l + dimensions.xs
+                    top = EchoListTheme.dimensions.s,
+                    bottom = EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
                 ).fillMaxWidth()
             )
         }
@@ -145,27 +146,30 @@ internal fun EditNoteScreen(
 
 @Composable
 private fun NoteEditorHeader() {
-    val isDesktop = EchoListTheme.isDesktop
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
-    val dimensions = EchoListTheme.dimensions
     Row(
         modifier = Modifier.fillMaxWidth().padding(
-            horizontal = if (isDesktop) dimensions.xxxl + dimensions.xxl else dimensions.l + dimensions.xs,
-            vertical = if (isDesktop) dimensions.xxl else dimensions.xl + dimensions.xs
+            horizontal = when {
+                EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
+                else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
+            },
+            vertical = when {
+                EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
+                else -> EchoListTheme.dimensions.xl + EchoListTheme.dimensions.xs
+            }
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = Icons.Outlined.Edit,
             contentDescription = null,
-            modifier = Modifier.size(dimensions.l),
-            tint = noteColor
+            modifier = Modifier.size(EchoListTheme.dimensions.l),
+            tint = EchoListTheme.echoListColorScheme.noteColor
         )
         Text(
             text = stringResource(Res.string.editor_editing),
-            modifier = Modifier.padding(start = dimensions.xs),
+            modifier = Modifier.padding(start = EchoListTheme.dimensions.xs),
             style = EchoListTheme.typography.labelMedium,
-            color = noteColor
+            color = EchoListTheme.echoListColorScheme.noteColor
         )
     }
     ElHorizontalDivider()

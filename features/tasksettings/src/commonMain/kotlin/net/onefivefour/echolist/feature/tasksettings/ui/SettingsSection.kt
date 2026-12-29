@@ -28,22 +28,19 @@ internal fun SettingsSection(
     action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
 
     ElCard(modifier = modifier.fillMaxWidth()) {
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .heightIn(min = dimensions.buttonMinHeight + dimensions.xl)
-                    .padding(horizontal = dimensions.l, vertical = dimensions.m),
-                horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+                    .heightIn(min = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xl)
+                    .padding(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.m),
+                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ElIconContainer(
-                    accentColor = taskColor,
-                    modifier = Modifier.size(dimensions.xxl)
+                    accentColor = EchoListTheme.echoListColorScheme.taskColor,
+                    modifier = Modifier.size(EchoListTheme.dimensions.xxl)
                 ) {
                     Text(number, style = EchoListTheme.typography.labelSmall)
                 }
@@ -62,9 +59,8 @@ internal fun SettingsSection(
 
 @Composable
 internal fun SettingsLabelValue(label: String, value: String, modifier: Modifier = Modifier) {
-    val colors = EchoListTheme.materialColors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs)) {
-        Text(label, style = EchoListTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        Text(value, style = EchoListTheme.typography.titleSmall, color = colors.onSurface)
+        Text(label, style = EchoListTheme.typography.labelSmall, color = EchoListTheme.materialColors.onSurfaceVariant)
+        Text(value, style = EchoListTheme.typography.titleSmall, color = EchoListTheme.materialColors.onSurface)
     }
 }

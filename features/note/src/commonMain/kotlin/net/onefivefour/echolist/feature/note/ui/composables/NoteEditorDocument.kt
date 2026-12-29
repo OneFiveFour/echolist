@@ -38,15 +38,12 @@ internal fun NoteEditorDocument(
     contentFocusRequester: FocusRequester,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
-    ElCard(modifier = modifier, shadowElevation = dimensions.s) {
+    ElCard(modifier = modifier, shadowElevation = EchoListTheme.dimensions.s) {
         Column {
             Box(
-                Modifier.fillMaxWidth().height(dimensions.xxs)
-                    .background(colors.outlineVariant)
+                Modifier.fillMaxWidth().height(EchoListTheme.dimensions.xxs)
+                    .background(EchoListTheme.materialColors.outlineVariant)
             )
             NoteEditorDocumentHeader(uiState, contentFocusRequester)
             ElHorizontalDivider()
@@ -57,8 +54,11 @@ internal fun NoteEditorDocument(
                 focusRequester = contentFocusRequester,
                 isReadOnly = uiState.isSaving,
                 modifier = Modifier.fillMaxWidth().padding(
-                    horizontal = if (isDesktop) dimensions.xxl else dimensions.l,
-                    vertical = if (isDesktop) dimensions.xxl else dimensions.l
+                    horizontal = when {
+                        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
+                        else -> EchoListTheme.dimensions.l
+                    },
+                    vertical = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xxl else EchoListTheme.dimensions.l
                 )
             )
         }
@@ -70,33 +70,35 @@ private fun NoteEditorDocumentHeader(
     uiState: EditNoteUiState,
     contentFocusRequester: FocusRequester
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val colors = EchoListTheme.materialColors
-    val dimensions = EchoListTheme.dimensions
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val titleLabel = stringResource(Res.string.editor_title_label)
-    val titleStyle = if (isDesktop) EchoListTheme.typography.titleMedium else EchoListTheme.typography.titleSmall
+    val titleStyle = when {
+        EchoListTheme.isDesktop -> EchoListTheme.typography.titleMedium
+        else -> EchoListTheme.typography.titleSmall
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(
-            horizontal = if (isDesktop) dimensions.xl else dimensions.m,
-            vertical = if (isDesktop) dimensions.xl else dimensions.l + dimensions.xs
+            horizontal = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xl else EchoListTheme.dimensions.m,
+            vertical = when {
+                EchoListTheme.isDesktop -> EchoListTheme.dimensions.xl
+                else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
+            }
         ),
-        horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ElIconContainer(
-            accentColor = noteColor,
-            modifier = Modifier.size(if (isDesktop) dimensions.iconMedium + dimensions.xxs else dimensions.iconSmall)
+            accentColor = EchoListTheme.echoListColorScheme.noteColor,
+            modifier = Modifier.size(if (EchoListTheme.isDesktop) EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.xxs else EchoListTheme.dimensions.iconSmall)
         ) {
             Icon(
                 imageVector = Icons.Outlined.Description,
                 contentDescription = null,
-                modifier = Modifier.size(dimensions.l + dimensions.xxs)
+                modifier = Modifier.size(EchoListTheme.dimensions.l + EchoListTheme.dimensions.xxs)
             )
         }
 
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.xxs)) {
-            Text(titleLabel, style = EchoListTheme.typography.labelSmall, color = noteColor)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs)) {
+            Text(titleLabel, style = EchoListTheme.typography.labelSmall, color = EchoListTheme.echoListColorScheme.noteColor)
             EditTitle(
                 textFieldState = uiState.titleState,
                 requestFocus = uiState.isCreateMode,
@@ -108,18 +110,18 @@ private fun NoteEditorDocumentHeader(
                     Text(
                         text = stringResource(Res.string.editor_title_placeholder),
                         style = titleStyle,
-                        color = colors.onSurfaceVariant
+                        color = EchoListTheme.materialColors.onSurfaceVariant
                     )
                 }
             )
         }
 
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             val characterCount = uiState.contentState.text.length
             Text(
                 text = pluralStringResource(Res.plurals.editor_character_count, characterCount, characterCount),
                 style = EchoListTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant
+                color = EchoListTheme.materialColors.onSurfaceVariant
             )
         }
     }

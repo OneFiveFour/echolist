@@ -37,12 +37,11 @@ internal fun TaskListItem(
     onClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val color = EchoListTheme.echoListColorScheme.taskColor
 
     BrowserItemCard(
         title = title,
         icon = DesignRes.drawable.ic_tasks,
-        accent = color,
+        accent = EchoListTheme.echoListColorScheme.taskColor,
         isFolder = false,
         onClick = { onClick(id) },
         modifier = modifier
@@ -69,7 +68,7 @@ internal fun TaskListItem(
                     Modifier
                         .fillMaxWidth(progress)
                         .fillMaxHeight()
-                        .background(color)
+                        .background(EchoListTheme.echoListColorScheme.taskColor)
                 )
             }
 

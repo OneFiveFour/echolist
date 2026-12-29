@@ -71,7 +71,6 @@ internal fun FileOverview(
         }
     }
 
-    val spacing = EchoListTheme.dimensions.m
     val hasTwoColumns = EchoListTheme.adaptiveInfo.windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
 
@@ -84,8 +83,8 @@ internal fun FileOverview(
         columns = GridCells.Fixed(columnCount),
         modifier = modifier.fillMaxSize(),
         state = gridState,
-        horizontalArrangement = Arrangement.spacedBy(spacing),
-        verticalArrangement = Arrangement.spacedBy(spacing),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
+        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
         contentPadding = contentPadding
     ) {
         if (isCreatingFolder) {

@@ -77,9 +77,6 @@ internal fun LoginForm(
     modifier: Modifier
 ) {
 
-    val isDesktop = EchoListTheme.isDesktop
-    val colors = EchoListTheme.materialColors
-    val typography = EchoListTheme.typography
     val keyboard = LocalSoftwareKeyboardController.current
 
     val errorMessages = listOfNotNull(
@@ -100,8 +97,8 @@ internal fun LoginForm(
         Text(
             stringResource(Res.string.login_welcome),
             Modifier.semantics { testTag = "login-welcome" },
-            style = typography.labelMedium,
-            color = colors.primary
+            style = EchoListTheme.typography.labelMedium,
+            color = EchoListTheme.materialColors.primary
         )
 
         Spacer(Modifier.height(EchoListTheme.dimensions.s))
@@ -109,8 +106,11 @@ internal fun LoginForm(
         Text(
             stringResource(Res.string.login_heading),
             modifier = Modifier.semantics { testTag = "login-heading" },
-            style = if (isDesktop) typography.headlineLarge else typography.headlineMedium,
-            color = colors.onBackground
+            style = when {
+                EchoListTheme.isDesktop -> EchoListTheme.typography.headlineLarge
+                else -> EchoListTheme.typography.headlineMedium
+            },
+            color = EchoListTheme.materialColors.onBackground
         )
 
         // The reserved slot is present in every state. Its text scales, and long summaries scroll
@@ -202,12 +202,12 @@ internal fun LoginForm(
                                 painter = painterResource(resource = Res.drawable.visibility_off),
                                 contentDescription = null,
                                 modifier = Modifier.size(EchoListTheme.dimensions.l),
-                                tint = colors.onSurfaceVariant
+                                tint = EchoListTheme.materialColors.onSurfaceVariant
                             )
                         } else {
                             LoginFieldIcon(
                                 resource = Res.drawable.login_visibility,
-                                tint = colors.onSurfaceVariant
+                                tint = EchoListTheme.materialColors.onSurfaceVariant
                             )
                         }
                     }
@@ -234,19 +234,19 @@ internal fun LoginForm(
             ) {
                 Text(
                     stringResource(Res.string.login_button),
-                    style = typography.labelLarge
+                    style = EchoListTheme.typography.labelLarge
                 )
                 Box(
                     Modifier.size(EchoListTheme.dimensions.xxl).background(
-                        colors.onPrimary.copy(alpha = 0.13f),
+                        EchoListTheme.materialColors.onPrimary.copy(alpha = 0.13f),
                         EchoListTheme.shapes.medium
                     ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (loginUiState.isLoading) {
                         CircularProgressIndicator(
-                            Modifier.size(EchoListTheme.dimensions.l), color = colors.onPrimary,
-                            strokeWidth = EchoListTheme.dimensions.xxs, trackColor = colors.onPrimary.copy(alpha = 0.13f)
+                            Modifier.size(EchoListTheme.dimensions.l), color = EchoListTheme.materialColors.onPrimary,
+                            strokeWidth = EchoListTheme.dimensions.xxs, trackColor = EchoListTheme.materialColors.onPrimary.copy(alpha = 0.13f)
                         )
                     } else {
                         Icon(

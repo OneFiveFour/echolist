@@ -31,11 +31,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun NotePreviewHeader() {
-    val isDesktop = EchoListTheme.isDesktop
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
 
     val horizontalPadding = when {
-        isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
         else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
     }
 
@@ -44,7 +42,7 @@ internal fun NotePreviewHeader() {
             modifier = Modifier.fillMaxWidth().padding(
                 horizontal = horizontalPadding,
                 vertical = when {
-                    isDesktop -> EchoListTheme.dimensions.xxl
+                    EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
                     else -> EchoListTheme.dimensions.xl + EchoListTheme.dimensions.xs
                 }
             ),
@@ -55,24 +53,24 @@ internal fun NotePreviewHeader() {
                 imageVector = Icons.Outlined.Description,
                 contentDescription = null,
                 modifier = Modifier.size(EchoListTheme.dimensions.m),
-                tint = noteColor
+                tint = EchoListTheme.echoListColorScheme.noteColor
             )
             Text(
                 text = stringResource(Res.string.preview_note),
                 style = EchoListTheme.typography.labelMedium,
-                color = noteColor
+                color = EchoListTheme.echoListColorScheme.noteColor
             )
         }
         Box {
             ElHorizontalDivider()
-            if (!isDesktop) {
+            if (!EchoListTheme.isDesktop) {
                 Box(
                     modifier = Modifier.padding(start = horizontalPadding)
                         .size(
                             width = EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.xxs,
                             height = EchoListTheme.dimensions.xxs + EchoListTheme.dimensions.borderWidth
                         )
-                        .background(noteColor, CircleShape)
+                        .background(EchoListTheme.echoListColorScheme.noteColor, CircleShape)
                 )
             }
         }
@@ -86,22 +84,23 @@ internal fun NotePreviewHeading(
     blocks: List<MarkdownBlock>,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
-    val titleStyle = if (isDesktop) EchoListTheme.typography.displayMedium else EchoListTheme.typography.headlineLarge
+    val titleStyle = when {
+        EchoListTheme.isDesktop -> EchoListTheme.typography.displayMedium
+        else -> EchoListTheme.typography.headlineLarge
+    }
     Box(modifier.fillMaxWidth()) {
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             Box(
                 modifier = Modifier.offset(x = -EchoListTheme.dimensions.xxl)
                     .width(EchoListTheme.dimensions.xxs + EchoListTheme.dimensions.borderWidth)
                     .height(EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.iconMedium)
-                    .background(noteColor, CircleShape)
+                    .background(EchoListTheme.echoListColorScheme.noteColor, CircleShape)
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xl)) {
             ElIconContainer(
-                accentColor = noteColor,
-                modifier = Modifier.size(if (isDesktop) EchoListTheme.dimensions.iconMedium else EchoListTheme.dimensions.iconSmall)
+                accentColor = EchoListTheme.echoListColorScheme.noteColor,
+                modifier = Modifier.size(if (EchoListTheme.isDesktop) EchoListTheme.dimensions.iconMedium else EchoListTheme.dimensions.iconSmall)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Description,

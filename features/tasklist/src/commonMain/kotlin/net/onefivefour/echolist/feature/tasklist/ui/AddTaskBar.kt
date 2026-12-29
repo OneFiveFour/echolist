@@ -42,9 +42,6 @@ internal fun AddTaskBar(
 ) {
     val draft = rememberTextFieldState()
     val canSubmit = canAddTasks && draft.text.isNotBlank()
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     val placeholder = stringResource(Res.string.editor_add_task_placeholder)
 
     fun submit() {
@@ -56,33 +53,33 @@ internal fun AddTaskBar(
 
     ElCard(
         modifier = modifier.fillMaxWidth(),
-        shadowElevation = dimensions.m,
-        borderColor = taskColor.copy(alpha = 0.6f)
+        shadowElevation = EchoListTheme.dimensions.m,
+        borderColor = EchoListTheme.echoListColorScheme.taskColor.copy(alpha = 0.6f)
     ) {
         Row(
             modifier = Modifier.padding(
-                start = dimensions.m,
-                end = dimensions.s,
-                top = dimensions.xs,
-                bottom = dimensions.xs
+                start = EchoListTheme.dimensions.m,
+                end = EchoListTheme.dimensions.s,
+                top = EchoListTheme.dimensions.xs,
+                bottom = EchoListTheme.dimensions.xs
             ),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.l),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ElIconContainer(
-                accentColor = taskColor,
-                modifier = Modifier.size(dimensions.iconSmall)
+                accentColor = EchoListTheme.echoListColorScheme.taskColor,
+                modifier = Modifier.size(EchoListTheme.dimensions.iconSmall)
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
             }
             BasicTextField(
                 state = draft,
                 modifier = Modifier.weight(1f)
-                    .heightIn(min = dimensions.iconSmall)
+                    .heightIn(min = EchoListTheme.dimensions.iconSmall)
                     .semantics { contentDescription = placeholder },
                 enabled = canAddTasks,
-                textStyle = EchoListTheme.typography.bodySmall.copy(color = colors.onSurface),
-                cursorBrush = SolidColor(taskColor),
+                textStyle = EchoListTheme.typography.bodySmall.copy(color = EchoListTheme.materialColors.onSurface),
+                cursorBrush = SolidColor(EchoListTheme.echoListColorScheme.taskColor),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 onKeyboardAction = { submit() },
@@ -92,7 +89,7 @@ internal fun AddTaskBar(
                             Text(
                                 text = placeholder,
                                 style = EchoListTheme.typography.bodySmall,
-                                color = colors.outline
+                                color = EchoListTheme.materialColors.outline
                             )
                         }
                         innerTextField()
@@ -103,12 +100,15 @@ internal fun AddTaskBar(
                 onClick = ::submit,
                 enabled = canSubmit,
                 shape = EchoListTheme.shapes.large,
-                contentPadding = PaddingValues(horizontal = dimensions.l, vertical = dimensions.s),
+                contentPadding = PaddingValues(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.s),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = taskColor,
-                    contentColor = if (EchoListTheme.isDarkTheme) colors.onPrimary else colors.surface,
-                    disabledContainerColor = taskColor.copy(alpha = 0.4f),
-                    disabledContentColor = colors.onSurface
+                    containerColor = EchoListTheme.echoListColorScheme.taskColor,
+                    contentColor = when {
+                        EchoListTheme.isDarkTheme -> EchoListTheme.materialColors.onPrimary
+                        else -> EchoListTheme.materialColors.surface
+                    },
+                    disabledContainerColor = EchoListTheme.echoListColorScheme.taskColor.copy(alpha = 0.4f),
+                    disabledContentColor = EchoListTheme.materialColors.onSurface
                 )
             ) {
                 Text(

@@ -17,22 +17,20 @@ fun ElButton(
     isEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     Button(
-        modifier = modifier.heightIn(min = dimensions.buttonMinHeight),
+        modifier = modifier.heightIn(min = EchoListTheme.dimensions.buttonMinHeight),
         onClick = onClick,
         enabled = isEnabled,
         shape = EchoListTheme.shapes.extraLarge,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.primary,
-            contentColor = colors.onPrimary,
-            disabledContainerColor = colors.primary,
-            disabledContentColor = colors.onPrimary
+            containerColor = EchoListTheme.materialColors.primary,
+            contentColor = EchoListTheme.materialColors.onPrimary,
+            disabledContainerColor = EchoListTheme.materialColors.primary,
+            disabledContentColor = EchoListTheme.materialColors.onPrimary
         ),
         contentPadding = PaddingValues(
-            start = dimensions.buttonPaddingStart,
-            end = dimensions.buttonPaddingEnd
+            start = EchoListTheme.dimensions.buttonPaddingStart,
+            end = EchoListTheme.dimensions.buttonPaddingEnd
         ),
     ) {
         content()

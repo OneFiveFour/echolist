@@ -45,25 +45,26 @@ internal fun NumberStepper(
     errorMessage: String?,
     maximum: Int = Int.MAX_VALUE
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val borderColor = if (errorMessage == null) colors.outlineVariant else colors.error
+    val borderColor = when {
+        errorMessage == null -> EchoListTheme.materialColors.outlineVariant
+        else -> EchoListTheme.materialColors.error
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = EchoListTheme.shapes.medium,
-        color = colors.surface,
-        border = BorderStroke(dimensions.borderWidth, borderColor)
+        color = EchoListTheme.materialColors.surface,
+        border = BorderStroke(EchoListTheme.dimensions.borderWidth, borderColor)
     ) {
-        Column(Modifier.padding(dimensions.m)) {
+        Column(Modifier.padding(EchoListTheme.dimensions.m)) {
             Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.iconMedium),
-                horizontalArrangement = Arrangement.spacedBy(dimensions.xs),
+                modifier = Modifier.fillMaxWidth().heightIn(min = EchoListTheme.dimensions.iconMedium),
+                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(label, style = EchoListTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(label, style = EchoListTheme.typography.labelSmall, color = EchoListTheme.materialColors.onSurfaceVariant)
                     if (summary.isNotEmpty()) {
-                        Text(summary, style = EchoListTheme.typography.titleSmall, color = colors.onSurface)
+                        Text(summary, style = EchoListTheme.typography.titleSmall, color = EchoListTheme.materialColors.onSurface)
                     }
                 }
                 StepButton(
@@ -80,15 +81,18 @@ internal fun NumberStepper(
                             isEditableNumberInput(input) -> input.toIntOrNull()?.let(onValueChanged)
                         }
                     },
-                    modifier = Modifier.width(dimensions.iconMedium).semantics {
+                    modifier = Modifier.width(EchoListTheme.dimensions.iconMedium).semantics {
                         contentDescription = label
                         if (errorMessage != null) error(errorMessage)
                     },
                     textStyle = EchoListTheme.typography.labelLarge.copy(
-                        color = if (errorMessage == null) colors.onSurface else colors.error,
+                        color = when {
+                            errorMessage == null -> EchoListTheme.materialColors.onSurface
+                            else -> EchoListTheme.materialColors.error
+                        },
                         textAlign = TextAlign.Center
                     ),
-                    cursorBrush = SolidColor(colors.primary),
+                    cursorBrush = SolidColor(EchoListTheme.materialColors.primary),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
@@ -102,7 +106,7 @@ internal fun NumberStepper(
                 )
             }
             if (errorMessage != null) {
-                Text(errorMessage, style = EchoListTheme.typography.bodySmall, color = colors.error)
+                Text(errorMessage, style = EchoListTheme.typography.bodySmall, color = EchoListTheme.materialColors.error)
             }
         }
     }
@@ -115,17 +119,15 @@ private fun StepButton(
     isEnabled: Boolean,
     onClick: () -> Unit
 ) {
-    val colors = EchoListTheme.materialColors
-    val dimensions = EchoListTheme.dimensions
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.size(dimensions.iconSmall),
+        modifier = Modifier.size(EchoListTheme.dimensions.iconSmall),
         enabled = isEnabled,
         shape = EchoListTheme.shapes.small,
-        border = BorderStroke(dimensions.borderWidth, if (isEnabled) colors.outlineVariant else colors.surfaceVariant),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface),
+        border = BorderStroke(EchoListTheme.dimensions.borderWidth, if (isEnabled) EchoListTheme.materialColors.outlineVariant else EchoListTheme.materialColors.surfaceVariant),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = EchoListTheme.materialColors.onSurface),
         contentPadding = PaddingValues()
     ) {
-        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(dimensions.l))
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(EchoListTheme.dimensions.l))
     }
 }

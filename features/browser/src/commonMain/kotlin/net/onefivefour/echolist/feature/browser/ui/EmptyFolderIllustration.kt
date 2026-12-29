@@ -17,12 +17,11 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun EmptyFolderIllustration() {
-    val folderColor = EchoListTheme.echoListColorScheme.folderColor
     Box(
         modifier = Modifier
             .size(size = EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xl)
             .background(
-                color = folderColor.copy(alpha = 0.12f),
+                color = EchoListTheme.echoListColorScheme.folderColor.copy(alpha = 0.12f),
                 shape = EchoListTheme.shapes.extraLarge.copy(
                     all = CornerSize(EchoListTheme.dimensions.xl)
                 )
@@ -33,7 +32,7 @@ internal fun EmptyFolderIllustration() {
             painter = painterResource(resource = Res.drawable.browser_empty_folder),
             contentDescription = null,
             modifier = Modifier.size(EchoListTheme.dimensions.xxl).testTag("browser-empty-icon"),
-            tint = folderColor
+            tint = EchoListTheme.echoListColorScheme.folderColor
         )
     }
 }

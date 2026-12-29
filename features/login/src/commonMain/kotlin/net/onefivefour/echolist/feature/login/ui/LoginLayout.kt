@@ -30,13 +30,12 @@ internal fun LoginLayout(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
     Row(modifier.fillMaxSize().imePadding()) {
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             DesktopHeroBanner(Modifier.fillMaxWidth(0.44f).fillMaxHeight())
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
-            val layout = if (isDesktop) desktopLoginFormLayout() else phoneLoginFormLayout()
+            val layout = if (EchoListTheme.isDesktop) desktopLoginFormLayout() else phoneLoginFormLayout()
             LoginFormContainer(scrollState, maxHeight, layout, content)
         }
     }

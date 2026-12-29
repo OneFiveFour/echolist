@@ -54,22 +54,19 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ReminderCounts(enabledCount: Int, mutedCount: Int) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
     ElCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .heightIn(min = dimensions.buttonMinHeight + dimensions.xl + dimensions.xxs)
-                .padding(horizontal = dimensions.l, vertical = dimensions.m),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+                .heightIn(min = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xl + EchoListTheme.dimensions.xxs)
+                .padding(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.m),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ReminderIcon(DesignRes.drawable.ic_remind, Modifier.size(dimensions.iconMedium))
+            ReminderIcon(DesignRes.drawable.ic_remind, Modifier.size(EchoListTheme.dimensions.iconMedium))
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensions.xxs)
+                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs)
             ) {
                 Text(
                     text = pluralStringResource(
@@ -78,17 +75,17 @@ internal fun ReminderCounts(enabledCount: Int, mutedCount: Int) {
                         enabledCount
                     ),
                     style = EchoListTheme.typography.titleSmall,
-                    color = colors.onSurface
+                    color = EchoListTheme.materialColors.onSurface
                 )
-                if (isDesktop) {
+                if (EchoListTheme.isDesktop) {
                     Text(
                         text = stringResource(Res.string.reminders_summary_hint),
                         style = EchoListTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
+                        color = EchoListTheme.materialColors.onSurfaceVariant
                     )
                 }
             }
-            ElPill(background = colors.surfaceVariant) {
+            ElPill(background = EchoListTheme.materialColors.surfaceVariant) {
                 Text(
                     text = stringResource(Res.string.reminders_summary_muted_count, mutedCount),
                     style = EchoListTheme.typography.labelSmall
@@ -106,9 +103,8 @@ internal fun ReminderGroup(
     currentlyChangingTaskIds: Set<String>,
     onToggle: (String, Boolean) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
 
-    Column(verticalArrangement = Arrangement.spacedBy(dimensions.m)) {
+    Column(verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m)) {
         ReminderGroupHeading(task = tasks.first(), taskCount = tasks.size)
         ElCard(modifier = Modifier.fillMaxWidth()) {
             Column {
@@ -131,39 +127,35 @@ internal fun ReminderGroup(
 
 @Composable
 private fun ReminderGroupHeading(task: UpcomingMainTask, taskCount: Int) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     val folderPath = task.parentDir.orEmpty().split('/').filter { it.isNotBlank() }.joinToString(" / ")
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensions.s),
-        horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = EchoListTheme.dimensions.s),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ReminderIcon(
             icon = DesignRes.drawable.ic_tasks,
-            modifier = Modifier.size(if (isDesktop) dimensions.iconMedium else dimensions.iconSmall)
+            modifier = Modifier.size(if (EchoListTheme.isDesktop) EchoListTheme.dimensions.iconMedium else EchoListTheme.dimensions.iconSmall)
         )
         Column(modifier = Modifier.weight(1f)) {
             if (folderPath.isNotEmpty()) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(dimensions.xs),
+                    horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         painter = painterResource(DesignRes.drawable.ic_folder),
                         contentDescription = null,
-                        modifier = Modifier.size(dimensions.m),
-                        tint = colors.onSurfaceVariant
+                        modifier = Modifier.size(EchoListTheme.dimensions.m),
+                        tint = EchoListTheme.materialColors.onSurfaceVariant
                     )
                     Text(
                         text = folderPath,
                         style = EchoListTheme.typography.labelSmall.copy(
                             fontWeight = EchoListTheme.typography.bodySmall.fontWeight
                         ),
-                        color = colors.onSurfaceVariant
+                        color = EchoListTheme.materialColors.onSurfaceVariant
                     )
                 }
             }
@@ -172,15 +164,15 @@ private fun ReminderGroupHeading(task: UpcomingMainTask, taskCount: Int) {
                     ?: stringResource(Res.string.reminders_summary_untitled_list),
                 modifier = Modifier.semantics { heading() },
                 style = EchoListTheme.typography.titleSmall,
-                color = colors.onBackground
+                color = EchoListTheme.materialColors.onBackground
             )
         }
         val countDescription = pluralStringResource(Res.plurals.reminders_summary_group_count, taskCount, taskCount)
         ElCountBadge(
             count = taskCount,
-            accentColor = taskColor,
+            accentColor = EchoListTheme.echoListColorScheme.taskColor,
             label = countDescription,
-            horizontalPadding = dimensions.s
+            horizontalPadding = EchoListTheme.dimensions.s
         )
     }
 }
@@ -193,10 +185,6 @@ private fun ReminderTaskRow(
     canChangeReminder: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val palette = EchoListTheme.echoListColorScheme
     val daysUntilDue = today.daysUntil(task.dueDate)
     val urgency = when {
         daysUntilDue < 0 -> DueDateTagUrgency.Overdue
@@ -206,37 +194,40 @@ private fun ReminderTaskRow(
     val accentColor = accentColorForUrgency(urgency)
 
     val rowMinHeight = when {
-        isDesktop -> dimensions.xxxl + dimensions.xxl - dimensions.xxs
-        else -> dimensions.xxxl * 2 - dimensions.m / 2
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl - EchoListTheme.dimensions.xxs
+        else -> EchoListTheme.dimensions.xxxl * 2 - EchoListTheme.dimensions.m / 2
     }
 
     Box {
         Box(
             modifier = Modifier.align(Alignment.CenterStart)
-                .width(dimensions.xs)
-                .height(dimensions.xxxl - dimensions.xs)
-                .background(accentColor, RoundedCornerShape(topEnd = dimensions.xs, bottomEnd = dimensions.xs))
+                .width(EchoListTheme.dimensions.xs)
+                .height(EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.xs)
+                .background(accentColor, RoundedCornerShape(topEnd = EchoListTheme.dimensions.xs, bottomEnd = EchoListTheme.dimensions.xs))
         )
         Row(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = rowMinHeight)
                 .padding(
-                    start = dimensions.l,
-                    end = if (isDesktop) dimensions.l + dimensions.xs else dimensions.l,
-                    top = dimensions.m,
-                    bottom = dimensions.m
+                    start = EchoListTheme.dimensions.l,
+                    end = when {
+                        EchoListTheme.isDesktop -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
+                        else -> EchoListTheme.dimensions.l
+                    },
+                    top = EchoListTheme.dimensions.m,
+                    bottom = EchoListTheme.dimensions.m
                 ),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.l),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
             ) {
                 Text(
                     text = task.title,
                     style = EchoListTheme.typography.bodyMedium,
-                    color = colors.onSurface
+                    color = EchoListTheme.materialColors.onSurface
                 )
                 DueDateTagForDate(
                     dueDate = task.dueDate,
@@ -245,7 +236,7 @@ private fun ReminderTaskRow(
                     isRecurring = task.isRecurring
                 )
             }
-            if (isDesktop) {
+            if (EchoListTheme.isDesktop) {
                 val switchLabel = when {
                     isReminderEnabled -> Res.string.reminders_summary_on
                     else -> Res.string.reminders_summary_off
@@ -253,7 +244,10 @@ private fun ReminderTaskRow(
                 Text(
                     text = stringResource(switchLabel),
                     style = EchoListTheme.typography.labelSmall,
-                    color = if (isReminderEnabled) palette.taskColor else colors.onSurfaceVariant
+                    color = when {
+                        isReminderEnabled -> EchoListTheme.echoListColorScheme.taskColor
+                        else -> EchoListTheme.materialColors.onSurfaceVariant
+                    }
                 )
             }
             ElSwitch(
@@ -266,8 +260,8 @@ private fun ReminderTaskRow(
                         Icon(
                             imageVector = Icons.Outlined.NotificationsOff,
                             contentDescription = null,
-                            modifier = Modifier.size(dimensions.l),
-                            tint = colors.onSurfaceVariant
+                            modifier = Modifier.size(EchoListTheme.dimensions.l),
+                            tint = EchoListTheme.materialColors.onSurfaceVariant
                         )
                     }
                 }
@@ -278,9 +272,8 @@ private fun ReminderTaskRow(
 
 @Composable
 private fun ReminderIcon(icon: DrawableResource, modifier: Modifier = Modifier) {
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     ElIconContainer(
-        accentColor = taskColor,
+        accentColor = EchoListTheme.echoListColorScheme.taskColor,
         modifier = modifier
     ) {
         Icon(

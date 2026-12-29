@@ -33,17 +33,15 @@ internal fun EditNoteTextField(
         }
     }
 
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val placeholder = stringResource(Res.string.editor_body_placeholder)
     BasicTextField(
         state = textFieldState,
         modifier = modifier
-            .heightIn(min = dimensions.xxxl * 4)
+            .heightIn(min = EchoListTheme.dimensions.xxxl * 4)
             .focusRequester(focusRequester)
             .semantics { contentDescription = placeholder },
         readOnly = isReadOnly,
-        textStyle = EchoListTheme.typography.bodyLarge.copy(color = colors.onSurface),
+        textStyle = EchoListTheme.typography.bodyLarge.copy(color = EchoListTheme.materialColors.onSurface),
         cursorBrush = SolidColor(EchoListTheme.echoListColorScheme.noteColor),
         decorator = { innerTextField ->
             Box(Modifier.fillMaxWidth()) {
@@ -51,7 +49,7 @@ internal fun EditNoteTextField(
                     Text(
                         text = placeholder,
                         style = EchoListTheme.typography.bodyLarge,
-                        color = colors.onSurfaceVariant
+                        color = EchoListTheme.materialColors.onSurfaceVariant
                     )
                 }
                 innerTextField()

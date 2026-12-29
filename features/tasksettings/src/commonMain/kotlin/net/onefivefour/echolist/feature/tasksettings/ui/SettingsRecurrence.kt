@@ -37,18 +37,17 @@ internal fun SettingsRecurrence(
     onRecurrenceDetailChanged: (RecurrenceState) -> Unit,
     onWeekdayToggled: (DayOfWeek) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
     val recurrence = uiState.recurrenceState
 
     SettingsSection(number = "02", label = stringResource(Res.string.settings_recurrence), value = recurrenceLabel) {
         Column(
             modifier = Modifier.padding(
-                start = dimensions.l,
-                top = dimensions.l,
-                end = dimensions.l,
-                bottom = dimensions.xl
+                start = EchoListTheme.dimensions.l,
+                top = EchoListTheme.dimensions.l,
+                end = EchoListTheme.dimensions.l,
+                bottom = EchoListTheme.dimensions.xl
             ),
-            verticalArrangement = Arrangement.spacedBy(if (hasWideCard) dimensions.l else dimensions.m)
+            verticalArrangement = Arrangement.spacedBy(if (hasWideCard) EchoListTheme.dimensions.l else EchoListTheme.dimensions.m)
         ) {
             RecurrenceIntervalPicker(recurrence.interval, onIntervalSelected)
             when (recurrence) {

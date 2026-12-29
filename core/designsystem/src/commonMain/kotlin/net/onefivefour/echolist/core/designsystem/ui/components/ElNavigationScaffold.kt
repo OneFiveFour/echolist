@@ -22,7 +22,6 @@ fun ElNavigationScaffold(
     navigation: @Composable () -> Unit,
     content: @Composable () -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
     val scaffoldOverride = object : NavigationSuiteScaffoldOverride {
         @Composable
         override fun NavigationSuiteScaffoldOverrideScope.NavigationSuiteScaffold() {
@@ -46,7 +45,7 @@ fun ElNavigationScaffold(
             navigationSuiteItems = {},
             modifier = modifier.fillMaxSize(),
             layoutType = when {
-                isDesktop -> NavigationSuiteType.NavigationRail
+                EchoListTheme.isDesktop -> NavigationSuiteType.NavigationRail
                 else -> NavigationSuiteType.NavigationBar
             },
             containerColor = Color.Transparent,

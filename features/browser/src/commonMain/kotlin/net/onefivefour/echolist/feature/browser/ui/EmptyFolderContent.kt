@@ -32,7 +32,6 @@ private val EmptyFolderTextMaxWidth = 340.dp
 internal fun EmptyFolderContent(
     modifier: Modifier = Modifier
 ) {
-    val dimensions = EchoListTheme.dimensions
 
     BoxWithConstraints(
         modifier = modifier
@@ -44,12 +43,12 @@ internal fun EmptyFolderContent(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
-                .padding(all = dimensions.xl),
+                .padding(all = EchoListTheme.dimensions.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             EmptyFolderIllustration()
-            Spacer(Modifier.height(dimensions.xl))
+            Spacer(Modifier.height(EchoListTheme.dimensions.xl))
             Text(
                 text = stringResource(Res.string.browser_empty_title),
                 modifier = Modifier.testTag("browser-empty-title"),
@@ -57,7 +56,7 @@ internal fun EmptyFolderContent(
                 color = EchoListTheme.materialColors.onSurface,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(dimensions.s))
+            Spacer(Modifier.height(EchoListTheme.dimensions.s))
             Text(
                 text = stringResource(Res.string.browser_empty),
                 modifier = Modifier.widthIn(max = EmptyFolderTextMaxWidth),

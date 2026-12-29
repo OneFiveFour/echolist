@@ -47,18 +47,21 @@ internal fun EditTaskListScreen(
         onAddSubTask = onAddSubTask,
         onRemoveSubTask = onRemoveSubTask
     )
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val sidePadding = if (isDesktop) dimensions.xxxl + dimensions.xxl else dimensions.l + dimensions.xs
-    val composerSidePadding = if (isDesktop) sidePadding - dimensions.m else dimensions.m
+    val sidePadding = when {
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
+        else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
+    }
+    val composerSidePadding = when {
+        EchoListTheme.isDesktop -> sidePadding - EchoListTheme.dimensions.m
+        else -> EchoListTheme.dimensions.m
+    }
     val taskCount = uiState.uiMainTasks.count { it.descriptionState.text.isNotBlank() }
     val completeCount = uiState.uiMainTasks.count { it.isDone && it.descriptionState.text.isNotBlank() }
 
     ElNavigationScaffold(
         modifier = modifier,
         navigation = {
-            if (isDesktop) {
+            if (EchoListTheme.isDesktop) {
                 ElSectionNavigation(
                     selectedSection = ElSection.Browse,
                     navToBrowse = navToBrowse,
@@ -80,8 +83,11 @@ internal fun EditTaskListScreen(
                 modifier = Modifier.padding(
                     start = sidePadding,
                     end = sidePadding,
-                    top = if (isDesktop) dimensions.xxxl + dimensions.s else dimensions.xxxl,
-                    bottom = if (isDesktop) dimensions.xl else dimensions.m
+                    top = when {
+                        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.s
+                        else -> EchoListTheme.dimensions.xxxl
+                    },
+                    bottom = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xl else EchoListTheme.dimensions.m
                 )
             )
             ElHorizontalDivider()
@@ -91,22 +97,25 @@ internal fun EditTaskListScreen(
                     Modifier.fillMaxSize().padding(
                         start = sidePadding,
                         end = sidePadding,
-                        top = if (isDesktop) dimensions.xxxl + dimensions.l else dimensions.xxl
+                        top = when {
+                            EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.l
+                            else -> EchoListTheme.dimensions.xxl
+                        }
                     )
                 ) {
-                    if (isDesktop && !uiState.isLoading) {
+                    if (EchoListTheme.isDesktop && !uiState.isLoading) {
                         TaskListSectionHeading(
                             taskCount = taskCount,
                             isAutoDelete = uiState.isAutoDelete,
-                            modifier = Modifier.padding(bottom = dimensions.m)
+                            modifier = Modifier.padding(bottom = EchoListTheme.dimensions.m)
                         )
                     }
                     uiState.error?.let { errorMessage ->
                         Text(
                             text = errorMessage,
-                            modifier = Modifier.padding(bottom = dimensions.s),
+                            modifier = Modifier.padding(bottom = EchoListTheme.dimensions.s),
                             style = EchoListTheme.typography.bodySmall,
-                            color = colors.error
+                            color = EchoListTheme.materialColors.error
                         )
                     }
                     when {
@@ -125,7 +134,7 @@ internal fun EditTaskListScreen(
                             onMainTaskKeyboardAction = controller.onMainTaskKeyboardAction,
                             onSubTaskCheckedChange = onSubTaskCheckedChange,
                             onSubTaskKeyboardAction = controller.onSubTaskKeyboardAction,
-                            contentPadding = PaddingValues(bottom = dimensions.buttonMinHeight + dimensions.xl)
+                            contentPadding = PaddingValues(bottom = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xl)
                         )
                     }
                 }
@@ -133,12 +142,12 @@ internal fun EditTaskListScreen(
                 ElBackButton(
                     onBack = onBack,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(
-                        end = if (isDesktop) composerSidePadding else sidePadding,
-                        bottom = dimensions.m
+                        end = if (EchoListTheme.isDesktop) composerSidePadding else sidePadding,
+                        bottom = EchoListTheme.dimensions.m
                     )
                 )
                 Box(
-                    modifier = Modifier.size(dimensions.borderWidth)
+                    modifier = Modifier.size(EchoListTheme.dimensions.borderWidth)
                         .focusRequester(controller.blurFocusRequester)
                         .focusable()
                 )
@@ -150,7 +159,7 @@ internal fun EditTaskListScreen(
                 modifier = Modifier.padding(
                     start = composerSidePadding,
                     end = composerSidePadding,
-                    bottom = if (isDesktop) dimensions.xl else dimensions.m
+                    bottom = if (EchoListTheme.isDesktop) EchoListTheme.dimensions.xl else EchoListTheme.dimensions.m
                 )
             )
         }

@@ -14,7 +14,6 @@ fun ElSwitch(
     isEnabled: Boolean = true,
     thumbContent: (@Composable () -> Unit)? = null
 ) {
-    val colors = EchoListTheme.materialColors
     Switch(
         checked = isChecked,
         onCheckedChange = onCheckedChange,
@@ -22,11 +21,11 @@ fun ElSwitch(
         enabled = isEnabled,
         thumbContent = thumbContent,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = colors.surface,
+            checkedThumbColor = EchoListTheme.materialColors.surface,
             checkedTrackColor = EchoListTheme.echoListColorScheme.taskColor,
-            uncheckedThumbColor = colors.surface,
-            uncheckedTrackColor = colors.surfaceVariant,
-            uncheckedBorderColor = colors.outlineVariant
+            uncheckedThumbColor = EchoListTheme.materialColors.surface,
+            uncheckedTrackColor = EchoListTheme.materialColors.surfaceVariant,
+            uncheckedBorderColor = EchoListTheme.materialColors.outlineVariant
         )
     )
 }

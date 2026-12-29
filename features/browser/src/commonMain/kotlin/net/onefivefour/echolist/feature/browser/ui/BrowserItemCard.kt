@@ -50,12 +50,11 @@ internal fun BrowserItemCard(
     onLongClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
 
     // Content may grow with font scale, while each item type keeps a consistent minimum.
     val minimumHeight = when {
-        isFolder -> dimensions.iconMedium + dimensions.m * 2
-        else -> dimensions.xxxl * 2
+        isFolder -> EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.m * 2
+        else -> EchoListTheme.dimensions.xxxl * 2
     }
 
     val sizeModifier = Modifier
@@ -111,7 +110,7 @@ internal fun BrowserItemCard(
                     .padding(start = EchoListTheme.dimensions.xs)
                     .clip(EchoListTheme.shapes.large)
                     .background(EchoListTheme.materialColors.surface.copy(alpha = backgroundAlpha))
-                    .padding(dimensions.m),
+                    .padding(EchoListTheme.dimensions.m),
                 verticalAlignment = when {
                     isFolder -> Alignment.CenterVertically
                     else -> Alignment.Top
@@ -120,13 +119,13 @@ internal fun BrowserItemCard(
             ) {
                 ElIconContainer(
                     accentColor = accent,
-                    modifier = Modifier.size(dimensions.iconMedium).clip(EchoListTheme.shapes.medium),
+                    modifier = Modifier.size(EchoListTheme.dimensions.iconMedium).clip(EchoListTheme.shapes.medium),
                     backgroundAlpha = 0.12f
                 ) {
                     Icon(
                         painter = painterResource(resource = icon),
                         contentDescription = null,
-                        modifier = Modifier.size(dimensions.xl)
+                        modifier = Modifier.size(EchoListTheme.dimensions.xl)
                     )
                 }
 

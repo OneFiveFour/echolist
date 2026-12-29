@@ -19,19 +19,17 @@ fun ElSidebar(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
     Row {
-        Surface(modifier = modifier.width(264.dp).fillMaxHeight(), color = colors.surface) {
+        Surface(modifier = modifier.width(264.dp).fillMaxHeight(), color = EchoListTheme.materialColors.surface) {
             Column(
-                modifier = Modifier.padding(horizontal = dimensions.xl, vertical = dimensions.xxl),
+                modifier = Modifier.padding(horizontal = EchoListTheme.dimensions.xl, vertical = EchoListTheme.dimensions.xxl),
                 content = content
             )
         }
         Box(
-            Modifier.width(dimensions.borderWidth).fillMaxHeight()
-                .background(colors.outlineVariant)
+            Modifier.width(EchoListTheme.dimensions.borderWidth).fillMaxHeight()
+                .background(EchoListTheme.materialColors.outlineVariant)
         )
     }
 }

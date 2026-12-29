@@ -40,9 +40,6 @@ fun ElSectionNavigation(
     phoneAction: (@Composable () -> Unit)? = null,
     desktopBottom: (@Composable () -> Unit)? = null
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
     val tabs: @Composable (Modifier) -> Unit = { tabModifier ->
         ElNavigationButton(
@@ -60,7 +57,7 @@ fun ElSectionNavigation(
             modifier = tabModifier
         )
         ElNavigationButton(
-            label = stringResource(if (isDesktop) Res.string.nav_reminders else Res.string.nav_remind),
+            label = stringResource(if (EchoListTheme.isDesktop) Res.string.nav_reminders else Res.string.nav_remind),
             icon = Res.drawable.ic_remind,
             isSelected = selectedSection == ElSection.Reminders,
             onClick = navToReminders,
@@ -69,13 +66,13 @@ fun ElSectionNavigation(
         )
     }
 
-    if (isDesktop) {
+    if (EchoListTheme.isDesktop) {
         ElSidebar(modifier) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Spacer(Modifier.height(dimensions.xxl))
+                Spacer(Modifier.height(EchoListTheme.dimensions.xxl))
                 Column(
                     modifier = Modifier.selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+                    verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
                 ) {
                     tabs(Modifier)
                 }
@@ -85,16 +82,16 @@ fun ElSectionNavigation(
         }
     } else {
         Surface(
-            modifier = modifier.padding(start = dimensions.m, end = dimensions.m, bottom = dimensions.m),
+            modifier = modifier.padding(start = EchoListTheme.dimensions.m, end = EchoListTheme.dimensions.m, bottom = EchoListTheme.dimensions.m),
             shape = EchoListTheme.shapes.extraLarge,
-            color = colors.surface,
-            shadowElevation = dimensions.l,
-            border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
+            color = EchoListTheme.materialColors.surface,
+            shadowElevation = EchoListTheme.dimensions.l,
+            border = BorderStroke(EchoListTheme.dimensions.borderWidth, EchoListTheme.materialColors.outlineVariant)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(dimensions.s).selectableGroup(),
+                modifier = Modifier.fillMaxWidth().padding(EchoListTheme.dimensions.s).selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimensions.xs)
+                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
             ) {
                 tabs(Modifier.weight(1f))
                 phoneAction?.invoke()

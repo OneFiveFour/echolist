@@ -26,7 +26,6 @@ internal fun BrowserToolbar(
     onDeleteCurrentFolderClick: () -> Unit,
     onLogoutClick: (() -> Unit)? = null
 ) {
-    val colors = EchoListTheme.materialColors
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -45,7 +44,7 @@ internal fun BrowserToolbar(
                 Icon(
                     painter = painterResource(resource = SharedRes.drawable.ic_delete),
                     contentDescription = stringResource(Res.string.delete_folder),
-                    tint = colors.primary
+                    tint = EchoListTheme.materialColors.primary
                 )
             }
         }
@@ -55,7 +54,7 @@ internal fun BrowserToolbar(
                 Icon(
                     painter = painterResource(resource = Res.drawable.ic_logout),
                     contentDescription = stringResource(Res.string.logout),
-                    tint = colors.primary
+                    tint = EchoListTheme.materialColors.primary
                 )
             }
         }

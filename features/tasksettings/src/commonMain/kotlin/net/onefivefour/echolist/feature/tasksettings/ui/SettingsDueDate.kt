@@ -74,8 +74,6 @@ internal fun SettingsDueDate(
     onDateCleared: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     SettingsSection(
         number = "01",
         label = stringResource(Res.string.settings_due_date),
@@ -87,10 +85,10 @@ internal fun SettingsDueDate(
                     onClick = onDateCleared,
                     shape = EchoListTheme.shapes.small,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.surfaceVariant,
-                        contentColor = colors.onSurfaceVariant
+                        containerColor = EchoListTheme.materialColors.surfaceVariant,
+                        contentColor = EchoListTheme.materialColors.onSurfaceVariant
                     ),
-                    contentPadding = PaddingValues(horizontal = dimensions.m, vertical = dimensions.xs)
+                    contentPadding = PaddingValues(horizontal = EchoListTheme.dimensions.m, vertical = EchoListTheme.dimensions.xs)
                 ) {
                     Text(stringResource(Res.string.settings_clear_date), style = EchoListTheme.typography.labelSmall)
                 }
@@ -106,8 +104,6 @@ private fun SettingsCalendar(
     selectedDate: LocalDate?,
     onDateSelected: (Long) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     var displayedMonthKey by rememberSaveable {
         mutableStateOf((selectedDate ?: today).startOfMonth().toString())
@@ -134,7 +130,7 @@ private fun SettingsCalendar(
         isYearPickerVisible = false
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = dimensions.l, vertical = dimensions.m)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = EchoListTheme.dimensions.l, vertical = EchoListTheme.dimensions.m)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -147,7 +143,7 @@ private fun SettingsCalendar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(Res.string.settings_previous_month),
-                    modifier = Modifier.size(dimensions.xl)
+                    modifier = Modifier.size(EchoListTheme.dimensions.xl)
                 )
             }
             val chooseYearLabel = stringResource(Res.string.settings_choose_year)
@@ -162,7 +158,7 @@ private fun SettingsCalendar(
                         displayedMonth.year
                     ),
                     style = EchoListTheme.typography.titleSmall,
-                    color = colors.onSurface
+                    color = EchoListTheme.materialColors.onSurface
                 )
             }
             IconButton(
@@ -172,7 +168,7 @@ private fun SettingsCalendar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(Res.string.settings_next_month),
-                    modifier = Modifier.size(dimensions.xl)
+                    modifier = Modifier.size(EchoListTheme.dimensions.xl)
                 )
             }
         }
@@ -181,11 +177,11 @@ private fun SettingsCalendar(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 state = rememberLazyGridState(initialFirstVisibleItemIndex = displayedMonth.year - yearRange.first),
-                modifier = Modifier.fillMaxWidth().height(dimensions.xxxl * 5).selectableGroup()
+                modifier = Modifier.fillMaxWidth().height(EchoListTheme.dimensions.xxxl * 5).selectableGroup()
             ) {
                 items(yearRange.toList()) { year ->
                     Box(
-                        modifier = Modifier.height(dimensions.xxxl)
+                        modifier = Modifier.height(EchoListTheme.dimensions.xxxl)
                             .clip(EchoListTheme.shapes.small)
                             .selectable(
                                 selected = year == displayedMonth.year,
@@ -200,7 +196,7 @@ private fun SettingsCalendar(
                             color = if (year == displayedMonth.year) {
                                 EchoListTheme.echoListColorScheme.taskColor
                             } else {
-                                colors.onSurface
+                                EchoListTheme.materialColors.onSurface
                             }
                         )
                     }
@@ -224,9 +220,6 @@ private fun MonthDays(
     selectedDate: LocalDate?,
     onDateSelected: (Long) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     val weekdays = stringArrayResource(Res.array.settings_weekdays)
     val monthNames = stringArrayResource(Res.array.settings_month_names)
     val startOffset = displayedMonth.dayOfWeek.ordinal
@@ -236,10 +229,10 @@ private fun MonthDays(
     Row(Modifier.fillMaxWidth()) {
         weekdays.forEach { day ->
             Box(
-                modifier = Modifier.weight(1f).height(dimensions.xl).semantics { contentDescription = day },
+                modifier = Modifier.weight(1f).height(EchoListTheme.dimensions.xl).semantics { contentDescription = day },
                 contentAlignment = Alignment.Center
             ) {
-                Text(day.take(1), style = EchoListTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text(day.take(1), style = EchoListTheme.typography.labelSmall, color = EchoListTheme.materialColors.onSurfaceVariant)
             }
         }
     }
@@ -260,10 +253,10 @@ private fun MonthDays(
                             date.year
                         )
                         Box(
-                            modifier = Modifier.weight(1f).padding(dimensions.xxs)
-                                .height(dimensions.xxxl - dimensions.xs)
+                            modifier = Modifier.weight(1f).padding(EchoListTheme.dimensions.xxs)
+                                .height(EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.xs)
                                 .clip(EchoListTheme.shapes.small)
-                                .then(if (isSelected) Modifier.background(taskColor) else Modifier)
+                                .then(if (isSelected) Modifier.background(EchoListTheme.echoListColorScheme.taskColor) else Modifier)
                                 .selectable(
                                     selected = isSelected,
                                     role = Role.RadioButton,
@@ -276,9 +269,9 @@ private fun MonthDays(
                                 text = day.toString(),
                                 style = EchoListTheme.typography.labelMedium,
                                 color = when {
-                                    isSelected -> colors.onPrimary
-                                    date == today -> taskColor
-                                    else -> colors.onSurface
+                                    isSelected -> EchoListTheme.materialColors.onPrimary
+                                    date == today -> EchoListTheme.echoListColorScheme.taskColor
+                                    else -> EchoListTheme.materialColors.onSurface
                                 }
                             )
                         }

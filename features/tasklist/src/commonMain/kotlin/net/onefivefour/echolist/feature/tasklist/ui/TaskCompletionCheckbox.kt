@@ -25,33 +25,36 @@ internal fun TaskCompletionCheckbox(
     label: String,
     isSubTask: Boolean
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     val shape = when {
-        isSubTask -> RoundedCornerShape(dimensions.xs + dimensions.xxs)
+        isSubTask -> RoundedCornerShape(EchoListTheme.dimensions.xs + EchoListTheme.dimensions.xxs)
         else -> EchoListTheme.shapes.small
     }
-    val size = if (isSubTask) dimensions.l + dimensions.xxs else dimensions.xl + dimensions.xxs
+    val size = when {
+        isSubTask -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xxs
+        else -> EchoListTheme.dimensions.xl + EchoListTheme.dimensions.xxs
+    }
 
     Box(
-        modifier = Modifier.size(if (isSubTask) dimensions.xxl else dimensions.iconSmall)
+        modifier = Modifier.size(if (isSubTask) EchoListTheme.dimensions.xxl else EchoListTheme.dimensions.iconSmall)
             .toggleable(value = isChecked, role = Role.Checkbox, onValueChange = onCheckedChange)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier.size(size)
-                .background(if (isChecked) taskColor else Color.Transparent, shape)
-                .border(dimensions.borderWidth, if (isChecked) taskColor else colors.outline, shape),
+                .background(if (isChecked) EchoListTheme.echoListColorScheme.taskColor else Color.Transparent, shape)
+                .border(EchoListTheme.dimensions.borderWidth, if (isChecked) EchoListTheme.echoListColorScheme.taskColor else EchoListTheme.materialColors.outline, shape),
             contentAlignment = Alignment.Center
         ) {
             if (isChecked) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(if (isSubTask) dimensions.m else dimensions.l),
-                    tint = if (EchoListTheme.isDarkTheme) colors.onPrimary else colors.surface
+                    modifier = Modifier.size(if (isSubTask) EchoListTheme.dimensions.m else EchoListTheme.dimensions.l),
+                    tint = when {
+                        EchoListTheme.isDarkTheme -> EchoListTheme.materialColors.onPrimary
+                        else -> EchoListTheme.materialColors.surface
+                    }
                 )
             }
         }

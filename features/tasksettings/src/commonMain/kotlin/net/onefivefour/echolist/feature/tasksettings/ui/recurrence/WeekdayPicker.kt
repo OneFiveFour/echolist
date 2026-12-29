@@ -31,35 +31,38 @@ internal fun WeekdayPicker(
     hasWideCard: Boolean,
     onDayToggled: (DayOfWeek) -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
-    val dayHeight = if (hasWideCard) dimensions.buttonMinHeight else dimensions.iconMedium
+    val dayHeight = if (hasWideCard) EchoListTheme.dimensions.buttonMinHeight else EchoListTheme.dimensions.iconMedium
     val weekdays = stringArrayResource(Res.array.settings_weekdays)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = EchoListTheme.shapes.medium,
-        color = colors.surface,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
+        color = EchoListTheme.materialColors.surface,
+        border = BorderStroke(EchoListTheme.dimensions.borderWidth, EchoListTheme.materialColors.outlineVariant)
     ) {
         Column(
-            modifier = Modifier.padding(dimensions.m),
-            verticalArrangement = Arrangement.spacedBy(dimensions.s)
+            modifier = Modifier.padding(EchoListTheme.dimensions.m),
+            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s)
         ) {
             Text(
                 text = stringResource(Res.string.settings_repeat_on),
                 style = EchoListTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant
+                color = EchoListTheme.materialColors.onSurfaceVariant
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(dimensions.xs)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)) {
                 DayOfWeek.entries.forEach { day ->
                     val isSelected = day in selectedDays
                     val label = weekdays[day.ordinal]
                     Surface(
                         modifier = Modifier.weight(1f),
                         shape = EchoListTheme.shapes.small,
-                        color = if (isSelected) taskColor else colors.surface,
-                        border = if (isSelected) null else BorderStroke(dimensions.borderWidth, colors.outlineVariant)
+                        color = when {
+                            isSelected -> EchoListTheme.echoListColorScheme.taskColor
+                            else -> EchoListTheme.materialColors.surface
+                        },
+                        border = when {
+                            isSelected -> null
+                            else -> BorderStroke(EchoListTheme.dimensions.borderWidth, EchoListTheme.materialColors.outlineVariant)
+                        }
                     ) {
                         Box(
                             modifier = Modifier.heightIn(min = dayHeight)
@@ -70,7 +73,10 @@ internal fun WeekdayPicker(
                             Text(
                                 text = label.take(1),
                                 style = EchoListTheme.typography.labelSmall,
-                                color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant
+                                color = when {
+                                    isSelected -> EchoListTheme.materialColors.onPrimary
+                                    else -> EchoListTheme.materialColors.onSurfaceVariant
+                                }
                             )
                         }
                     }

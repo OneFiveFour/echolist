@@ -40,9 +40,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SchedulingContext(mainTaskTitle: String) {
-    val dimensions = EchoListTheme.dimensions
     Row(
-        horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScheduleIcon(Icons.Outlined.CalendarToday)
@@ -58,34 +57,31 @@ internal fun SettingsSidebar(
     recurrenceLabel: String,
     isReminderOn: Boolean
 ) {
-    val colors = EchoListTheme.materialColors
-    val dimensions = EchoListTheme.dimensions
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     ElSidebar {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(top = dimensions.xxl),
-            verticalArrangement = Arrangement.spacedBy(dimensions.xxl)
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(top = EchoListTheme.dimensions.xxl),
+            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxl)
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = taskColor.copy(alpha = 0.08f),
+                color = EchoListTheme.echoListColorScheme.taskColor.copy(alpha = 0.08f),
                 shape = EchoListTheme.shapes.medium,
-                border = BorderStroke(dimensions.borderWidth, taskColor)
+                border = BorderStroke(EchoListTheme.dimensions.borderWidth, EchoListTheme.echoListColorScheme.taskColor)
             ) {
                 Row(
-                    modifier = Modifier.padding(dimensions.m),
-                    horizontalArrangement = Arrangement.spacedBy(dimensions.s),
+                    modifier = Modifier.padding(EchoListTheme.dimensions.m),
+                    horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ElIconContainer(
-                        accentColor = taskColor,
-                        modifier = Modifier.size(dimensions.iconSmall),
+                        accentColor = EchoListTheme.echoListColorScheme.taskColor,
+                        modifier = Modifier.size(EchoListTheme.dimensions.iconSmall),
                         shape = EchoListTheme.shapes.small
                     ) {
                         Icon(
                             painter = painterResource(SharedRes.drawable.ic_tasks),
                             contentDescription = null,
-                            modifier = Modifier.size(dimensions.l)
+                            modifier = Modifier.size(EchoListTheme.dimensions.l)
                         )
                     }
                     Column {
@@ -93,7 +89,7 @@ internal fun SettingsSidebar(
                             Text(
                                 text = taskListTitle,
                                 style = EchoListTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant,
+                                color = EchoListTheme.materialColors.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -101,7 +97,7 @@ internal fun SettingsSidebar(
                         Text(
                             text = mainTaskTitle,
                             style = EchoListTheme.typography.labelMedium,
-                            color = colors.onSurface,
+                            color = EchoListTheme.materialColors.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -111,9 +107,9 @@ internal fun SettingsSidebar(
             Column {
                 Text(
                     text = stringResource(Res.string.settings_schedule),
-                    modifier = Modifier.padding(bottom = dimensions.m),
+                    modifier = Modifier.padding(bottom = EchoListTheme.dimensions.m),
                     style = EchoListTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant
+                    color = EchoListTheme.materialColors.onSurfaceVariant
                 )
                 ScheduleStatus(Icons.Outlined.CalendarToday, stringResource(Res.string.settings_due), dueDateLabel)
                 ScheduleStatus(Icons.Outlined.Repeat, stringResource(Res.string.settings_repeats), recurrenceLabel)
@@ -129,22 +125,20 @@ internal fun SettingsSidebar(
 
 @Composable
 private fun ScheduleStatus(icon: ImageVector, label: String, value: String) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = dimensions.m),
-        horizontalArrangement = Arrangement.spacedBy(dimensions.m),
+        modifier = Modifier.fillMaxWidth().padding(vertical = EchoListTheme.dimensions.m),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(dimensions.l),
+            modifier = Modifier.size(EchoListTheme.dimensions.l),
             tint = EchoListTheme.echoListColorScheme.taskColor
         )
         Column {
-            Text(label, style = EchoListTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            Text(value, style = EchoListTheme.typography.labelMedium, color = colors.onSurface)
+            Text(label, style = EchoListTheme.typography.labelSmall, color = EchoListTheme.materialColors.onSurfaceVariant)
+            Text(value, style = EchoListTheme.typography.labelMedium, color = EchoListTheme.materialColors.onSurface)
         }
     }
     ElHorizontalDivider()
@@ -152,12 +146,10 @@ private fun ScheduleStatus(icon: ImageVector, label: String, value: String) {
 
 @Composable
 internal fun ScheduleIcon(icon: ImageVector) {
-    val dimensions = EchoListTheme.dimensions
-    val taskColor = EchoListTheme.echoListColorScheme.taskColor
     ElIconContainer(
-        accentColor = taskColor,
-        modifier = Modifier.size(dimensions.iconMedium + dimensions.xs)
+        accentColor = EchoListTheme.echoListColorScheme.taskColor,
+        modifier = Modifier.size(EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.xs)
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(dimensions.xl))
+        Icon(icon, contentDescription = null, modifier = Modifier.size(EchoListTheme.dimensions.xl))
     }
 }

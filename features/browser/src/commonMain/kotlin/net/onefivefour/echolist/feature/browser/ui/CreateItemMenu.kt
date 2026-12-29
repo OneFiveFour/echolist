@@ -62,28 +62,26 @@ internal fun CreateItemMenu(
 ) {
     if (!isExpanded) return
 
-    val dimensions = EchoListTheme.dimensions
-    val colorScheme = EchoListTheme.echoListColorScheme
-    val anchorGapPx = with(LocalDensity.current) { dimensions.m.roundToPx() }
+    val anchorGapPx = with(LocalDensity.current) { EchoListTheme.dimensions.m.roundToPx() }
     val positionProvider = remember(anchorGapPx) { AboveAnchorPositionProvider(anchorGapPx) }
 
     val entries = listOf(
         CreateMenuEntry(
             label = stringResource(Res.string.create_folder),
             icon = DesignRes.drawable.ic_folder,
-            accent = colorScheme.folderColor,
+            accent = EchoListTheme.echoListColorScheme.folderColor,
             onClick = createItemCallbacks.onCreateFolder
         ),
         CreateMenuEntry(
             label = stringResource(Res.string.create_note),
             icon = Res.drawable.browser_note,
-            accent = colorScheme.noteColor,
+            accent = EchoListTheme.echoListColorScheme.noteColor,
             onClick = createItemCallbacks.onCreateNote
         ),
         CreateMenuEntry(
             label = stringResource(Res.string.create_task_list),
             icon = DesignRes.drawable.ic_tasks,
-            accent = colorScheme.taskColor,
+            accent = EchoListTheme.echoListColorScheme.taskColor,
             onClick = createItemCallbacks.onCreateTaskList
         )
     )
@@ -94,7 +92,7 @@ internal fun CreateItemMenu(
         properties = PopupProperties(focusable = true)
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(dimensions.s),
+            verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             for (entry in entries) {
@@ -115,7 +113,6 @@ private fun CreateItemMenuButton(
     entry: CreateMenuEntry,
     onClick: () -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
     val buttonColor = entry.accent
         .copy(alpha = 0.12f)
         .compositeOver(EchoListTheme.materialColors.surface)
@@ -125,16 +122,16 @@ private fun CreateItemMenuButton(
         shape = EchoListTheme.shapes.extraLarge,
         color = buttonColor,
         border = BorderStroke(
-            width = dimensions.borderWidth,
+            width = EchoListTheme.dimensions.borderWidth,
             color = EchoListTheme.materialColors.outlineVariant
         ),
         modifier = Modifier
-            .size(dimensions.buttonMinHeight)
+            .size(EchoListTheme.dimensions.buttonMinHeight)
             .testTag("create-${entry.label}")
             .semantics { contentDescription = entry.label }
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Box(Modifier.size(dimensions.xl)) {
+            Box(Modifier.size(EchoListTheme.dimensions.xl)) {
                 Icon(
                     painter = painterResource(resource = entry.icon),
                     contentDescription = null,
@@ -147,8 +144,8 @@ private fun CreateItemMenuButton(
                     tint = entry.accent,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .offset(x = dimensions.xs, y = dimensions.xs)
-                        .size(dimensions.l)
+                        .offset(x = EchoListTheme.dimensions.xs, y = EchoListTheme.dimensions.xs)
+                        .size(EchoListTheme.dimensions.l)
                         .background(buttonColor, CircleShape)
                 )
             }

@@ -31,9 +31,8 @@ internal fun NotePreview(
     scrollState: LazyListState,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
     val horizontalPadding = when {
-        isDesktop -> EchoListTheme.dimensions.xxxl
+        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl
         else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
     }
     val contentWidth = Modifier.padding(horizontal = horizontalPadding).widthIn(max = articleMaxWidth).fillMaxWidth()
@@ -44,7 +43,7 @@ internal fun NotePreview(
         horizontalAlignment = Alignment.CenterHorizontally,
         contentPadding = PaddingValues(
             bottom = when {
-                isDesktop -> EchoListTheme.dimensions.xxxl * 2
+                EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl * 2
                 else -> EchoListTheme.dimensions.xxxl
             }
         ),
@@ -60,7 +59,7 @@ internal fun NotePreview(
                 blocks = markdownBlocks,
                 modifier = contentWidth.padding(
                     top = when {
-                        isDesktop -> EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.s
+                        EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.s
                         else -> EchoListTheme.dimensions.s
                     }
                 )

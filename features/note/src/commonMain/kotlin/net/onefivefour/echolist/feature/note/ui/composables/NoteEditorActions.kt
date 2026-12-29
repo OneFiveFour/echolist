@@ -46,13 +46,11 @@ internal fun NoteEditorActions(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
     val canChangeMode = !uiState.isSaving
     val canDelete = !uiState.isCreateMode && !uiState.isSaving
 
     val actions: @Composable RowScope.() -> Unit = {
-        val buttonModifier = if (isDesktop) Modifier else Modifier.weight(1f)
+        val buttonModifier = if (EchoListTheme.isDesktop) Modifier else Modifier.weight(1f)
         NoteActionButton(
             label = stringResource(Res.string.editor_delete),
             icon = Icons.Outlined.Delete,
@@ -61,7 +59,7 @@ internal fun NoteEditorActions(
             tone = NoteActionTone.Destructive,
             modifier = buttonModifier
         )
-        if (!isDesktop) {
+        if (!EchoListTheme.isDesktop) {
             NoteActionButton(
                 label = stringResource(Res.string.editor_preview),
                 icon = Icons.Outlined.Visibility,
@@ -81,20 +79,20 @@ internal fun NoteEditorActions(
         )
     }
 
-    if (isDesktop) {
+    if (EchoListTheme.isDesktop) {
         Row(
             modifier = modifier,
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             NoteEditorModePicker(canChangeMode, onPreview)
-            Row(horizontalArrangement = Arrangement.spacedBy(dimensions.s), content = actions)
+            Row(horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s), content = actions)
         }
     } else {
-        ElCard(modifier = modifier, shadowElevation = dimensions.m) {
+        ElCard(modifier = modifier, shadowElevation = EchoListTheme.dimensions.m) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(dimensions.xs),
-                horizontalArrangement = Arrangement.spacedBy(dimensions.xs),
+                modifier = Modifier.fillMaxWidth().padding(EchoListTheme.dimensions.xs),
+                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs),
                 content = actions
             )
         }
@@ -103,17 +101,15 @@ internal fun NoteEditorActions(
 
 @Composable
 private fun NoteEditorModePicker(canChangeMode: Boolean, onPreview: () -> Unit) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
     Surface(
-        color = colors.surface,
+        color = EchoListTheme.materialColors.surface,
         shape = EchoListTheme.shapes.large,
-        border = BorderStroke(dimensions.borderWidth, colors.outlineVariant)
+        border = BorderStroke(EchoListTheme.dimensions.borderWidth, EchoListTheme.materialColors.outlineVariant)
     ) {
         Row(
-            modifier = Modifier.padding(dimensions.xs).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.xs)
+            modifier = Modifier.padding(EchoListTheme.dimensions.xs).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
         ) {
             NoteModeTab(
                 label = stringResource(Res.string.editor_edit),
@@ -141,25 +137,22 @@ private fun NoteModeTab(
     isEnabled: Boolean,
     onClick: () -> Unit
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
-    val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val tint = when {
         isSelected -> noteButtonForeground()
-        isEnabled -> colors.onSurfaceVariant
-        else -> colors.onSurfaceVariant.copy(alpha = 0.45f)
+        isEnabled -> EchoListTheme.materialColors.onSurfaceVariant
+        else -> EchoListTheme.materialColors.onSurfaceVariant.copy(alpha = 0.45f)
     }
 
     Row(
-        modifier = Modifier.heightIn(min = dimensions.iconSmall)
+        modifier = Modifier.heightIn(min = EchoListTheme.dimensions.iconSmall)
             .clip(EchoListTheme.shapes.medium)
-            .background(if (isSelected) noteColor else Color.Transparent)
+            .background(if (isSelected) EchoListTheme.echoListColorScheme.noteColor else Color.Transparent)
             .selectable(selected = isSelected, enabled = isEnabled, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = dimensions.xl),
-        horizontalArrangement = Arrangement.spacedBy(dimensions.s),
+            .padding(horizontal = EchoListTheme.dimensions.xl),
+        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(dimensions.l), tint = tint)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(EchoListTheme.dimensions.l), tint = tint)
         Text(label, style = EchoListTheme.typography.labelMedium, color = tint)
     }
 }
@@ -176,20 +169,17 @@ internal fun NoteActionButton(
     modifier: Modifier = Modifier,
     hasBorder: Boolean = EchoListTheme.isDesktop && tone == NoteActionTone.Destructive
 ) {
-    val isDesktop = EchoListTheme.isDesktop
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
     val containerColor = when {
         tone == NoteActionTone.Filled && isEnabled -> EchoListTheme.echoListColorScheme.noteColor
-        tone == NoteActionTone.Filled -> colors.surfaceVariant
-        isDesktop -> colors.surface
+        tone == NoteActionTone.Filled -> EchoListTheme.materialColors.surfaceVariant
+        EchoListTheme.isDesktop -> EchoListTheme.materialColors.surface
         else -> Color.Transparent
     }
     val contentColor = when {
-        !isEnabled -> colors.onSurfaceVariant.copy(alpha = 0.55f)
+        !isEnabled -> EchoListTheme.materialColors.onSurfaceVariant.copy(alpha = 0.55f)
         tone == NoteActionTone.Filled -> noteButtonForeground()
-        tone == NoteActionTone.Destructive -> colors.error
-        else -> colors.onSurfaceVariant
+        tone == NoteActionTone.Destructive -> EchoListTheme.materialColors.error
+        else -> EchoListTheme.materialColors.onSurfaceVariant
     }
     Surface(
         onClick = onClick,
@@ -199,28 +189,28 @@ internal fun NoteActionButton(
         contentColor = contentColor,
         shape = EchoListTheme.shapes.large,
         border = if (hasBorder) {
-            BorderStroke(dimensions.borderWidth, colors.outlineVariant)
+            BorderStroke(EchoListTheme.dimensions.borderWidth, EchoListTheme.materialColors.outlineVariant)
         } else {
             null
         }
     ) {
-        if (isDesktop) {
+        if (EchoListTheme.isDesktop) {
             Row(
-                modifier = Modifier.heightIn(min = dimensions.iconMedium + dimensions.xs)
-                    .padding(horizontal = dimensions.l),
-                horizontalArrangement = Arrangement.spacedBy(dimensions.s),
+                modifier = Modifier.heightIn(min = EchoListTheme.dimensions.iconMedium + EchoListTheme.dimensions.xs)
+                    .padding(horizontal = EchoListTheme.dimensions.l),
+                horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.s),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(dimensions.l + dimensions.xxs))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(EchoListTheme.dimensions.l + EchoListTheme.dimensions.xxs))
                 Text(label, style = EchoListTheme.typography.labelMedium)
             }
         } else {
             Column(
-                modifier = Modifier.heightIn(min = dimensions.buttonMinHeight + dimensions.xs),
-                verticalArrangement = Arrangement.spacedBy(dimensions.xxs, Alignment.CenterVertically),
+                modifier = Modifier.heightIn(min = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xs),
+                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xxs, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(dimensions.xl))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(EchoListTheme.dimensions.xl))
                 Text(label, style = EchoListTheme.typography.labelSmall)
             }
         }

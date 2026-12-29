@@ -55,13 +55,10 @@ internal fun MainTaskCard(
     onSubTaskFocusHandled: () -> Unit,
     onSubTaskKeyboardAction: (String) -> Unit
 ) {
-    val isDesktop = EchoListTheme.isDesktop
     val mainTaskFocusRequester = remember(mainTask.id) { FocusRequester() }
     val rawDueDate = mainTask.dueDateState.text.toString()
     val dueDate = remember(rawDueDate) { runCatching { LocalDate.parse(rawDueDate.trim()) }.getOrNull() }
     val urgency = dueDate?.let { DueDateUrgencyCalculator.computeUrgency(it, today).toTagUrgency() }
-    val dimensions = EchoListTheme.dimensions
-    val colors = EchoListTheme.materialColors
 
     LaunchedEffect(shouldFocusMainTask) {
         if (shouldFocusMainTask) {
@@ -79,7 +76,7 @@ internal fun MainTaskCard(
                         Box(
                             Modifier.align(Alignment.CenterStart)
                                 .fillMaxHeight()
-                                .width(dimensions.xs)
+                                .width(EchoListTheme.dimensions.xs)
                                 .background(accent)
                         )
                     }
@@ -87,13 +84,16 @@ internal fun MainTaskCard(
             }
             Column(
                 modifier = Modifier.padding(
-                    horizontal = if (isDesktop) dimensions.m else dimensions.s,
-                    vertical = dimensions.m
+                    horizontal = when {
+                        EchoListTheme.isDesktop -> EchoListTheme.dimensions.m
+                        else -> EchoListTheme.dimensions.s
+                    },
+                    vertical = EchoListTheme.dimensions.m
                 )
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(if (isDesktop) dimensions.s else dimensions.xs)
+                    horizontalArrangement = Arrangement.spacedBy(if (EchoListTheme.isDesktop) EchoListTheme.dimensions.s else EchoListTheme.dimensions.xs)
                 ) {
                     TaskCompletionCheckbox(
                         isChecked = mainTask.isDone,
@@ -106,7 +106,7 @@ internal fun MainTaskCard(
                     )
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(dimensions.xs)
+                        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)
                     ) {
                         TaskDescriptionField(
                             state = mainTask.descriptionState,
@@ -131,8 +131,8 @@ internal fun MainTaskCard(
                         Icon(
                             imageVector = Icons.Outlined.Tune,
                             contentDescription = stringResource(Res.string.editor_task_settings),
-                            modifier = Modifier.size(dimensions.l),
-                            tint = colors.onSurfaceVariant
+                            modifier = Modifier.size(EchoListTheme.dimensions.l),
+                            tint = EchoListTheme.materialColors.onSurfaceVariant
                         )
                     }
                 }
@@ -140,8 +140,11 @@ internal fun MainTaskCard(
                 if (mainTask.subTasks.isNotEmpty()) {
                     Column(
                         Modifier.padding(
-                            start = if (isDesktop) dimensions.xl else dimensions.l,
-                            top = dimensions.m
+                            start = when {
+                                EchoListTheme.isDesktop -> EchoListTheme.dimensions.xl
+                                else -> EchoListTheme.dimensions.l
+                            },
+                            top = EchoListTheme.dimensions.m
                         )
                     ) {
                         mainTask.subTasks.forEachIndexed { index, subTask ->
@@ -162,7 +165,7 @@ internal fun MainTaskCard(
                         Text(
                             text = stringResource(Res.string.editor_add_first_subtask),
                             style = EchoListTheme.typography.labelMedium,
-                            color = colors.primary
+                            color = EchoListTheme.materialColors.primary
                         )
                     }
                 }
