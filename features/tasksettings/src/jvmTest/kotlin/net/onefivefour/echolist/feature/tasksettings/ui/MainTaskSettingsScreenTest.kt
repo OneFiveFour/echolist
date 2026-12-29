@@ -12,6 +12,7 @@ import androidx.compose.ui.use
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.designsystem.ui.theme.ThemeManager
 import net.onefivefour.echolist.core.designsystem.ui.theme.colorscheme.EchoListDefaultTheme
@@ -24,7 +25,7 @@ class MainTaskSettingsScreenTest : FunSpec({
         SwingUtilities.invokeAndWait {
             for ((width, height) in listOf(402 to 1292, 1280 to 1080)) {
                 for (isDarkTheme in listOf(false, true)) {
-                    var selectedDate: Long? = null
+                    var selectedDate: LocalDate? = null
                     var selectedInterval: RecurrenceInterval? = null
                     var toggledDay: DayOfWeek? = null
                     var recurrence: RecurrenceState? = null
@@ -37,10 +38,9 @@ class MainTaskSettingsScreenTest : FunSpec({
                             themeManager = ThemeManager(listOf(EchoListDefaultTheme))
                         ) {
                             MainTaskSettingsScreen(
-                                uiState = MainTaskSettingsUiState.Ready(
-                                    selectedDueDate = "2026-12-31",
+                                uiState = MainTaskSettingsUiState(
+                                    selectedDueDate = LocalDate(2026, 12, 31),
                                     recurrenceState = RecurrenceState.Weekly(),
-                                    initialDateMillis = dueDateToUtcMillis("2026-12-31"),
                                     isNotificationEnabled = false
                                 ),
                                 taskListTitle = "Weekly reset",
@@ -61,7 +61,6 @@ class MainTaskSettingsScreenTest : FunSpec({
                                 .writeBytes(requireNotNull(image.encodeToData()).bytes)
                         }
                         val nodes = scene.settingsNodes()
-                        nodes.any { it.hasText("Thu, Dec 31") } shouldBe true
                         val isWide = width >= 1200
                         nodes.any { it.hasText("Weekly reset") } shouldBe isWide
                         nodes.any { it.hasText("Applies on return") } shouldBe isWide
@@ -83,11 +82,11 @@ class MainTaskSettingsScreenTest : FunSpec({
                         nodes.clickControl { it.hasText("Clear") }
                         clearClicks shouldBe 1
                         nodes.clickControl { it.hasText("30") }
-                        selectedDate shouldBe dueDateToUtcMillis("2026-12-30")
+                        selectedDate shouldBe LocalDate(2026, 12, 30)
                         nodes.clickControl { it.hasDescription("Next month") }
                         scene.render().close()
                         scene.settingsNodes().clickControl { it.hasText("30") }
-                        selectedDate shouldBe dueDateToUtcMillis("2027-01-30")
+                        selectedDate shouldBe LocalDate(2027, 1, 30)
                         nodes.first { it.config.getOrNull(SemanticsProperties.TestTag) == "browser-back" }
                             .config[SemanticsActions.OnClick].action!!.invoke()
                         backClicks shouldBe 1

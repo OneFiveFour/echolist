@@ -2,7 +2,6 @@ package net.onefivefour.echolist.feature.tasksettings.ui
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -11,6 +10,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionChecker
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionRequester
 
@@ -43,7 +43,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             val vm = createViewModel(currentIsNotificationEnabled = true)
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe true
         }
     }
@@ -53,7 +52,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             val vm = createViewModel(currentIsNotificationEnabled = false)
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe false
         }
     }
@@ -67,7 +65,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onNotificationToggleChanged(false)
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe false
         }
     }
@@ -79,7 +76,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onNotificationToggleChanged(true)
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe true
         }
     }
@@ -134,7 +130,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onRecurrenceIntervalSelected(RecurrenceInterval.Off)
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe true
             state.isNotificationToggleEnabled shouldBe true
         }
@@ -153,7 +148,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onRecurrenceIntervalSelected(RecurrenceInterval.Off)
 
             val stateAfterOff = vm.uiState.value
-            stateAfterOff.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             stateAfterOff.isNotificationEnabled shouldBe true
             stateAfterOff.isNotificationToggleEnabled shouldBe true
 
@@ -161,7 +155,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onRecurrenceIntervalSelected(RecurrenceInterval.Daily)
 
             val stateAfterDaily = vm.uiState.value
-            stateAfterDaily.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             stateAfterDaily.isNotificationToggleEnabled shouldBe true
             stateAfterDaily.isNotificationEnabled shouldBe true
         }
@@ -203,7 +196,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             // No additional emission expected — if there was one, the test would
             // have captured it. We verify by checking state hasn't changed.
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe true
         }
     }
@@ -232,7 +224,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
 
             requesterCalled shouldBe true
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe true
         }
     }
@@ -263,7 +254,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             result.mainTaskId shouldBe "task-1"
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe false
         }
     }
@@ -295,7 +285,6 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             result.isNotificationEnabled shouldBe false
 
             val state = vm.uiState.value
-            state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
             state.isNotificationEnabled shouldBe false
         }
     }
@@ -374,7 +363,7 @@ internal class MainTaskSettingsViewModelNotificationTest : FunSpec({
             vm.onRecurrenceIntervalSelected(RecurrenceInterval.Off)
             testScheduler.advanceUntilIdle()
 
-            vm.onDateSelected(1893456000000L) // 2030-01-01 in millis
+            vm.onDateSelected(LocalDate(2030, 1, 1))
             testScheduler.advanceUntilIdle()
 
             checkerCallCount shouldBe 0

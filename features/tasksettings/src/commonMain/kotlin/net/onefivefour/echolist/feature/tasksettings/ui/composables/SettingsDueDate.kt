@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-
 package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
 import androidx.compose.foundation.background
@@ -41,36 +39,50 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.plus
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.minusMonth
+import kotlinx.datetime.onDay
+import kotlinx.datetime.plusMonth
 import kotlinx.datetime.todayIn
+import kotlinx.datetime.yearMonth
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_choose_year
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_clear_date
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_date_short
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_date_full
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_month_and_year
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_month_names
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_no_due_date
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_due_date
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_next_month
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_previous_month
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_weekdays
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+
+private val monthAndYearFormat = YearMonth.Format {
+    monthName(MonthNames.ENGLISH_FULL)
+    chars(" ")
+    year(Padding.NONE)
+}
+
+private val fullDateFormat = LocalDate.Format {
+    dayOfWeek(DayOfWeekNames.ENGLISH_FULL)
+    chars(", ")
+    monthName(MonthNames.ENGLISH_FULL)
+    chars(" ")
+    day(Padding.NONE)
+    chars(", ")
+    year(Padding.NONE)
+}
 
 @Composable
 internal fun SettingsDueDate(
     selectedDate: LocalDate?,
     dueDateLabel: String,
-    onDateSelected: (Long) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     onDateCleared: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -108,31 +120,31 @@ internal fun SettingsDueDate(
 @Composable
 private fun SettingsCalendar(
     selectedDate: LocalDate?,
-    onDateSelected: (Long) -> Unit
+    onDateSelected: (LocalDate) -> Unit
 ) {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     var displayedMonthKey by rememberSaveable {
-        mutableStateOf((selectedDate ?: today).startOfMonth().toString())
+        mutableStateOf((selectedDate ?: today).yearMonth.toString())
     }
-    val displayedMonth = LocalDate.parse(displayedMonthKey)
-    val previousMonth = displayedMonth.plus(-1, DateTimeUnit.MONTH)
-    val nextMonth = displayedMonth.plus(1, DateTimeUnit.MONTH)
+    val displayedMonth = YearMonth.parse(displayedMonthKey)
+    val previousMonth = displayedMonth.minusMonth()
+    val nextMonth = displayedMonth.plusMonth()
     val defaultYearRange = DatePickerDefaults.YearRange
     val selectedYear = selectedDate?.year ?: displayedMonth.year
     val yearRange = minOf(defaultYearRange.first, selectedYear)..maxOf(defaultYearRange.last, selectedYear)
     var isYearPickerVisible by rememberSaveable { mutableStateOf(false) }
-    var lastSelectedDate by rememberSaveable { mutableStateOf(selectedDate?.toString()) }
+    var lastSelectedEpochDay by rememberSaveable { mutableStateOf(selectedDate?.toEpochDays()) }
 
     LaunchedEffect(selectedDate) {
-        val selectedDateKey = selectedDate?.toString()
-        if (selectedDateKey != lastSelectedDate && selectedDate != null) {
-            displayedMonthKey = selectedDate.startOfMonth().toString()
+        val selectedEpochDay = selectedDate?.toEpochDays()
+        if (selectedEpochDay != lastSelectedEpochDay && selectedDate != null) {
+            displayedMonthKey = selectedDate.yearMonth.toString()
         }
-        lastSelectedDate = selectedDateKey
+        lastSelectedEpochDay = selectedEpochDay
     }
 
-    fun showMonth(date: LocalDate) {
-        displayedMonthKey = date.startOfMonth().toString()
+    fun showMonth(month: YearMonth) {
+        displayedMonthKey = month.toString()
         isYearPickerVisible = false
     }
 
@@ -158,11 +170,7 @@ private fun SettingsCalendar(
                 modifier = Modifier.weight(1f).semantics { contentDescription = chooseYearLabel }
             ) {
                 Text(
-                    text = stringResource(
-                        Res.string.settings_month_and_year,
-                        stringArrayResource(Res.array.settings_month_names)[displayedMonth.month.ordinal],
-                        displayedMonth.year
-                    ),
+                    text = displayedMonth.format(monthAndYearFormat),
                     style = EchoListTheme.typography.titleSmall,
                     color = EchoListTheme.materialColors.onSurface
                 )
@@ -192,7 +200,7 @@ private fun SettingsCalendar(
                             .selectable(
                                 selected = year == displayedMonth.year,
                                 role = Role.RadioButton,
-                                onClick = { showMonth(LocalDate(year, displayedMonth.month, 1)) }
+                                onClick = { showMonth(YearMonth(year, displayedMonth.month)) }
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -221,19 +229,17 @@ private fun SettingsCalendar(
 
 @Composable
 private fun MonthDays(
-    displayedMonth: LocalDate,
+    displayedMonth: YearMonth,
     today: LocalDate,
     selectedDate: LocalDate?,
-    onDateSelected: (Long) -> Unit
+    onDateSelected: (LocalDate) -> Unit
 ) {
-    val weekdays = stringArrayResource(Res.array.settings_weekdays)
-    val monthNames = stringArrayResource(Res.array.settings_month_names)
-    val startOffset = displayedMonth.dayOfWeek.ordinal
-    val dayCount = displayedMonth.daysUntil(displayedMonth.plus(1, DateTimeUnit.MONTH))
+    val startOffset = displayedMonth.firstDay.dayOfWeek.ordinal
+    val dayCount = displayedMonth.numberOfDays
     val weekCount = (startOffset + dayCount + DayOfWeek.entries.lastIndex) / DayOfWeek.entries.size
 
     Row(Modifier.fillMaxWidth()) {
-        weekdays.forEach { day ->
+        DayOfWeekNames.ENGLISH_FULL.names.forEach { day ->
             Box(
                 modifier = Modifier.weight(1f).height(EchoListTheme.dimensions.xl).semantics { contentDescription = day },
                 contentAlignment = Alignment.Center
@@ -249,15 +255,9 @@ private fun MonthDays(
                 repeat(DayOfWeek.entries.size) { column ->
                     val day = week * DayOfWeek.entries.size + column - startOffset + 1
                     if (day in 1..dayCount) {
-                        val date = LocalDate(displayedMonth.year, displayedMonth.month, day)
+                        val date = displayedMonth.onDay(day)
                         val isSelected = date == selectedDate
-                        val description = stringResource(
-                            Res.string.settings_date_full,
-                            weekdays[date.dayOfWeek.ordinal],
-                            monthNames[date.month.ordinal],
-                            date.day,
-                            date.year
-                        )
+                        val description = date.format(fullDateFormat)
                         Box(
                             modifier = Modifier.weight(1f).padding(EchoListTheme.dimensions.xxs)
                                 .height(EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.xs)
@@ -266,7 +266,7 @@ private fun MonthDays(
                                 .selectable(
                                     selected = isSelected,
                                     role = Role.RadioButton,
-                                    onClick = { onDateSelected(date.utcMillis()) }
+                                    onClick = { onDateSelected(date) }
                                 )
                                 .semantics { contentDescription = description },
                             contentAlignment = Alignment.Center
@@ -288,17 +288,4 @@ private fun MonthDays(
             }
         }
     }
-}
-
-private fun LocalDate.utcMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
-
-private fun LocalDate.startOfMonth(): LocalDate = LocalDate(year, month, 1)
-
-@Composable
-internal fun settingsDueDateLabel(date: LocalDate?): String {
-    if (date == null) return stringResource(Res.string.settings_no_due_date)
-
-    val weekday = stringArrayResource(Res.array.settings_weekdays)[date.dayOfWeek.ordinal]
-    val month = stringArrayResource(Res.array.settings_month_names)[date.month.ordinal]
-    return stringResource(Res.string.settings_date_short, weekday.take(3), month.take(3), date.day)
 }

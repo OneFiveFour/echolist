@@ -18,11 +18,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.format.DayOfWeekNames
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_repeat_on
-import net.onefivefour.echolist.feature.tasksettings.resources.settings_weekdays
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -32,7 +31,6 @@ internal fun WeekdayPicker(
     onDayToggled: (DayOfWeek) -> Unit
 ) {
     val dayHeight = if (hasWideCard) EchoListTheme.dimensions.buttonMinHeight else EchoListTheme.dimensions.iconMedium
-    val weekdays = stringArrayResource(Res.array.settings_weekdays)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = EchoListTheme.shapes.medium,
@@ -51,7 +49,7 @@ internal fun WeekdayPicker(
             Row(horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)) {
                 DayOfWeek.entries.forEach { day ->
                     val isSelected = day in selectedDays
-                    val label = weekdays[day.ordinal]
+                    val label = DayOfWeekNames.ENGLISH_FULL.names[day.ordinal]
                     Surface(
                         modifier = Modifier.weight(1f),
                         shape = EchoListTheme.shapes.small,

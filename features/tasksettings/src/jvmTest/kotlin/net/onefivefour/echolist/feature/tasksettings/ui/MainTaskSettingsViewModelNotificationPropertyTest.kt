@@ -6,7 +6,6 @@ import net.onefivefour.echolist.core.notifications.domain.NotificationPermission
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.property.Arb
 import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.boolean
@@ -89,7 +88,6 @@ internal class MainTaskSettingsViewModelNotificationPropertyTest : FunSpec({
                 vm.onRecurrenceIntervalSelected(RecurrenceInterval.Off)
 
                 val state = vm.uiState.value
-                state.shouldBeInstanceOf<MainTaskSettingsUiState.Ready>()
                 state.isNotificationEnabled shouldBe initialNotificationEnabled
                 state.isNotificationToggleEnabled shouldBe true
             }

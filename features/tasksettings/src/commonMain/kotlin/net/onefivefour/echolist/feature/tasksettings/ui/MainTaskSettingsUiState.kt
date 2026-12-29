@@ -1,14 +1,14 @@
 package net.onefivefour.echolist.feature.tasksettings.ui
 
-internal sealed interface MainTaskSettingsUiState {
-    data object Loading : MainTaskSettingsUiState
-    data class Ready(
-        val selectedDueDate: String,
-        val recurrenceState: RecurrenceState,
-        val initialDateMillis: Long?,
-        val isNotificationEnabled: Boolean = true,
-        val isNotificationToggleEnabled: Boolean = true,
-        val showRecurrenceValidationErrors: Boolean = false,
-        val showDueDateRequiredError: Boolean = false
-    ) : MainTaskSettingsUiState
+import kotlinx.datetime.LocalDate
+
+internal data class MainTaskSettingsUiState(
+    val selectedDueDate: LocalDate?,
+    val recurrenceState: RecurrenceState,
+    val isNotificationEnabled: Boolean = true,
+    val showRecurrenceValidationErrors: Boolean = false,
+    val showDueDateRequiredError: Boolean = false
+) {
+    val isNotificationToggleEnabled: Boolean
+        get() = selectedDueDate != null
 }

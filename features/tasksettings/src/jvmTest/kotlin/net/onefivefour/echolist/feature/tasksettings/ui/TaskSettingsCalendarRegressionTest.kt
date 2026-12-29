@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.tasks.domain.TaskSettingsResultSink
 import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
 import net.onefivefour.echolist.testutil.NoOpNotificationPermissionChecker
@@ -33,11 +34,11 @@ class TaskSettingsCalendarRegressionTest : FunSpec({
                 NoOpNotificationPermissionRequester(),
                 sink
             )
-            val selected = dueDateToUtcMillis("2026-08-01")!!
+            val selected = LocalDate(2026, 8, 1)
             settings.onDateSelected(selected)
             settings.onRecurrenceDetailChanged(RecurrenceState.Weekly(everyNWeeks = 2))
             testScheduler.advanceUntilIdle()
-            (settings.uiState.value as MainTaskSettingsUiState.Ready).initialDateMillis shouldBe selected
+            settings.uiState.value.selectedDueDate shouldBe selected
             val saved = requireNotNull(result)
             saved.dueDate shouldBe "2026-08-01"
             saved.recurrence shouldBe "FREQ=WEEKLY;INTERVAL=2"
@@ -51,9 +52,8 @@ class TaskSettingsCalendarRegressionTest : FunSpec({
                     NoOpNotificationPermissionRequester(),
                     sink
                 )
-            val state = reopened.uiState.value as MainTaskSettingsUiState.Ready
-            state.initialDateMillis shouldBe selected
-            state.selectedDueDate shouldBe saved.dueDate
+            val state = reopened.uiState.value
+            state.selectedDueDate shouldBe selected
             state.recurrenceState shouldBe RecurrenceState.Weekly(everyNWeeks = 2)
         }
     }
@@ -81,7 +81,7 @@ class TaskSettingsCalendarRegressionTest : FunSpec({
             requireNotNull(result).recurrence shouldBe "FREQ=WEEKLY;INTERVAL=2;BYDAY=SA"
             requireNotNull(result).dueDate shouldBe "2027-01-02"
 
-            settings.onDateSelected(requireNotNull(dueDateToUtcMillis("2027-01-04")))
+            settings.onDateSelected(LocalDate(2027, 1, 4))
             testScheduler.advanceUntilIdle()
             requireNotNull(result).dueDate shouldBe "2027-01-09"
 
@@ -107,8 +107,8 @@ class TaskSettingsCalendarRegressionTest : FunSpec({
 
             settings.onDateCleared()
             testScheduler.advanceUntilIdle()
-            val state = settings.uiState.value as MainTaskSettingsUiState.Ready
-            state.initialDateMillis shouldBe null
+            val state = settings.uiState.value
+            state.selectedDueDate shouldBe null
             state.recurrenceState shouldBe RecurrenceState.Off
             state.isNotificationToggleEnabled shouldBe false
             requireNotNull(result).dueDate shouldBe ""

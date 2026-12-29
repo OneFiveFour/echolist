@@ -10,23 +10,6 @@
     <string name="settings_previous_month">Previous month</string>
     <string name="settings_next_month">Next month</string>
     <string name="settings_choose_year">Choose year</string>
-    <string name="settings_date_short">%1$s, %2$s %3$d</string>
-    <string name="settings_date_full">%1$s, %2$s %3$d, %4$d</string>
-    <string name="settings_month_and_year">%1$s %2$d</string>
-    <string-array name="settings_month_names">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
-    </string-array>
     <string name="settings_recurrence">Recurrence</string>
     <string name="settings_none">None</string>
     <string name="settings_daily">Daily</string>
@@ -61,13 +44,4 @@
     <string name="settings_schedule">SCHEDULE</string>
     <string name="settings_due">Due</string>
     <string name="settings_repeats">Repeats</string>
-    <string-array name="settings_weekdays">
-        <item>Monday</item>
-        <item>Tuesday</item>
-        <item>Wednesday</item>
-        <item>Thursday</item>
-        <item>Friday</item>
-        <item>Saturday</item>
-        <item>Sunday</item>
-    </string-array>
 </resources>

@@ -23,14 +23,19 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
 import net.onefivefour.echolist.core.designsystem.ui.components.ElPill
 import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
-import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_applies_on_return
+import net.onefivefour.echolist.feature.tasksettings.resources.settings_no_due_date
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_scope
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_task_fallback
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_title
@@ -40,9 +45,15 @@ import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceState
 import net.onefivefour.echolist.feature.tasksettings.ui.composables.SettingsDueDate
 import net.onefivefour.echolist.feature.tasksettings.ui.SettingsRecurrence
 import net.onefivefour.echolist.feature.tasksettings.ui.composables.SettingsReminder
-import net.onefivefour.echolist.feature.tasksettings.ui.composables.settingsDueDateLabel
-import net.onefivefour.echolist.feature.tasksettings.ui.toLocalDateOrNull
 import org.jetbrains.compose.resources.stringResource
+
+private val dueDateFormat = LocalDate.Format {
+    dayOfWeek(DayOfWeekNames.ENGLISH_ABBREVIATED)
+    chars(", ")
+    monthName(MonthNames.ENGLISH_ABBREVIATED)
+    chars(" ")
+    day(Padding.NONE)
+}
 
 @Composable
 internal fun MainTaskSettingsScreen(
@@ -50,26 +61,29 @@ internal fun MainTaskSettingsScreen(
     taskListTitle: String,
     mainTaskTitle: String,
     onBack: () -> Unit,
-    onDateSelected: (Long) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     onDateCleared: () -> Unit,
     onRecurrenceIntervalSelected: (RecurrenceInterval) -> Unit,
     onRecurrenceDetailChanged: (RecurrenceState) -> Unit,
     onWeekdayToggled: (DayOfWeek) -> Unit,
     onNotificationToggleChanged: (Boolean) -> Unit
 ) {
-    val hasSideBySideCards = EchoListTheme.adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
+    val hasSideBySideCards = EchoListTheme
+        .adaptiveInfo
+        .windowSizeClass
+        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
+
     val sidePadding = when {
         hasSideBySideCards -> EchoListTheme.dimensions.xxxl + EchoListTheme.dimensions.xxl
         EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
         else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
     }
-    val readyState = uiState as? MainTaskSettingsUiState.Ready
-    val selectedDate = readyState?.selectedDueDate?.toLocalDateOrNull()
-    val dueDateLabel = settingsDueDateLabel(selectedDate)
-    val recurrenceLabel =
-        recurrenceIntervalLabel(readyState?.recurrenceState?.interval ?: RecurrenceInterval.Off)
+
+    val selectedDate = uiState.selectedDueDate
+    val dueDateLabel = selectedDate?.format(dueDateFormat) ?: stringResource(Res.string.settings_no_due_date)
+    val recurrenceLabel = recurrenceIntervalLabel(uiState.recurrenceState.interval)
     val taskTitle = mainTaskTitle.ifBlank { stringResource(Res.string.settings_task_fallback) }
-    val isReminderOn = readyState?.let { it.isNotificationEnabled && it.isNotificationToggleEnabled } == true
+    val isReminderOn = uiState.isNotificationEnabled && uiState.isNotificationToggleEnabled
 
     ElNavigationScaffold(
         navigation = {
@@ -101,55 +115,51 @@ internal fun MainTaskSettingsScreen(
                     )
                 )
                 ElHorizontalDivider()
-                if (readyState == null) {
-                    ElLoadingIndicator(modifier = Modifier.padding(sidePadding))
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                            .verticalScroll(rememberScrollState())
-                            .padding(
-                                start = sidePadding,
-                                end = sidePadding,
-                                top = when {
-                                    EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
-                                    else -> EchoListTheme.dimensions.xl - EchoListTheme.dimensions.xs
-                                },
-                                bottom = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xxxl
-                            ),
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            start = sidePadding,
+                            end = sidePadding,
+                            top = when {
+                                EchoListTheme.isDesktop -> EchoListTheme.dimensions.xxl
+                                else -> EchoListTheme.dimensions.xl - EchoListTheme.dimensions.xs
+                            },
+                            bottom = EchoListTheme.dimensions.buttonMinHeight + EchoListTheme.dimensions.xxxl
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
+                ) {
+                    SchedulingContext(taskTitle)
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        maxItemsInEachRow = if (hasSideBySideCards) 2 else 1,
+                        horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l),
                         verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                     ) {
-                        SchedulingContext(taskTitle)
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            maxItemsInEachRow = if (hasSideBySideCards) 2 else 1,
-                            horizontalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l),
+                        SettingsDueDate(
+                            selectedDate = selectedDate,
+                            dueDateLabel = dueDateLabel,
+                            onDateSelected = onDateSelected,
+                            onDateCleared = onDateCleared,
+                            modifier = Modifier.weight(0.45f)
+                        )
+                        Column(
+                            modifier = Modifier.weight(0.55f),
                             verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
                         ) {
-                            SettingsDueDate(
-                                selectedDate = selectedDate,
-                                dueDateLabel = dueDateLabel,
-                                onDateSelected = onDateSelected,
-                                onDateCleared = onDateCleared,
-                                modifier = Modifier.weight(0.45f)
+                            SettingsRecurrence(
+                                uiState = uiState,
+                                recurrenceLabel = recurrenceLabel,
+                                hasWideCard = hasSideBySideCards,
+                                onIntervalSelected = onRecurrenceIntervalSelected,
+                                onRecurrenceDetailChanged = onRecurrenceDetailChanged,
+                                onWeekdayToggled = onWeekdayToggled
                             )
-                            Column(
-                                modifier = Modifier.weight(0.55f),
-                                verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.l)
-                            ) {
-                                SettingsRecurrence(
-                                    uiState = readyState,
-                                    recurrenceLabel = recurrenceLabel,
-                                    hasWideCard = hasSideBySideCards,
-                                    onIntervalSelected = onRecurrenceIntervalSelected,
-                                    onRecurrenceDetailChanged = onRecurrenceDetailChanged,
-                                    onWeekdayToggled = onWeekdayToggled
-                                )
-                                SettingsReminder(
-                                    isReminderOn = isReminderOn,
-                                    canToggleReminder = readyState.isNotificationToggleEnabled,
-                                    onReminderChanged = onNotificationToggleChanged
-                                )
-                            }
+                            SettingsReminder(
+                                isReminderOn = isReminderOn,
+                                canToggleReminder = uiState.isNotificationToggleEnabled,
+                                onReminderChanged = onNotificationToggleChanged
+                            )
                         }
                     }
                 }

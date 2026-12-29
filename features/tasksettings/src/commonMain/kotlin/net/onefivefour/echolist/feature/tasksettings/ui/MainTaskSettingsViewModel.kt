@@ -8,9 +8,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.plus
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.nextOrSame
+import kotlinx.datetime.parseOrNull
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionChecker
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionRequester
 
@@ -26,21 +27,17 @@ internal class MainTaskSettingsViewModel(
 
     val uiState: StateFlow<MainTaskSettingsUiState>
         field = MutableStateFlow<MainTaskSettingsUiState>(
-            MainTaskSettingsUiState.Ready(
-                selectedDueDate = currentDueDate,
+            MainTaskSettingsUiState(
+                selectedDueDate = LocalDate.parseOrNull(currentDueDate),
                 recurrenceState = rruleToRecurrenceState(currentRecurrence),
-                initialDateMillis = dueDateToUtcMillis(currentDueDate),
-                isNotificationEnabled = currentIsNotificationEnabled,
-                isNotificationToggleEnabled = currentDueDate.isNotBlank()
+                isNotificationEnabled = currentIsNotificationEnabled
             )
         )
 
-    fun onDateSelected(dateMillis: Long) {
-        updateReady { state ->
+    fun onDateSelected(date: LocalDate) {
+        uiState.update { state ->
             state.copy(
-                selectedDueDate = utcMillisToDueDate(dateMillis),
-                isNotificationToggleEnabled = true,
-                initialDateMillis = dateMillis,
+                selectedDueDate = date,
                 showRecurrenceValidationErrors = false,
                 showDueDateRequiredError = false
             ).alignWeeklyDueDate()
@@ -49,12 +46,10 @@ internal class MainTaskSettingsViewModel(
     }
 
     fun onDateCleared() {
-        updateReady {
+        uiState.update {
             it.copy(
-                selectedDueDate = "",
+                selectedDueDate = null,
                 recurrenceState = RecurrenceState.Off,
-                isNotificationToggleEnabled = false,
-                initialDateMillis = null,
                 showRecurrenceValidationErrors = false,
                 showDueDateRequiredError = false
             )
@@ -63,7 +58,7 @@ internal class MainTaskSettingsViewModel(
     }
 
     fun onNotificationToggleChanged(isEnabled: Boolean) {
-        updateReady { it.copy(isNotificationEnabled = isEnabled && it.isNotificationToggleEnabled) }
+        uiState.update { it.copy(isNotificationEnabled = isEnabled && it.isNotificationToggleEnabled) }
         confirm()
     }
 
@@ -76,7 +71,7 @@ internal class MainTaskSettingsViewModel(
             RecurrenceInterval.Yearly -> RecurrenceState.Yearly
         }
 
-        updateReady { state ->
+        uiState.update { state ->
             if (state.recurrenceState.interval == interval) state else state.copy(
                 recurrenceState = newRecurrenceState,
                 showRecurrenceValidationErrors = false,
@@ -87,62 +82,45 @@ internal class MainTaskSettingsViewModel(
     }
 
     fun onRecurrenceDetailChanged(state: RecurrenceState) {
-        updateReady { it.copy(recurrenceState = state).alignWeeklyDueDate() }
+        uiState.update { it.copy(recurrenceState = state).alignWeeklyDueDate() }
         confirm()
     }
 
     fun onWeekdayToggled(day: DayOfWeek) {
-        val state = uiState.value as? MainTaskSettingsUiState.Ready ?: return
+        val state = uiState.value
         val recurrence = when (val current = state.recurrenceState) {
             is RecurrenceState.Daily -> current.copy(selectedDays = toggleDay(current.selectedDays, day))
             is RecurrenceState.Weekly -> current.copy(
-                selectedDays = toggleDay(current.selectedDaysOrDueWeekday(state.selectedDueDate.toLocalDateOrNull()), day)
+                selectedDays = toggleDay(current.selectedDaysOrDueWeekday(state.selectedDueDate), day)
             )
             else -> return
         }
         onRecurrenceDetailChanged(recurrence)
     }
 
-    private fun updateReady(transform: (MainTaskSettingsUiState.Ready) -> MainTaskSettingsUiState.Ready) {
-        uiState.update { current ->
-            when (current) {
-                is MainTaskSettingsUiState.Ready -> transform(current)
-                is MainTaskSettingsUiState.Loading -> current
-            }
-        }
-    }
+    private fun confirm() {
+        val currentState = uiState.value
 
-    private fun confirm(): Boolean {
-        val currentState = uiState.value as? MainTaskSettingsUiState.Ready ?: return false
-
-        if (currentState.recurrenceState != RecurrenceState.Off && currentState.selectedDueDate.isBlank()) {
-            updateReady { it.copy(showDueDateRequiredError = true) }
-            return false
+        if (currentState.recurrenceState != RecurrenceState.Off && currentState.selectedDueDate == null) {
+            uiState.update { it.copy(showDueDateRequiredError = true) }
+            return
         }
 
         if (!currentState.recurrenceState.hasValidDetails()) {
-            updateReady { it.copy(showRecurrenceValidationErrors = true) }
-            return false
+            uiState.update { it.copy(showRecurrenceValidationErrors = true) }
+            return
         }
 
         viewModelScope.launch {
-            resultBus.emit(
-                TaskSettingsChanges(
-                    mainTaskId = mainTaskId,
-                    dueDate = currentState.selectedDueDate,
-                    recurrence = currentState.recurrenceState.toRrule(),
-                    isNotificationEnabled = currentState.isNotificationEnabled
-                )
-            )
+            resultBus.emit(currentState.toTaskSettingsChanges())
         }
-        return true
     }
 
     fun onScreenLeaving() {
         viewModelScope.launch {
-            val state = uiState.value as? MainTaskSettingsUiState.Ready ?: return@launch
+            val state = uiState.value
 
-            if (!state.isNotificationEnabled || state.selectedDueDate.isBlank() || !state.recurrenceState.hasValidDetails()) {
+            if (!state.isNotificationEnabled || state.selectedDueDate == null || !state.recurrenceState.hasValidDetails()) {
                 return@launch
             }
 
@@ -152,30 +130,28 @@ internal class MainTaskSettingsViewModel(
             val wasGranted = runCatching { permissionRequester.request() }.getOrDefault(false)
             if (wasGranted) return@launch
 
-            updateReady { it.copy(isNotificationEnabled = false) }
+            uiState.update { it.copy(isNotificationEnabled = false) }
 
-            resultBus.emit(
-                TaskSettingsChanges(
-                    mainTaskId = mainTaskId,
-                    dueDate = state.selectedDueDate,
-                    recurrence = state.recurrenceState.toRrule(),
-                    isNotificationEnabled = false
-                )
-            )
+            resultBus.emit(state.toTaskSettingsChanges(isNotificationEnabled = false))
         }
     }
+
+    private fun MainTaskSettingsUiState.toTaskSettingsChanges(
+        isNotificationEnabled: Boolean = this.isNotificationEnabled
+    ): TaskSettingsChanges = TaskSettingsChanges(
+        mainTaskId = mainTaskId,
+        dueDate = selectedDueDate?.toString().orEmpty(),
+        recurrence = recurrenceState.toRrule(),
+        isNotificationEnabled = isNotificationEnabled
+    )
 }
 
-private fun MainTaskSettingsUiState.Ready.alignWeeklyDueDate(): MainTaskSettingsUiState.Ready {
+private fun MainTaskSettingsUiState.alignWeeklyDueDate(): MainTaskSettingsUiState {
     val rule = recurrenceState as? RecurrenceState.Weekly ?: return this
     if (rule.selectedDays.isEmpty()) return this
-    val date = selectedDueDate.toLocalDateOrNull() ?: return this
-    val daysInWeek = DayOfWeek.entries.size
-    val daysToNextOccurrence = rule.selectedDays.minOf { day ->
-        (day.ordinal - date.dayOfWeek.ordinal + daysInWeek) % daysInWeek
-    }
-    if (daysToNextOccurrence == 0) return this
+    val date = selectedDueDate ?: return this
+    if (date.dayOfWeek in rule.selectedDays) return this
 
-    val nextDueDate = date.plus(daysToNextOccurrence, DateTimeUnit.DAY).toString()
-    return copy(selectedDueDate = nextDueDate, initialDateMillis = dueDateToUtcMillis(nextDueDate))
+    val nextDueDate = rule.selectedDays.minOf { day -> date.nextOrSame(day) }
+    return copy(selectedDueDate = nextDueDate)
 }

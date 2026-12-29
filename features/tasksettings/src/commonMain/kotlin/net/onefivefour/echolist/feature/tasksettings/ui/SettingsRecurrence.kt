@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SettingsRecurrence(
-    uiState: MainTaskSettingsUiState.Ready,
+    uiState: MainTaskSettingsUiState,
     recurrenceLabel: String,
     hasWideCard: Boolean,
     onIntervalSelected: (RecurrenceInterval) -> Unit,
@@ -67,7 +67,7 @@ internal fun SettingsRecurrence(
                         onValueChanged = { onRecurrenceDetailChanged(recurrence.copy(everyNWeeks = it)) }
                     )
                     WeekdayPicker(
-                        selectedDays = recurrence.selectedDaysOrDueWeekday(uiState.selectedDueDate.toLocalDateOrNull()),
+                        selectedDays = recurrence.selectedDaysOrDueWeekday(uiState.selectedDueDate),
                         hasWideCard = hasWideCard,
                         onDayToggled = onWeekdayToggled
                     )

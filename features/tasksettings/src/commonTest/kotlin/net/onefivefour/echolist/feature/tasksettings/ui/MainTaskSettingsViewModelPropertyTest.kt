@@ -80,13 +80,10 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
         }
     }
 
-    // Generator for random LocalDate instances (2000-01-01 to 2099-12-31), yielding UTC millis
-    val arbDateMillisAndString: Arb<Pair<Long, String>> = Arb.int(0..36523).map { dayOffset ->
+    val arbDate: Arb<LocalDate> = Arb.int(0..36523).map { dayOffset ->
         val baseDate = LocalDate(2000, 1, 1)
         val epochDay = baseDate.toEpochDays() + dayOffset
-        val date = LocalDate.fromEpochDays(epochDay)
-        val millis = dueDateToUtcMillis(date.toString())!!
-        millis to date.toString()
+        LocalDate.fromEpochDays(epochDay)
     }
 
     test("Property 3: Selecting a date preserves recurrence and sets due date to selected date") {
@@ -94,8 +91,8 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
             checkAll(
                 PropTestConfig(iterations = 100),
                 arbNonOffRecurrenceState,
-                arbDateMillisAndString
-            ) { recurrenceState, (dateMillis, expectedDateString) ->
+                arbDate
+            ) { recurrenceState, date ->
                 val viewModel = createViewModel(
                     mainTaskId = "task-1",
                     dueDate = "",
@@ -104,25 +101,19 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
 
                 testScheduler.advanceUntilIdle()
 
-                val readyState = viewModel.uiState.value as MainTaskSettingsUiState.Ready
-                readyState.recurrenceState shouldBe recurrenceState
+                val initialState = viewModel.uiState.value
+                initialState.recurrenceState shouldBe recurrenceState
 
-                viewModel.onDateSelected(dateMillis)
+                viewModel.onDateSelected(date)
 
-                val updatedState = viewModel.uiState.value as MainTaskSettingsUiState.Ready
+                val updatedState = viewModel.uiState.value
                 updatedState.recurrenceState shouldBe recurrenceState
-                updatedState.selectedDueDate shouldBe expectedDateString
+                updatedState.selectedDueDate shouldBe date
             }
         }
     }
 
     // --- Property 4 generators ---
-
-    val arbDateString: Arb<String> = Arb.int(0..36523).map { dayOffset ->
-        val baseDate = LocalDate(2000, 1, 1)
-        val epochDay = baseDate.toEpochDays() + dayOffset
-        LocalDate.fromEpochDays(epochDay).toString()
-    }
 
     val arbNonOffInterval: Arb<RecurrenceInterval> = Arb.of(
         RecurrenceInterval.Daily,
@@ -139,25 +130,25 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
         runTest(testDispatcher) {
             checkAll(
                 PropTestConfig(iterations = 100),
-                arbDateString,
+                arbDate,
                 arbNonOffInterval
-            ) { dateString, interval ->
+            ) { date, interval ->
                 val viewModel = createViewModel(
                     mainTaskId = "task-1",
-                    dueDate = dateString,
+                    dueDate = date.toString(),
                     recurrence = ""
                 )
 
                 testScheduler.advanceUntilIdle()
 
-                val readyState = viewModel.uiState.value as MainTaskSettingsUiState.Ready
-                readyState.selectedDueDate shouldBe dateString
-                readyState.recurrenceState shouldBe RecurrenceState.Off
+                val initialState = viewModel.uiState.value
+                initialState.selectedDueDate shouldBe date
+                initialState.recurrenceState shouldBe RecurrenceState.Off
 
                 viewModel.onRecurrenceIntervalSelected(interval)
 
-                val updatedState = viewModel.uiState.value as MainTaskSettingsUiState.Ready
-                updatedState.selectedDueDate shouldBe dateString
+                val updatedState = viewModel.uiState.value
+                updatedState.selectedDueDate shouldBe date
                 updatedState.recurrenceState.interval shouldBe interval
             }
         }
@@ -176,8 +167,7 @@ internal class MainTaskSettingsViewModelPropertyTest : FunSpec({
             viewModel.onRecurrenceIntervalSelected(RecurrenceInterval.Weekly)
             viewModel.onRecurrenceDetailChanged(RecurrenceState.Weekly(everyNWeeks = null))
 
-            val readyState = viewModel.uiState.value as MainTaskSettingsUiState.Ready
-            readyState.showRecurrenceValidationErrors shouldBe true
+            viewModel.uiState.value.showRecurrenceValidationErrors shouldBe true
         }
     }
 })
