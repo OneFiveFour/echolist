@@ -9,7 +9,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSectionNavigation
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
@@ -39,8 +38,7 @@ internal fun BrowserScreen(
     onTaskListClick: (taskListId: String) -> Unit = {},
     onLogout: (() -> Unit)? = null
 ) {
-    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val isDesktop = EchoListTheme.isDesktop
 
     val gridState = rememberLazyGridState()
 
@@ -71,7 +69,6 @@ internal fun BrowserScreen(
                 onFolderLongClick = onFolderLongClick,
                 onNoteClick = onNoteClick,
                 onTaskClick = onTaskListClick,
-                isDesktop = isDesktop,
                 gridState = gridState,
                 contentPadding = contentPadding,
                 folderDraft = browserUiState.folderDraft,
@@ -83,14 +80,12 @@ internal fun BrowserScreen(
     }
 
     ElNavigationScaffold(
-        isDesktop = isDesktop,
         modifier = when {
             browserUiState.folderDraft != null -> Modifier.imePadding()
             else -> Modifier
         },
         navigation = {
             ElSectionNavigation(
-                isDesktop = isDesktop,
                 selectedSection = ElSection.Browse,
                 navToBrowse = {},
                 navToDue = navToTasksSummary,
@@ -108,7 +103,6 @@ internal fun BrowserScreen(
         }
     ) {
         BrowserLayout(
-            isDesktop = isDesktop,
             createItemCallbacks = createItemCallbacks,
             canNavigateBack = canNavigateBack,
             onBack = onBack,

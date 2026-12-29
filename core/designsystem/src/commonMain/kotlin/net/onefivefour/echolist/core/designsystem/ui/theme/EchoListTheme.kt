@@ -11,19 +11,24 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.theme.colorscheme.EchoListDefaultTheme
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 
 internal val LocalAdaptiveInfo = compositionLocalOf<WindowAdaptiveInfo> {
     error("WindowAdaptiveInfo not provided by EchoListTheme")
+}
+
+private val LocalIsDesktop = compositionLocalOf<Boolean> {
+    error("Desktop layout state not provided by EchoListTheme")
 }
 
 internal val LocalDarkTheme = androidx.compose.runtime.compositionLocalOf { false }
@@ -37,6 +42,11 @@ object EchoListTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalAdaptiveInfo.current
+    /** Whether the current window is at least Expanded width (840 dp). */
+    val isDesktop: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalIsDesktop.current
     val echoListColorScheme: EchoListColorScheme
         @Composable
         @ReadOnlyComposable
@@ -88,9 +98,12 @@ fun EchoListTheme(
     }
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val isDesktop = adaptiveInfo.windowSizeClass
+        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
 
     CompositionLocalProvider(
         LocalAdaptiveInfo provides adaptiveInfo,
+        LocalIsDesktop provides isDesktop,
         LocalDarkTheme provides isDarkTheme,
         LocalMaterialColors provides materialColorScheme,
         LocalEchoListColors provides echoListColorScheme

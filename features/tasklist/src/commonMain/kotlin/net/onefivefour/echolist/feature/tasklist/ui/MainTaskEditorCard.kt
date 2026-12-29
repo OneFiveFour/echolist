@@ -41,7 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun MainTaskCard(
     mainTask: UiMainTask,
     today: LocalDate,
-    isDesktop: Boolean,
     onMainTaskCheckedChange: (Boolean) -> Unit,
     onMainTaskKeyboardAction: (String) -> Unit,
     onSubTaskCheckedChange: (Int, Boolean) -> Unit,
@@ -56,6 +55,7 @@ internal fun MainTaskCard(
     onSubTaskFocusHandled: () -> Unit,
     onSubTaskKeyboardAction: (String) -> Unit
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val mainTaskFocusRequester = remember(mainTask.id) { FocusRequester() }
     val rawDueDate = mainTask.dueDateState.text.toString()
     val dueDate = remember(rawDueDate) { runCatching { LocalDate.parse(rawDueDate.trim()) }.getOrNull() }

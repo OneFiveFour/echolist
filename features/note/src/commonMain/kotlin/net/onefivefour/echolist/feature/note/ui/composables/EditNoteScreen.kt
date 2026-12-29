@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElHorizontalDivider
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
@@ -39,8 +38,7 @@ internal fun EditNoteScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val editorSidePadding = if (isDesktop) dimensions.xxxl else dimensions.l + dimensions.xs
     val footerSidePadding = if (isDesktop) dimensions.xl else dimensions.m
@@ -51,12 +49,11 @@ internal fun EditNoteScreen(
     }
 
     Column(modifier = modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        NoteEditorHeader(isDesktop)
+        NoteEditorHeader()
 
         if (isDesktop) {
             NoteEditorActions(
                 uiState = uiState,
-                isDesktop = true,
                 onPreview = onPreviewToggle,
                 onSave = onSaveClick,
                 onDelete = onDeleteClick,
@@ -81,7 +78,6 @@ internal fun EditNoteScreen(
         ) {
             NoteEditorDocument(
                 uiState = uiState,
-                isDesktop = isDesktop,
                 contentFocusRequester = contentFocusRequester,
                 modifier = Modifier.widthIn(max = editorMaxWidth).fillMaxWidth()
             )
@@ -133,7 +129,6 @@ internal fun EditNoteScreen(
             )
             NoteEditorActions(
                 uiState = uiState,
-                isDesktop = false,
                 onPreview = onPreviewToggle,
                 onSave = onSaveClick,
                 onDelete = onDeleteClick,
@@ -149,7 +144,8 @@ internal fun EditNoteScreen(
 }
 
 @Composable
-private fun NoteEditorHeader(isDesktop: Boolean) {
+private fun NoteEditorHeader() {
+    val isDesktop = EchoListTheme.isDesktop
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val dimensions = EchoListTheme.dimensions
     Row(

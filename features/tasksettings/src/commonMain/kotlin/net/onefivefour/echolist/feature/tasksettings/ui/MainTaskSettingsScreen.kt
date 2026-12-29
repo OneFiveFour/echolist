@@ -52,8 +52,8 @@ internal fun MainTaskSettingsScreen(
     onWeekdayToggled: (DayOfWeek) -> Unit,
     onNotificationToggleChanged: (Boolean) -> Unit
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val windowSize = EchoListTheme.adaptiveInfo.windowSizeClass
-    val isDesktop = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val hasSideBySideCards = windowSize.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
     val dimensions = EchoListTheme.dimensions
     val sidePadding = when {
@@ -69,7 +69,6 @@ internal fun MainTaskSettingsScreen(
     val isReminderOn = readyState?.let { it.isNotificationEnabled && it.isNotificationToggleEnabled } == true
 
     ElNavigationScaffold(
-        isDesktop = isDesktop,
         navigation = {
             if (isDesktop) {
                 SettingsSidebar(
@@ -85,7 +84,6 @@ internal fun MainTaskSettingsScreen(
         Box(Modifier.fillMaxSize().imePadding()) {
             Column(Modifier.fillMaxSize()) {
                 SettingsHeading(
-                    isDesktop = isDesktop,
                     modifier = Modifier.fillMaxWidth().padding(
                         start = sidePadding,
                         end = sidePadding,
@@ -155,7 +153,8 @@ internal fun MainTaskSettingsScreen(
 }
 
 @Composable
-private fun SettingsHeading(isDesktop: Boolean, modifier: Modifier = Modifier) {
+private fun SettingsHeading(modifier: Modifier = Modifier) {
+    val isDesktop = EchoListTheme.isDesktop
     val colors = EchoListTheme.materialColors
     val dimensions = EchoListTheme.dimensions
     val taskColor = EchoListTheme.echoListColorScheme.taskColor

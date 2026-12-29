@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElLoadingIndicator
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
@@ -30,10 +29,7 @@ internal fun NotePreviewScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme
-        .adaptiveInfo
-        .windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val isDesktop = EchoListTheme.isDesktop
 
     val markdown = uiState.contentState.text.toString()
 
@@ -58,7 +54,7 @@ internal fun NotePreviewScreen(
 
         when {
             uiState.isLoading -> {
-                NotePreviewHeader(isDesktop)
+                NotePreviewHeader()
                 ElLoadingIndicator(modifier = Modifier.fillMaxWidth().weight(1f))
             }
             else -> {
@@ -66,7 +62,6 @@ internal fun NotePreviewScreen(
                     title = title,
                     markdownBlocks = markdownBlocks,
                     updatedAt = uiState.updatedAt,
-                    isDesktop = isDesktop,
                     scrollState = scrollState,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
@@ -83,7 +78,6 @@ internal fun NotePreviewScreen(
             Box(Modifier.fillMaxWidth().padding(actionPadding)) {
                 NotePreviewActions(
                     uiState = uiState,
-                    isDesktop = true,
                     onBeginEdit = onBeginEdit,
                     onSaveClick = onSaveClick,
                     onDeleteClick = onDeleteClick,
@@ -111,7 +105,6 @@ internal fun NotePreviewScreen(
             }
             NotePreviewActions(
                 uiState = uiState,
-                isDesktop = false,
                 onBeginEdit = onBeginEdit,
                 onSaveClick = onSaveClick,
                 onDeleteClick = onDeleteClick,

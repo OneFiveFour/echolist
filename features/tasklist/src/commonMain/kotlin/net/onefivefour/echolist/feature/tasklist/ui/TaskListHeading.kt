@@ -36,11 +36,11 @@ import kotlin.math.roundToInt
 internal fun TaskListHeading(
     uiState: EditTaskListUiState,
     parentDir: String,
-    isDesktop: Boolean,
     onNext: () -> Unit,
     onFocusLost: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val colors = EchoListTheme.materialColors
     val dimensions = EchoListTheme.dimensions
     Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensions.xs)) {

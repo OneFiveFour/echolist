@@ -55,9 +55,9 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun MarkdownBlockPreview(
     block: MarkdownBlock,
-    isDesktop: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     when (block) {
         is MarkdownBlock.Heading -> MarkdownText(
@@ -81,7 +81,7 @@ internal fun MarkdownBlockPreview(
 
         is MarkdownBlock.Checklist -> MarkdownChecklist(block.items, modifier)
 
-        is MarkdownBlock.Quote -> MarkdownQuote(block, isDesktop, modifier)
+        is MarkdownBlock.Quote -> MarkdownQuote(block, modifier)
 
         MarkdownBlock.Divider -> ElHorizontalDivider(modifier = modifier.padding(vertical = dimensions.s))
     }
@@ -125,7 +125,8 @@ private fun MarkdownChecklist(items: List<ChecklistItem>, modifier: Modifier = M
 }
 
 @Composable
-private fun MarkdownQuote(block: MarkdownBlock.Quote, isDesktop: Boolean, modifier: Modifier = Modifier) {
+private fun MarkdownQuote(block: MarkdownBlock.Quote, modifier: Modifier = Modifier) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val quoteBackground = noteColor.copy(alpha = 0.08f).compositeOver(EchoListTheme.materialColors.surface)

@@ -66,7 +66,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun LoginForm(
     loginUiState: LoginUiState,
-    isDesktop: Boolean,
     isPasswordVisible: Boolean,
     usernameFocusRequester: FocusRequester,
     passwordFocusRequester: FocusRequester,
@@ -78,6 +77,7 @@ internal fun LoginForm(
     modifier: Modifier
 ) {
 
+    val isDesktop = EchoListTheme.isDesktop
     val colors = EchoListTheme.materialColors
     val typography = EchoListTheme.typography
     val keyboard = LocalSoftwareKeyboardController.current
@@ -267,7 +267,6 @@ private fun LoginFormPreview() {
     EchoListTheme(modifier = Modifier) {
         LoginForm(
             LoginUiState(backendUrl = "https://echo.example.com", username = "Alex", password = "password"),
-            isDesktop = false,
             isPasswordVisible = false,
             usernameFocusRequester = remember { FocusRequester() },
             passwordFocusRequester = remember { FocusRequester() },
@@ -292,7 +291,6 @@ private fun LoginFormErrorPreview() {
                 usernameError = stringResource(Res.string.error_username_required),
                 passwordError = stringResource(Res.string.error_password_required)
             ),
-            isDesktop = false,
             isPasswordVisible = false,
             usernameFocusRequester = remember { FocusRequester() },
             passwordFocusRequester = remember { FocusRequester() },

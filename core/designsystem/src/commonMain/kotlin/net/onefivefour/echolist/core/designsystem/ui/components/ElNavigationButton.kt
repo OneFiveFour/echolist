@@ -28,11 +28,11 @@ internal fun ElNavigationButton(
     label: String,
     icon: DrawableResource,
     isSelected: Boolean,
-    isDesktop: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badgeCount: Int? = null
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val colors = EchoListTheme.materialColors
 
     val contentColor = when {

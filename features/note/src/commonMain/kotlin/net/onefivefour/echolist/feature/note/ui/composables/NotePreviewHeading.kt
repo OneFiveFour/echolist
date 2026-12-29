@@ -30,7 +30,8 @@ import net.onefivefour.echolist.feature.note.ui.MarkdownBlock
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun NotePreviewHeader(isDesktop: Boolean) {
+internal fun NotePreviewHeader() {
+    val isDesktop = EchoListTheme.isDesktop
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
 
     val horizontalPadding = when {
@@ -83,9 +84,9 @@ internal fun NotePreviewHeading(
     title: String,
     updatedAt: Long?,
     blocks: List<MarkdownBlock>,
-    isDesktop: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val noteColor = EchoListTheme.echoListColorScheme.noteColor
     val titleStyle = if (isDesktop) EchoListTheme.typography.displayMedium else EchoListTheme.typography.headlineLarge
     Box(modifier.fillMaxWidth()) {

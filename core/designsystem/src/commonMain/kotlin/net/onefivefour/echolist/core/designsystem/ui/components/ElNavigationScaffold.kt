@@ -18,11 +18,11 @@ import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 @OptIn(ExperimentalMaterial3AdaptiveComponentOverrideApi::class)
 @Composable
 fun ElNavigationScaffold(
-    isDesktop: Boolean,
     modifier: Modifier = Modifier,
     navigation: @Composable () -> Unit,
     content: @Composable () -> Unit
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val scaffoldOverride = object : NavigationSuiteScaffoldOverride {
         @Composable
         override fun NavigationSuiteScaffoldOverrideScope.NavigationSuiteScaffold() {

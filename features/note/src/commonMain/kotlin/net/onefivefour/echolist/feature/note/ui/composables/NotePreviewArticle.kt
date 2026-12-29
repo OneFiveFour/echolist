@@ -28,10 +28,10 @@ internal fun NotePreview(
     title: String,
     markdownBlocks: List<MarkdownBlock>,
     updatedAt: Long?,
-    isDesktop: Boolean,
     scrollState: LazyListState,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val horizontalPadding = when {
         isDesktop -> EchoListTheme.dimensions.xxxl
         else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
@@ -51,14 +51,13 @@ internal fun NotePreview(
         verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xl)
     ) {
         item(key = "note-header") {
-            NotePreviewHeader(isDesktop)
+            NotePreviewHeader()
         }
         item(key = "note-heading") {
             NotePreviewHeading(
                 title = title,
                 updatedAt = updatedAt,
                 blocks = markdownBlocks,
-                isDesktop = isDesktop,
                 modifier = contentWidth.padding(
                     top = when {
                         isDesktop -> EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.s
@@ -84,7 +83,7 @@ internal fun NotePreview(
         }
 
         items(markdownBlocks) { block ->
-            MarkdownBlockPreview(block, isDesktop, contentWidth)
+            MarkdownBlockPreview(block, contentWidth)
         }
     }
 }

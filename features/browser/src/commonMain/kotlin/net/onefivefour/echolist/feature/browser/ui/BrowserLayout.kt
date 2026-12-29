@@ -24,13 +24,13 @@ private data class BrowserLayoutSpacing(
 
 @Composable
 internal fun BrowserLayout(
-    isDesktop: Boolean,
     createItemCallbacks: CreateItemCallbacks,
     canNavigateBack: Boolean,
     onBack: () -> Unit,
     toolbar: @Composable () -> Unit,
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
 
     val spacing = when {

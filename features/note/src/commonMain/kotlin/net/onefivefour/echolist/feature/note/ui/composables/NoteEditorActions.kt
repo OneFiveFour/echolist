@@ -41,12 +41,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun NoteEditorActions(
     uiState: EditNoteUiState,
-    isDesktop: Boolean,
     onPreview: () -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val canChangeMode = !uiState.isSaving
     val canDelete = !uiState.isCreateMode && !uiState.isSaving
@@ -58,7 +58,6 @@ internal fun NoteEditorActions(
             icon = Icons.Outlined.Delete,
             onClick = onDelete,
             isEnabled = canDelete,
-            isDesktop = isDesktop,
             tone = NoteActionTone.Destructive,
             modifier = buttonModifier
         )
@@ -68,7 +67,6 @@ internal fun NoteEditorActions(
                 icon = Icons.Outlined.Visibility,
                 onClick = onPreview,
                 isEnabled = canChangeMode,
-                isDesktop = false,
                 tone = NoteActionTone.Neutral,
                 modifier = buttonModifier
             )
@@ -78,7 +76,6 @@ internal fun NoteEditorActions(
             icon = Icons.Outlined.Save,
             onClick = onSave,
             isEnabled = uiState.isSaveEnabled,
-            isDesktop = isDesktop,
             tone = NoteActionTone.Filled,
             modifier = buttonModifier
         )
@@ -175,11 +172,11 @@ internal fun NoteActionButton(
     icon: ImageVector,
     onClick: () -> Unit,
     isEnabled: Boolean,
-    isDesktop: Boolean,
     tone: NoteActionTone,
     modifier: Modifier = Modifier,
-    hasBorder: Boolean = isDesktop && tone == NoteActionTone.Destructive
+    hasBorder: Boolean = EchoListTheme.isDesktop && tone == NoteActionTone.Destructive
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
     val containerColor = when {

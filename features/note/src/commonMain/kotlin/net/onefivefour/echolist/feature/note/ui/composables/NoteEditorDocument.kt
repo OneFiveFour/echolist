@@ -35,10 +35,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun NoteEditorDocument(
     uiState: EditNoteUiState,
-    isDesktop: Boolean,
     contentFocusRequester: FocusRequester,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
@@ -48,7 +48,7 @@ internal fun NoteEditorDocument(
                 Modifier.fillMaxWidth().height(dimensions.xxs)
                     .background(colors.outlineVariant)
             )
-            NoteEditorDocumentHeader(uiState, isDesktop, contentFocusRequester)
+            NoteEditorDocumentHeader(uiState, contentFocusRequester)
             ElHorizontalDivider()
 
             EditNoteTextField(
@@ -68,9 +68,9 @@ internal fun NoteEditorDocument(
 @Composable
 private fun NoteEditorDocumentHeader(
     uiState: EditNoteUiState,
-    isDesktop: Boolean,
     contentFocusRequester: FocusRequester
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val colors = EchoListTheme.materialColors
     val dimensions = EchoListTheme.dimensions
     val noteColor = EchoListTheme.echoListColorScheme.noteColor

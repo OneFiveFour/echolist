@@ -15,6 +15,7 @@ import io.kotest.matchers.shouldBe
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.designsystem.ui.theme.ThemeManager
 import net.onefivefour.echolist.core.designsystem.ui.theme.colorscheme.EchoListDefaultTheme
+import net.onefivefour.echolist.feature.note.ui.composables.EditNoteScreen
 import java.io.File
 import javax.swing.SwingUtilities
 
@@ -33,7 +34,7 @@ internal class EditNoteScreenTest : FunSpec({
                             isDarkTheme = isDarkTheme,
                             themeManager = ThemeManager(listOf(EchoListDefaultTheme))
                         ) {
-                            _root_ide_package_.net.onefivefour.echolist.feature.note.ui.composables.EditNoteScreen(
+                            EditNoteScreen(
                                 uiState = EditNoteUiState(
                                     titleState = TextFieldState("Thoughts on making space"),
                                     contentState = TextFieldState(sampleMarkdown, TextRange.Zero),

@@ -26,11 +26,11 @@ internal data class LoginFormLayout(
 /** Keeps the form in one composition location so native field focus survives resizing. */
 @Composable
 internal fun LoginLayout(
-    isDesktop: Boolean,
     scrollState: ScrollState,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     Row(modifier.fillMaxSize().imePadding()) {
         if (isDesktop) {
             DesktopHeroBanner(Modifier.fillMaxWidth(0.44f).fillMaxHeight())
@@ -65,10 +65,9 @@ private fun LoginFormContainer(
 @Composable
 private fun LoginLayoutPhonePreview() {
     EchoListTheme {
-        LoginLayout(isDesktop = false, scrollState = rememberScrollState()) {
+        LoginLayout(scrollState = rememberScrollState()) {
             LoginForm(
                 LoginUiState(backendUrl = "https://echo.example.com", username = "Alex", password = "password"),
-                isDesktop = false,
                 isPasswordVisible = false,
                 usernameFocusRequester = remember { FocusRequester() },
                 passwordFocusRequester = remember { FocusRequester() },
@@ -87,10 +86,9 @@ private fun LoginLayoutPhonePreview() {
 @Composable
 private fun LoginLayoutDesktopPreview() {
     EchoListTheme {
-        LoginLayout(isDesktop = true, scrollState = rememberScrollState()) {
+        LoginLayout(scrollState = rememberScrollState()) {
             LoginForm(
                 LoginUiState(backendUrl = "https://echo.example.com", username = "Alex", password = "password"),
-                isDesktop = true,
                 isPasswordVisible = false,
                 usernameFocusRequester = remember { FocusRequester() },
                 passwordFocusRequester = remember { FocusRequester() },
@@ -112,7 +110,6 @@ private fun LoginFormContainerPreview() {
         LoginFormContainer(rememberScrollState(), 700.dp, phoneLoginFormLayout()) {
             LoginForm(
                 LoginUiState(backendUrl = "https://echo.example.com", username = "Alex", password = "password"),
-                isDesktop = false,
                 isPasswordVisible = false,
                 usernameFocusRequester = remember { FocusRequester() },
                 passwordFocusRequester = remember { FocusRequester() },

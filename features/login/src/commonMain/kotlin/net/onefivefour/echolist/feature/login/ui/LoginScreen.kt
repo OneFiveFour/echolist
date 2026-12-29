@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewDesktopLightDark
 import net.onefivefour.echolist.core.designsystem.ui.preview.PreviewPhoneLightDark
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
@@ -26,17 +25,14 @@ internal fun LoginScreen(
     onLoginClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val scrollState = rememberScrollState()
     var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
     val usernameFocusRequester = remember { FocusRequester() }
     val passwordFocusRequester = remember { FocusRequester() }
 
-    LoginLayout(isDesktop, scrollState, modifier) {
+    LoginLayout(scrollState, modifier) {
         LoginForm(
             loginUiState = loginUiState,
-            isDesktop = isDesktop,
             isPasswordVisible = isPasswordVisible,
             usernameFocusRequester = usernameFocusRequester,
             passwordFocusRequester = passwordFocusRequester,

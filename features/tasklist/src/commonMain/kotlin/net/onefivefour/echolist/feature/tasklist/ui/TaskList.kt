@@ -28,7 +28,6 @@ private const val KEYBOARD_SETTLE_DELAY_MS = 400L
 internal fun TaskList(
     mainTasks: List<UiMainTask>,
     focusedMainTaskId: String?,
-    isDesktop: Boolean,
     contentPadding: PaddingValues,
     onMainTaskCheckedChange: (Int, Boolean) -> Unit,
     onAddSubTask: (String) -> Unit,
@@ -91,7 +90,6 @@ internal fun TaskList(
             MainTaskCard(
                 mainTask = mainTask,
                 today = today,
-                isDesktop = isDesktop,
                 onMainTaskCheckedChange = { isChecked ->
                     onMainTaskCheckedChange(mainTaskIndex, isChecked)
                 },

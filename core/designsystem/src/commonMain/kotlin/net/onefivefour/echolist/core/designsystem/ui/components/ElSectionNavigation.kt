@@ -30,7 +30,6 @@ enum class ElSection { Browse, Due, Reminders }
 
 @Composable
 fun ElSectionNavigation(
-    isDesktop: Boolean,
     selectedSection: ElSection,
     navToBrowse: () -> Unit,
     navToDue: () -> Unit,
@@ -41,6 +40,7 @@ fun ElSectionNavigation(
     phoneAction: (@Composable () -> Unit)? = null,
     desktopBottom: (@Composable () -> Unit)? = null
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
@@ -49,7 +49,6 @@ fun ElSectionNavigation(
             label = stringResource(Res.string.nav_browse),
             icon = Res.drawable.ic_browse,
             isSelected = selectedSection == ElSection.Browse,
-            isDesktop = isDesktop,
             onClick = navToBrowse,
             modifier = tabModifier
         )
@@ -57,7 +56,6 @@ fun ElSectionNavigation(
             label = stringResource(Res.string.nav_due),
             icon = Res.drawable.ic_due,
             isSelected = selectedSection == ElSection.Due,
-            isDesktop = isDesktop,
             onClick = navToDue,
             modifier = tabModifier
         )
@@ -65,7 +63,6 @@ fun ElSectionNavigation(
             label = stringResource(if (isDesktop) Res.string.nav_reminders else Res.string.nav_remind),
             icon = Res.drawable.ic_remind,
             isSelected = selectedSection == ElSection.Reminders,
-            isDesktop = isDesktop,
             onClick = navToReminders,
             modifier = tabModifier,
             badgeCount = enabledReminderCount

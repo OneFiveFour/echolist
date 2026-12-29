@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.window.core.layout.WindowSizeClass
 import kotlinx.datetime.LocalDate
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
@@ -46,8 +45,7 @@ internal fun RemindersSummaryScreen(
     onToggle: (String, Boolean) -> Unit,
     onRetry: () -> Unit
 ) {
-    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val horizontalPadding = when {
         isDesktop -> dimensions.xxxl + dimensions.xxl
@@ -58,10 +56,8 @@ internal fun RemindersSummaryScreen(
     }
 
     ElNavigationScaffold(
-        isDesktop = isDesktop,
         navigation = {
             ElSectionNavigation(
-                isDesktop = isDesktop,
                 selectedSection = ElSection.Reminders,
                 navToBrowse = navToBrowse,
                 navToDue = navToDue,
@@ -73,7 +69,6 @@ internal fun RemindersSummaryScreen(
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 RemindersHeading(
-                    isDesktop = isDesktop,
                     modifier = Modifier.fillMaxWidth().padding(
                         start = horizontalPadding,
                         end = horizontalPadding,
@@ -104,15 +99,13 @@ internal fun RemindersSummaryScreen(
                             item {
                                 ReminderCounts(
                                     enabledCount = remindersUiState.enabledTaskIds.size,
-                                    mutedCount = remindersUiState.tasks.size - remindersUiState.enabledTaskIds.size,
-                                    isDesktop = isDesktop
+                                    mutedCount = remindersUiState.tasks.size - remindersUiState.enabledTaskIds.size
                                 )
                             }
                             items(groups, key = { tasks -> "list:${tasks.first().taskListId}" }) { tasks ->
                                 ReminderGroup(
                                     tasks = tasks,
                                     today = today,
-                                    isDesktop = isDesktop,
                                     enabledTaskIds = remindersUiState.enabledTaskIds,
                                     currentlyChangingTaskIds = remindersUiState.currentlyChangingTaskIds,
                                     onToggle = onToggle
@@ -143,7 +136,8 @@ internal fun RemindersSummaryScreen(
 }
 
 @Composable
-private fun RemindersHeading(isDesktop: Boolean, modifier: Modifier = Modifier) {
+private fun RemindersHeading(modifier: Modifier = Modifier) {
+    val isDesktop = EchoListTheme.isDesktop
     Column(modifier, verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xs)) {
         Text(
             text = stringResource(Res.string.reminders_summary_scope),

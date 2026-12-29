@@ -78,17 +78,16 @@ library. `EchoListTheme` obtains `currentWindowAdaptiveInfoV2()` once and expose
 the returned `WindowAdaptiveInfo` through `EchoListTheme.adaptiveInfo`. The full
 standard window size classes (Compact, Medium, Expanded, Large, Extra-large)
 and posture information remain available to all screens on Android, JVM, JS
-and WasmJS. There is no custom window measurement, breakpoint classification,
-Phone/Desktop enum or extra root layout provider. The former custom 720-dp
-boundary has been removed.
+and WasmJS. The theme also provides `EchoListTheme.isDesktop` through a
+CompositionLocal for layouts shared across features. It follows the official
+Expanded width breakpoint (840 dp) and updates with the window size.
 
-Screens select their presentation using the official breakpoint constants;
-future navigation/list-detail screens can consume the same information with
-the official adaptive navigation and pane scaffolds. Login is a special case:
-its large introduction sidebar is shown from Expanded width (840 dp); Compact
-and Medium use the form-only layout. Persistent input/focus state stays above
-adaptive branches and content scrolls when height is insufficient. Login and browser
-keep window-specific layout parts in `ui.desktop` and `ui.phone`, with shared
+Screens can use the full adaptive info for other breakpoints and for the official
+adaptive navigation and pane scaffolds. Login shows its large introduction
+sidebar from Expanded width. Compact and Medium use the form-only layout.
+Persistent input/focus state stays above adaptive branches and content scrolls
+when height is insufficient. Login and browser keep window-specific layout parts
+in `ui.desktop` and `ui.phone`, with shared
 forms, controls and content in `ui`. Login keeps one shared form container at a stable
 composition location and selects padding and arrangement from those packages to
 retain field state and focus on resize.

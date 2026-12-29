@@ -23,12 +23,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun NotePreviewActions(
     uiState: EditNoteUiState,
-    isDesktop: Boolean,
     onBeginEdit: () -> Unit,
     onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val canInteract = !uiState.isLoading && !uiState.isSaving
     ElCard(
         modifier = modifier,
@@ -50,7 +50,6 @@ internal fun NotePreviewActions(
                 icon = Icons.Outlined.Delete,
                 onClick = onDeleteClick,
                 isEnabled = canInteract && !uiState.isCreateMode,
-                isDesktop = isDesktop,
                 tone = NoteActionTone.Destructive,
                 modifier = buttonModifier,
                 hasBorder = false
@@ -60,7 +59,6 @@ internal fun NotePreviewActions(
                 icon = Icons.Outlined.Edit,
                 onClick = onBeginEdit,
                 isEnabled = canInteract,
-                isDesktop = isDesktop,
                 tone = NoteActionTone.Neutral,
                 modifier = buttonModifier
             )
@@ -69,7 +67,6 @@ internal fun NotePreviewActions(
                 icon = Icons.Outlined.Save,
                 onClick = onSaveClick,
                 isEnabled = uiState.isSaveEnabled,
-                isDesktop = isDesktop,
                 tone = NoteActionTone.Filled,
                 modifier = buttonModifier
             )

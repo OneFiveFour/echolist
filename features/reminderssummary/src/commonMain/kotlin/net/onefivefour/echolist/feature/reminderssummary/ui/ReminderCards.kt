@@ -53,7 +53,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ReminderCounts(enabledCount: Int, mutedCount: Int, isDesktop: Boolean) {
+internal fun ReminderCounts(enabledCount: Int, mutedCount: Int) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
 
@@ -101,7 +102,6 @@ internal fun ReminderCounts(enabledCount: Int, mutedCount: Int, isDesktop: Boole
 internal fun ReminderGroup(
     tasks: List<UpcomingMainTask>,
     today: LocalDate,
-    isDesktop: Boolean,
     enabledTaskIds: Set<String>,
     currentlyChangingTaskIds: Set<String>,
     onToggle: (String, Boolean) -> Unit
@@ -109,7 +109,7 @@ internal fun ReminderGroup(
     val dimensions = EchoListTheme.dimensions
 
     Column(verticalArrangement = Arrangement.spacedBy(dimensions.m)) {
-        ReminderGroupHeading(task = tasks.first(), taskCount = tasks.size, isDesktop = isDesktop)
+        ReminderGroupHeading(task = tasks.first(), taskCount = tasks.size)
         ElCard(modifier = Modifier.fillMaxWidth()) {
             Column {
                 tasks.forEachIndexed { index, task ->
@@ -119,7 +119,6 @@ internal fun ReminderGroup(
                     ReminderTaskRow(
                         task = task,
                         today = today,
-                        isDesktop = isDesktop,
                         isReminderEnabled = task.taskId in enabledTaskIds,
                         canChangeReminder = task.taskId !in currentlyChangingTaskIds,
                         onToggle = { onToggle(task.taskId, it) }
@@ -131,7 +130,8 @@ internal fun ReminderGroup(
 }
 
 @Composable
-private fun ReminderGroupHeading(task: UpcomingMainTask, taskCount: Int, isDesktop: Boolean) {
+private fun ReminderGroupHeading(task: UpcomingMainTask, taskCount: Int) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
     val taskColor = EchoListTheme.echoListColorScheme.taskColor
@@ -189,11 +189,11 @@ private fun ReminderGroupHeading(task: UpcomingMainTask, taskCount: Int, isDeskt
 private fun ReminderTaskRow(
     task: UpcomingMainTask,
     today: LocalDate,
-    isDesktop: Boolean,
     isReminderEnabled: Boolean,
     canChangeReminder: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
     val palette = EchoListTheme.echoListColorScheme

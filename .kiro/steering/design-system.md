@@ -123,8 +123,9 @@ Use the official Compose Multiplatform Material 3 Adaptive APIs from
 `org.jetbrains.compose.material3.adaptive:adaptive`, in `commonMain`.
 `EchoListTheme` calls `currentWindowAdaptiveInfoV2()` and exposes its unmodified
 `WindowAdaptiveInfo` as `EchoListTheme.adaptiveInfo`. This contains the official
-`windowSizeClass` and `windowPosture`; no custom window measurement, breakpoint
-calculation, Phone/Desktop enum or root layout wrapper is maintained.
+`windowSizeClass` and `windowPosture`. The theme provides
+`EchoListTheme.isDesktop` through a CompositionLocal for the shared layout
+decision at Expanded width or greater. Composables read it where they use it.
 
 The official width classes are Compact below 600 dp, Medium from 600 dp,
 Expanded from 840 dp, Large from 1200 dp and Extra-large from 1600 dp. Use the
@@ -134,11 +135,11 @@ The former custom 720-dp boundary has been removed. Window information comes
 from Compose's platform window APIs, reacts to native window/browser resizing,
 rotation and density changes, and is independent of child-pane constraints.
 
-Choose presentation per screen rather than reducing the shared information to
-two global modes. Future navigation and list/detail screens should use the
-official adaptive navigation/pane scaffolds where they fit their design. The
-Login's editorial introduction is a screen-specific exception: it is shown at
-Expanded width or greater; Compact and Medium share the form-only layout.
+Use `EchoListTheme.adaptiveInfo` for layouts that need other breakpoints or
+posture information. Future navigation and list/detail screens should use the
+official adaptive navigation/pane scaffolds where they fit their design. Login
+shows its editorial introduction at Expanded width or greater. Compact and
+Medium share the form-only layout.
 Additional size classes do not require inventing additional Login layouts.
 
 Keep UI state and focus owners above adaptive branches. Login uses one form at

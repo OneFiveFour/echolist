@@ -32,7 +32,6 @@ internal fun FileOverview(
     onNoteClick: (String) -> Unit,
     onTaskClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isDesktop: Boolean = false,
     gridState: LazyGridState = rememberLazyGridState(),
     contentPadding: PaddingValues = PaddingValues(bottom = EchoListTheme.dimensions.l),
     folderDraft: FolderDraft? = null,
@@ -73,7 +72,7 @@ internal fun FileOverview(
     }
 
     val spacing = EchoListTheme.dimensions.m
-    val hasTwoColumns = isDesktop && EchoListTheme.adaptiveInfo.windowSizeClass
+    val hasTwoColumns = EchoListTheme.adaptiveInfo.windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
 
     val columnCount = when {

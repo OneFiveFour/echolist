@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
-import androidx.window.core.layout.WindowSizeClass
 import net.onefivefour.echolist.core.designsystem.ui.components.ElBackButton
 import net.onefivefour.echolist.core.designsystem.ui.components.ElNavigationScaffold
 import net.onefivefour.echolist.core.designsystem.ui.components.ElSection
@@ -48,8 +47,7 @@ internal fun EditTaskListScreen(
         onAddSubTask = onAddSubTask,
         onRemoveSubTask = onRemoveSubTask
     )
-    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val isDesktop = EchoListTheme.isDesktop
     val dimensions = EchoListTheme.dimensions
     val colors = EchoListTheme.materialColors
     val sidePadding = if (isDesktop) dimensions.xxxl + dimensions.xxl else dimensions.l + dimensions.xs
@@ -58,12 +56,10 @@ internal fun EditTaskListScreen(
     val completeCount = uiState.uiMainTasks.count { it.isDone && it.descriptionState.text.isNotBlank() }
 
     ElNavigationScaffold(
-        isDesktop = isDesktop,
         modifier = modifier,
         navigation = {
             if (isDesktop) {
                 ElSectionNavigation(
-                    isDesktop = true,
                     selectedSection = ElSection.Browse,
                     navToBrowse = navToBrowse,
                     navToDue = navToDue,
@@ -79,7 +75,6 @@ internal fun EditTaskListScreen(
             TaskListHeading(
                 uiState = uiState,
                 parentDir = parentDir,
-                isDesktop = isDesktop,
                 onNext = controller.onTitleKeyboardAction,
                 onFocusLost = onFieldFocusLost,
                 modifier = Modifier.padding(
@@ -130,8 +125,7 @@ internal fun EditTaskListScreen(
                             onMainTaskKeyboardAction = controller.onMainTaskKeyboardAction,
                             onSubTaskCheckedChange = onSubTaskCheckedChange,
                             onSubTaskKeyboardAction = controller.onSubTaskKeyboardAction,
-                            contentPadding = PaddingValues(bottom = dimensions.buttonMinHeight + dimensions.xl),
-                            isDesktop = isDesktop
+                            contentPadding = PaddingValues(bottom = dimensions.buttonMinHeight + dimensions.xl)
                         )
                     }
                 }
