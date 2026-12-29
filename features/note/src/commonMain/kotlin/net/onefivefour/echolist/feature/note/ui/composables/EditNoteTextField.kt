@@ -34,6 +34,7 @@ internal fun EditNoteTextField(
     }
 
     val placeholder = stringResource(Res.string.editor_body_placeholder)
+
     BasicTextField(
         state = textFieldState,
         modifier = modifier

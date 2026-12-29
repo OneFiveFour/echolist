@@ -47,10 +47,16 @@ internal fun NoteEditorActions(
     modifier: Modifier = Modifier
 ) {
     val canChangeMode = !uiState.isSaving
+
     val canDelete = !uiState.isCreateMode && !uiState.isSaving
 
     val actions: @Composable RowScope.() -> Unit = {
-        val buttonModifier = if (EchoListTheme.isDesktop) Modifier else Modifier.weight(1f)
+
+        val buttonModifier = when {
+            EchoListTheme.isDesktop -> Modifier
+            else -> Modifier.weight(1f)
+        }
+
         NoteActionButton(
             label = stringResource(Res.string.editor_delete),
             icon = Icons.Outlined.Delete,
@@ -59,6 +65,7 @@ internal fun NoteEditorActions(
             tone = NoteActionTone.Destructive,
             modifier = buttonModifier
         )
+
         if (!EchoListTheme.isDesktop) {
             NoteActionButton(
                 label = stringResource(Res.string.editor_preview),
@@ -69,6 +76,7 @@ internal fun NoteEditorActions(
                 modifier = buttonModifier
             )
         }
+
         NoteActionButton(
             label = stringResource(if (uiState.isSaving) Res.string.editor_saving else Res.string.editor_save),
             icon = Icons.Outlined.Save,
