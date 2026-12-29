@@ -2,12 +2,13 @@ package net.onefivefour.echolist.feature.note.data.source.cache
 
 import net.onefivefour.echolist.core.database.data.DatabaseProvider
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
+import kotlin.time.Clock
 import net.onefivefour.echolist.feature.note.domain.model.Note as DomainNote
 import net.onefivefour.echolist.cache.Note as CacheNote
 
 internal class CacheDataSourceImpl(
     private val databaseProvider: DatabaseProvider,
-    private val currentTimeMillis: () -> Long = { currentEpochMillis() }
+    private val currentTimeMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() }
 ) : CacheDataSource {
 
     override suspend fun saveNote(note: DomainNote) {
