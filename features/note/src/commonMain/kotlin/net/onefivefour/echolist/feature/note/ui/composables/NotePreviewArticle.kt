@@ -26,22 +26,29 @@ private val articleMaxWidth = 760.dp
 @Composable
 internal fun NotePreviewArticle(
     title: String,
-    document: List<MarkdownBlock>,
+    markdownBlocks: List<MarkdownBlock>,
     updatedAt: Long?,
     isDesktop: Boolean,
     scrollState: LazyListState,
     modifier: Modifier = Modifier
 ) {
-    val dimensions = EchoListTheme.dimensions
-    val horizontalPadding = if (isDesktop) dimensions.xxxl else dimensions.l + dimensions.xs
+    val horizontalPadding = when {
+        isDesktop -> EchoListTheme.dimensions.xxxl
+        else -> EchoListTheme.dimensions.l + EchoListTheme.dimensions.xs
+    }
     val contentWidth = Modifier.padding(horizontal = horizontalPadding).widthIn(max = articleMaxWidth).fillMaxWidth()
 
     LazyColumn(
         modifier = modifier,
         state = scrollState,
         horizontalAlignment = Alignment.CenterHorizontally,
-        contentPadding = PaddingValues(bottom = if (isDesktop) dimensions.xxxl * 2 else dimensions.xxxl),
-        verticalArrangement = Arrangement.spacedBy(dimensions.xl)
+        contentPadding = PaddingValues(
+            bottom = when {
+                isDesktop -> EchoListTheme.dimensions.xxxl * 2
+                else -> EchoListTheme.dimensions.xxxl
+            }
+        ),
+        verticalArrangement = Arrangement.spacedBy(EchoListTheme.dimensions.xl)
     ) {
         item(key = "note-header") {
             NotePreviewHeader(isDesktop)
@@ -50,16 +57,21 @@ internal fun NotePreviewArticle(
             NotePreviewHeading(
                 title = title,
                 updatedAt = updatedAt,
-                blocks = document,
+                blocks = markdownBlocks,
                 isDesktop = isDesktop,
-                modifier = contentWidth.padding(top = if (isDesktop) dimensions.xxxl - dimensions.s else dimensions.s)
+                modifier = contentWidth.padding(
+                    top = when {
+                        isDesktop -> EchoListTheme.dimensions.xxxl - EchoListTheme.dimensions.s
+                        else -> EchoListTheme.dimensions.s
+                    }
+                )
             )
         }
         item(key = "note-divider") {
-            ElHorizontalDivider(modifier = contentWidth.padding(vertical = dimensions.s))
+            ElHorizontalDivider(modifier = contentWidth.padding(vertical = EchoListTheme.dimensions.s))
         }
 
-        if (document.isEmpty()) {
+        if (markdownBlocks.isEmpty()) {
             item {
                 Box(contentWidth) {
                     Text(
@@ -71,7 +83,7 @@ internal fun NotePreviewArticle(
             }
         }
 
-        items(document) { block ->
+        items(markdownBlocks) { block ->
             MarkdownBlockPreview(block, isDesktop, contentWidth)
         }
     }

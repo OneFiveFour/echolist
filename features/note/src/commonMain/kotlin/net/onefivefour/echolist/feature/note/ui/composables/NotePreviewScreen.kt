@@ -30,31 +30,51 @@ internal fun NotePreviewScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDesktop = EchoListTheme.adaptiveInfo.windowSizeClass
+    val isDesktop = EchoListTheme
+        .adaptiveInfo
+        .windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
-    val dimensions = EchoListTheme.dimensions
+
     val markdown = uiState.contentState.text.toString()
-    val blocks = remember(markdown) { MarkdownSubsetParser.parse(markdown) }
-    val title = uiState.titleState.text.toString().ifBlank { stringResource(Res.string.editor_title_placeholder) }
+
+    val markdownBlocks = remember(markdown) {
+        MarkdownSubsetParser.parse(markdown)
+    }
+
+    val title = uiState
+        .titleState
+        .text
+        .toString()
+        .ifBlank { stringResource(Res.string.editor_title_placeholder) }
+
     val canNavigateBack = !uiState.isSaving
-    val actionPadding = if (isDesktop) dimensions.xl else dimensions.m
+
+    val actionPadding = when {
+        isDesktop -> EchoListTheme.dimensions.xl
+        else -> EchoListTheme.dimensions.m
+    }
 
     Column(modifier.fillMaxSize()) {
-        if (uiState.isLoading) {
-            NotePreviewHeader(isDesktop)
-            ElLoadingIndicator(modifier = Modifier.fillMaxWidth().weight(1f))
-        } else {
-            NotePreviewArticle(
-                title = title,
-                document = blocks,
-                updatedAt = uiState.updatedAt,
-                isDesktop = isDesktop,
-                scrollState = scrollState,
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            )
+
+        when {
+            uiState.isLoading -> {
+                NotePreviewHeader(isDesktop)
+                ElLoadingIndicator(modifier = Modifier.fillMaxWidth().weight(1f))
+            }
+            else -> {
+                NotePreviewArticle(
+                    title = title,
+                    markdownBlocks = markdownBlocks,
+                    updatedAt = uiState.updatedAt,
+                    isDesktop = isDesktop,
+                    scrollState = scrollState,
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                )
+            }
         }
+
         uiState.error?.let { errorMessage ->
-            Box(Modifier.padding(horizontal = actionPadding, vertical = dimensions.s)) {
+            Box(Modifier.padding(horizontal = actionPadding, vertical = EchoListTheme.dimensions.s)) {
                 EditNoteError(errorMessage)
             }
         }
@@ -79,8 +99,8 @@ internal fun NotePreviewScreen(
             Box(
                 Modifier.fillMaxWidth().padding(
                     start = actionPadding,
-                    end = actionPadding + dimensions.s,
-                    bottom = dimensions.m
+                    end = actionPadding + EchoListTheme.dimensions.s,
+                    bottom = EchoListTheme.dimensions.m
                 )
             ) {
                 ElBackButton(
@@ -98,7 +118,7 @@ internal fun NotePreviewScreen(
                 modifier = Modifier.fillMaxWidth().padding(
                     start = actionPadding,
                     end = actionPadding,
-                    bottom = dimensions.l
+                    bottom = EchoListTheme.dimensions.l
                 )
             )
         }

@@ -17,13 +17,16 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun NoteFeature(parentDir: String, noteId: String?, onBack: () -> Unit) {
+
     val resolvedNoteId = noteId?.takeIf { it.isNotBlank() }
 
     val mode = resolvedNoteId?.let(EditNoteMode::Edit)
         ?: EditNoteMode.Create(normalizePath(parentDir))
+
     val viewModel = koinViewModel<EditNoteViewModel>(
         key = "editNote-$parentDir-${resolvedNoteId.orEmpty()}"
     ) { parametersOf(mode) }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
