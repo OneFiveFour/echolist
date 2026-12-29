@@ -5,7 +5,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.arbitrary
-import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
@@ -18,13 +17,11 @@ import net.onefivefour.echolist.feature.note.data.source.network.FakeNoteRemoteD
 import notes.v1.CreateNoteResponse
 import notes.v1.DeleteNoteResponse
 import notes.v1.GetNoteResponse
-import notes.v1.ListNotesResponse
 import notes.v1.UpdateNoteResponse
 
 /**
  * Feature: proto-api-update
  * Property 11: NotesRepository creates notes correctly
- * Property 12: NotesRepository lists notes correctly
  * Property 13: NotesRepository gets notes correctly
  * Property 14: NotesRepository updates notes correctly
  * Property 15: NotesRepository deletes notes correctly
@@ -107,57 +104,6 @@ internal class NotesRepositoryImplPropertyTest : FunSpec({
             fakeNetwork.lastCreateRequest?.title shouldBe params.title
             fakeNetwork.lastCreateRequest?.content shouldBe params.content
             fakeNetwork.lastCreateRequest?.parent_dir shouldBe params.parentDir
-        }
-    }
-
-    // ---------------------------------------------------------------
-    // Property 12: NotesRepository lists notes correctly
-    // Validates: Requirements 6.2
-    // ---------------------------------------------------------------
-
-    test("Feature: proto-api-update, Property 12: NotesRepository lists notes correctly - returns mapped notes") {
-        checkAll(
-            PropTestConfig(iterations = 100),
-            Arb.string(0..100),
-            Arb.list(arbProtoNote, 0..20)
-        ) { parentDir, protoNotes ->
-            val fakeNetwork = FakeNoteRemoteDataSource()
-            fakeNetwork.listNotesResult = Result.success(
-                ListNotesResponse(notes = protoNotes)
-            )
-            val fakeCache = FakeCacheDataSource()
-            val repo =
-                NotesRepositoryImpl(fakeNetwork, fakeCache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-            val result = repo.listNotes(parentDir)
-
-            result.isSuccess shouldBe true
-            val notesList = result.getOrThrow()
-            notesList.size shouldBe protoNotes.size
-            notesList.forEachIndexed { i, note ->
-                note.id shouldBe protoNotes[i].id
-                note.parentDir shouldBe protoNotes[i].parent_dir
-                note.title shouldBe protoNotes[i].title
-                note.content shouldBe protoNotes[i].content
-                note.updatedAt shouldBe protoNotes[i].updated_at
-            }
-        }
-    }
-
-    test("Feature: proto-api-update, Property 12: NotesRepository lists notes correctly - maps request fields") {
-        checkAll(
-            PropTestConfig(iterations = 100),
-            Arb.string(0..100)
-        ) { parentDir ->
-            val fakeNetwork = FakeNoteRemoteDataSource()
-            fakeNetwork.listNotesResult = Result.success(ListNotesResponse())
-            val fakeCache = FakeCacheDataSource()
-            val repo =
-                NotesRepositoryImpl(fakeNetwork, fakeCache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-            repo.listNotes(parentDir)
-
-            fakeNetwork.lastListRequest?.parent_dir shouldBe parentDir
         }
     }
 

@@ -7,8 +7,6 @@ import notes.v1.DeleteNoteRequest
 import notes.v1.DeleteNoteResponse
 import notes.v1.GetNoteRequest
 import notes.v1.GetNoteResponse
-import notes.v1.ListNotesRequest
-import notes.v1.ListNotesResponse
 import notes.v1.UpdateNoteRequest
 import notes.v1.UpdateNoteResponse
 
@@ -22,15 +20,6 @@ internal class NoteRemoteDataSourceImpl(
             request = request,
             requestSerializer = { CreateNoteRequest.ADAPTER.encode(it) },
             responseDeserializer = { CreateNoteResponse.ADAPTER.decode(it) }
-        ).getOrThrow()
-    }
-
-    override suspend fun listNotes(request: ListNotesRequest): ListNotesResponse {
-        return client.call(
-            path = "/notes.v1.NoteService/ListNotes",
-            request = request,
-            requestSerializer = { ListNotesRequest.ADAPTER.encode(it) },
-            responseDeserializer = { ListNotesResponse.ADAPTER.decode(it) }
         ).getOrThrow()
     }
 

@@ -5,9 +5,7 @@ import net.onefivefour.echolist.feature.note.domain.model.Note
 internal interface CacheDataSource {
     // Notes
     suspend fun saveNote(note: Note)
-    suspend fun saveNotes(notes: List<Note>)
     suspend fun getNote(id: String): Note?
-    suspend fun listNotes(parentDir: String): List<Note>
     suspend fun deleteNote(id: String)
 
     // Folders

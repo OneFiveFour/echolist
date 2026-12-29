@@ -30,24 +30,6 @@ internal class NotesRepositoryFakeTest {
     }
 
     @Test
-    fun preConfiguredNotesAreReturnedByListNotes() = runTest {
-        val repo = NotesRepositoryFake()
-        val note2 = Note(
-            id = "second-note",
-            parentDir = "docs",
-            title = "second",
-            content = "content",
-            updatedAt = 200L
-        )
-        repo.addNotes(sampleNote, note2)
-
-        val result = repo.listNotes()
-
-        assertTrue(result.isSuccess)
-        assertEquals(2, result.getOrNull()?.size)
-    }
-
-    @Test
     fun createNoteReturnsCreatedNote() = runTest {
         val repo = NotesRepositoryFake()
         val params = CreateNoteParams("title", "body", "docs")
@@ -77,7 +59,6 @@ internal class NotesRepositoryFakeTest {
         repo.setShouldFail(error)
 
         assertTrue(repo.createNote(CreateNoteParams("t", "c", "/p")).isFailure)
-        assertTrue(repo.listNotes().isFailure)
         assertTrue(repo.getNote("any").isFailure)
         assertTrue(repo.updateNote(UpdateNoteParams("any", "t", "c")).isFailure)
         assertTrue(repo.deleteNote("any").isFailure)
@@ -102,17 +83,15 @@ internal class NotesRepositoryFakeTest {
         repo.addNotes(sampleNote)
 
         repo.createNote(CreateNoteParams("t", "c", "/p"))
-        repo.listNotes("docs")
         repo.getNote(sampleNote.id)
         repo.updateNote(UpdateNoteParams(sampleNote.id, "updated title", "new"))
         repo.deleteNote(sampleNote.id)
 
-        assertEquals(5, repo.callLog.size)
+        assertEquals(4, repo.callLog.size)
         assertTrue(repo.callLog[0].startsWith("createNote("))
-        assertTrue(repo.callLog[1].startsWith("listNotes("))
-        assertTrue(repo.callLog[2].startsWith("getNote("))
-        assertTrue(repo.callLog[3].startsWith("updateNote("))
-        assertTrue(repo.callLog[4].startsWith("deleteNote("))
+        assertTrue(repo.callLog[1].startsWith("getNote("))
+        assertTrue(repo.callLog[2].startsWith("updateNote("))
+        assertTrue(repo.callLog[3].startsWith("deleteNote("))
     }
 
     @Test
@@ -121,7 +100,7 @@ internal class NotesRepositoryFakeTest {
         repo.setShouldFail(RuntimeException("err"))
 
         repo.getNote("x")
-        repo.listNotes()
+        repo.deleteNote("x")
 
         assertEquals(2, repo.callLog.size)
     }

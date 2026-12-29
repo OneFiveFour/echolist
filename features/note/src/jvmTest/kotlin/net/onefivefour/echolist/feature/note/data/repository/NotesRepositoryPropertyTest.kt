@@ -33,8 +33,6 @@ import notes.v1.DeleteNoteRequest
 import notes.v1.DeleteNoteResponse
 import notes.v1.GetNoteRequest
 import notes.v1.GetNoteResponse
-import notes.v1.ListNotesRequest
-import notes.v1.ListNotesResponse
 import notes.v1.UpdateNoteRequest
 import notes.v1.UpdateNoteResponse
 
@@ -99,9 +97,6 @@ internal class NotesRepositoryPropertyTest : FunSpec({
                 )
             )
         }
-        var listNotesHandler: suspend (ListNotesRequest) -> ListNotesResponse = {
-            ListNotesResponse(notes = emptyList())
-        }
         var getNoteHandler: suspend (GetNoteRequest) -> GetNoteResponse = { req ->
             throw NetworkException.ClientError(404, "not found")
         }
@@ -127,9 +122,6 @@ internal class NotesRepositoryPropertyTest : FunSpec({
         override suspend fun createNote(request: CreateNoteRequest): CreateNoteResponse {
             createNoteCalls.add(request)
             return createNoteHandler(request)
-        }
-        override suspend fun listNotes(request: ListNotesRequest): ListNotesResponse {
-            return listNotesHandler(request)
         }
         override suspend fun getNote(request: GetNoteRequest): GetNoteResponse {
             getNoteCalls.add(request)
@@ -324,29 +316,6 @@ internal class NotesRepositoryPropertyTest : FunSpec({
             fetched.title shouldBe note.title
             fetched.content shouldBe note.content
             fetched.updatedAt shouldBe note.updatedAt
-        }
-    }
-
-    test("Property 14: When network fails, listNotes returns cached data") {
-        checkAll(PropTestConfig(iterations = 20), arbNote) { note ->
-            val db = createInMemoryDatabase()
-            val cache: CacheDataSource =
-                CacheDataSourceImpl(net.onefivefour.echolist.core.database.data.DatabaseProvider { db })
-            val mockNetwork = MockNoteRemoteDataSource()
-
-            // Seed cache
-            cache.saveNote(note)
-
-            // Network always fails
-            mockNetwork.listNotesHandler = { throw NetworkException.NetworkError("offline") }
-
-            val repo = NotesRepositoryImpl(mockNetwork, cache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-            val result = repo.listNotes("")
-            result.isSuccess shouldBe true
-
-            val listResult = result.getOrThrow()
-            listResult.any { it.parentDir == note.parentDir } shouldBe true
         }
     }
 

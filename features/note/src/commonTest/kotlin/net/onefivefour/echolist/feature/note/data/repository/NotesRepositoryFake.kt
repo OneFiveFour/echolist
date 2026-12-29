@@ -46,18 +46,6 @@ internal class NotesRepositoryFake : NotesRepository {
         return Result.success(note)
     }
 
-    override suspend fun listNotes(parentDir: String): Result<List<Note>> {
-        callLog.add("listNotes($parentDir)")
-        shouldFail?.let { return Result.failure(it) }
-
-        val filteredNotes = if (parentDir.isEmpty()) {
-            notes.values.toList()
-        } else {
-            notes.values.filter { it.parentDir == parentDir }
-        }
-        return Result.success(filteredNotes)
-    }
-
     override suspend fun getNote(noteId: String): Result<Note> {
         callLog.add("getNote($noteId)")
         shouldFail?.let { return Result.failure(it) }

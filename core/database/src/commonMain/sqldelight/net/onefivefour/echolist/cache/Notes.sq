@@ -16,12 +16,6 @@ VALUES (?, ?, ?, ?, ?, ?);
 selectById:
 SELECT * FROM Note WHERE id = ?;
 
-selectByParentDir:
-SELECT * FROM Note WHERE parentDir = ? ORDER BY updatedAt DESC;
-
-selectAll:
-SELECT * FROM Note ORDER BY updatedAt DESC;
-
 deleteById:
 DELETE FROM Note WHERE id = ?;
 

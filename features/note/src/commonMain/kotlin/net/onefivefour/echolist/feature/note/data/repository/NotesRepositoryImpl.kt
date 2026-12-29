@@ -20,7 +20,6 @@ import net.onefivefour.echolist.core.files.domain.DirectoryChangeNotifier
 import net.onefivefour.echolist.feature.note.domain.repository.NotesRepository
 import notes.v1.DeleteNoteRequest
 import notes.v1.GetNoteRequest
-import notes.v1.ListNotesRequest
 
 internal class NotesRepositoryImpl(
     private val noteRemoteDataSource: NoteRemoteDataSource,
@@ -51,35 +50,6 @@ internal class NotesRepositoryImpl(
                 pendingOperations.add(PendingOperation.Create(params))
             }
             Result.failure(e)
-        }
-    }
-
-    override suspend fun listNotes(parentDir: String): Result<List<Note>> = withContext(dispatcher) {
-        val cachedNotes = cacheDataSource.listNotes(parentDir)
-        if (cachedNotes.isNotEmpty()) {
-            // Return cached data immediately, refresh in background
-            backgroundScope.launch {
-                try {
-                    val request = ListNotesRequest(parent_dir = parentDir)
-                    val response = noteRemoteDataSource.listNotes(request)
-                    val notes = NoteMapper.toDomain(response)
-                    cacheDataSource.saveNotes(notes)
-                } catch (_: Exception) {
-                    // Background refresh failure is non-fatal
-                }
-            }
-            Result.success(cachedNotes)
-        } else {
-            // No cache — go to network directly
-            try {
-                val request = ListNotesRequest(parent_dir = parentDir)
-                val response = noteRemoteDataSource.listNotes(request)
-                val notes = NoteMapper.toDomain(response)
-                cacheDataSource.saveNotes(notes)
-                Result.success(notes)
-            } catch (e: NetworkException) {
-                Result.failure(e)
-            }
         }
     }
 

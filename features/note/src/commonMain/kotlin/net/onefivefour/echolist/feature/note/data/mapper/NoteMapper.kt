@@ -6,7 +6,6 @@ import net.onefivefour.echolist.feature.note.domain.model.UpdateNoteParams
 import notes.v1.CreateNoteRequest
 import notes.v1.CreateNoteResponse
 import notes.v1.GetNoteResponse
-import notes.v1.ListNotesResponse
 import notes.v1.UpdateNoteRequest
 import notes.v1.UpdateNoteResponse
 
@@ -31,8 +30,6 @@ internal object NoteMapper {
     fun toDomain(proto: GetNoteResponse): Note = toDomain(requireNote(proto.note, "GetNoteResponse"))
 
     fun toDomain(proto: UpdateNoteResponse): Note = toDomain(requireNote(proto.note, "UpdateNoteResponse"))
-
-    fun toDomain(proto: ListNotesResponse): List<Note> = proto.notes.map { toDomain(it) }
 
     // Domain -> Proto
 

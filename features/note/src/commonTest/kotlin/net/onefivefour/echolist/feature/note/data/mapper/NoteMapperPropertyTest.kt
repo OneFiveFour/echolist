@@ -6,7 +6,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.arbitrary
-import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
@@ -15,7 +14,6 @@ import io.kotest.property.checkAll
  * Feature: proto-api-update
  * Property 8: NoteMapper transforms Note proto messages correctly
  * Property 9: NoteMapper transforms Note response messages correctly
- * Property 10: NoteMapper transforms ListNotesResponse correctly
  *
  * Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5
  */
@@ -48,13 +46,6 @@ internal class NoteMapperPropertyTest : FunSpec({
     val arbUpdateNoteResponse = arbitrary {
         notes.v1.UpdateNoteResponse(
             note = arbProtoNote.bind()
-        )
-    }
-
-    val arbListNotesResponse = arbitrary {
-        val notesList = Arb.list(arbProtoNote, 0..100).bind()
-        notes.v1.ListNotesResponse(
-            notes = notesList
         )
     }
 
@@ -115,29 +106,6 @@ internal class NoteMapperPropertyTest : FunSpec({
             domain.title shouldBe protoNote.title
             domain.content shouldBe protoNote.content
             domain.updatedAt shouldBe protoNote.updated_at
-        }
-    }
-
-    // -- Property 10: NoteMapper transforms ListNotesResponse correctly --
-
-    test(
-        "Feature: proto-api-update, Property 10: ListNotesResponse -> List<Note> preserves all notes"
-    ) {
-        checkAll(PropTestConfig(iterations = 100), arbListNotesResponse) { response ->
-            val result = NoteMapper.toDomain(response)
-
-            // Verify all notes transformed
-            result shouldHaveSize response.notes.size
-
-            // Verify order and count preserved
-            result.forEachIndexed { index, note ->
-                val protoNote = response.notes[index]
-                note.id shouldBe protoNote.id
-                note.parentDir shouldBe protoNote.parent_dir
-                note.title shouldBe protoNote.title
-                note.content shouldBe protoNote.content
-                note.updatedAt shouldBe protoNote.updated_at
-            }
         }
     }
 })

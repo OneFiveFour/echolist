@@ -90,46 +90,6 @@ internal class NoteMapperTest : FunSpec({
         domain.updatedAt shouldBe 1704326400000L
     }
 
-    test("toDomain transforms ListNotesResponse with multiple notes") {
-        val note1 = notes.v1.Note(
-            id = "note-uuid-5",
-            parent_dir = "home/user/notes",
-            title = "Note 1",
-            content = "Content 1",
-            updated_at = 1704067200000L
-        )
-        val note2 = notes.v1.Note(
-            id = "note-uuid-6",
-            parent_dir = "home/user/notes",
-            title = "Note 2",
-            content = "Content 2",
-            updated_at = 1704153600000L
-        )
-        val response = notes.v1.ListNotesResponse(
-            notes = listOf(note1, note2)
-        )
-
-        val result = NoteMapper.toDomain(response)
-
-        result shouldHaveSize 2
-        result[0].id shouldBe "note-uuid-5"
-        result[0].parentDir shouldBe "home/user/notes"
-        result[0].title shouldBe "Note 1"
-        result[1].id shouldBe "note-uuid-6"
-        result[1].parentDir shouldBe "home/user/notes"
-        result[1].title shouldBe "Note 2"
-    }
-
-    test("toDomain transforms ListNotesResponse with empty notes list") {
-        val response = notes.v1.ListNotesResponse(
-            notes = emptyList()
-        )
-
-        val result = NoteMapper.toDomain(response)
-
-        result.shouldBeEmpty()
-    }
-
     // -- Domain -> Proto transformations --
 
     test("toProto transforms CreateNoteParams to CreateNoteRequest with snake_case fields") {
@@ -212,25 +172,6 @@ internal class NoteMapperTest : FunSpec({
         domain.parentDir shouldBe "home/user/notes"
         domain.title shouldBe "Special: Title! @#\$%"
         domain.content shouldBe "Content with\nnewlines\tand\ttabs"
-    }
-
-    test("toDomain handles ListNotesResponse with single note") {
-        val note = notes.v1.Note(
-            id = "note-uuid-single",
-            parent_dir = "home/user/notes",
-            title = "Single Note",
-            content = "Single content",
-            updated_at = 1704067200000L
-        )
-        val response = notes.v1.ListNotesResponse(
-            notes = listOf(note)
-        )
-
-        val result = NoteMapper.toDomain(response)
-
-        result shouldHaveSize 1
-        result[0].id shouldBe "note-uuid-single"
-        result[0].parentDir shouldBe "home/user/notes"
     }
 
     test("toDomain preserves timestamp precision") {

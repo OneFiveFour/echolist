@@ -18,7 +18,6 @@ import net.onefivefour.echolist.core.networking.data.error.NetworkException
 import notes.v1.CreateNoteResponse
 import notes.v1.DeleteNoteResponse
 import notes.v1.GetNoteResponse
-import notes.v1.ListNotesResponse
 import notes.v1.UpdateNoteResponse
 
 internal class NotesRepositoryImplTest : FunSpec({
@@ -109,66 +108,6 @@ internal class NotesRepositoryImplTest : FunSpec({
 
         result.isFailure shouldBe true
         result.exceptionOrNull().shouldBeInstanceOf<NetworkException.ServerError>()
-    }
-
-    // -- ListNotes --
-
-    test("listNotes returns mapped notes on success (no cache)") {
-        val note1 = notes.v1.Note(id = "id-1", parent_dir = "parent", title = "N1", content = "C1", updated_at = 100L)
-        val note2 = notes.v1.Note(id = "id-2", parent_dir = "parent", title = "N2", content = "C2", updated_at = 200L)
-        val fakeNetwork = FakeNoteRemoteDataSource()
-        fakeNetwork.listNotesResult = Result.success(
-            ListNotesResponse(
-                notes = listOf(note1, note2)
-            )
-        )
-        val fakeCache = FakeCacheDataSource()
-        val repo = NotesRepositoryImpl(fakeNetwork, fakeCache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-        val result = repo.listNotes("/parent")
-
-        result.isSuccess shouldBe true
-        val notesList = result.getOrThrow()
-        notesList.size shouldBe 2
-        notesList[0].id shouldBe "id-1"
-        notesList[0].parentDir shouldBe "parent"
-        notesList[1].id shouldBe "id-2"
-        notesList[1].parentDir shouldBe "parent"
-    }
-
-    test("listNotes forwards correct parent_dir to data source") {
-        val fakeNetwork = FakeNoteRemoteDataSource()
-        fakeNetwork.listNotesResult = Result.success(ListNotesResponse())
-        val fakeCache = FakeCacheDataSource()
-        val repo = NotesRepositoryImpl(fakeNetwork, fakeCache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-        repo.listNotes("/some/path")
-
-        fakeNetwork.lastListRequest?.parent_dir shouldBe "/some/path"
-    }
-
-    test("listNotes returns empty result when response has no notes") {
-        val fakeNetwork = FakeNoteRemoteDataSource()
-        fakeNetwork.listNotesResult = Result.success(ListNotesResponse(notes = emptyList()))
-        val fakeCache = FakeCacheDataSource()
-        val repo = NotesRepositoryImpl(fakeNetwork, fakeCache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-        val result = repo.listNotes("")
-
-        result.isSuccess shouldBe true
-        result.getOrThrow() shouldBe emptyList()
-    }
-
-    test("listNotes returns failure when network throws and no cache") {
-        val fakeNetwork = FakeNoteRemoteDataSource()
-        fakeNetwork.listNotesResult = Result.failure(NetworkException.TimeoutError("timed out"))
-        val fakeCache = FakeCacheDataSource()
-        val repo = NotesRepositoryImpl(fakeNetwork, fakeCache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-        val result = repo.listNotes("/any")
-
-        result.isFailure shouldBe true
-        result.exceptionOrNull().shouldBeInstanceOf<NetworkException.TimeoutError>()
     }
 
     // -- GetNote --

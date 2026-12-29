@@ -231,7 +231,7 @@ class AuthInterceptorPropertyTest : FunSpec({
                 }
             }
             try {
-                client.get("http://localhost/notes.v1.NoteService/ListNotes")
+                client.get("http://localhost/notes.v1.NoteService/GetNote")
                 storage.get(StorageKeys.ACCESS_TOKEN) shouldBe "expired-access"
                 storage.get(StorageKeys.REFRESH_TOKEN) shouldBe "valid-refresh"
             } finally {
@@ -270,8 +270,8 @@ class AuthInterceptorPropertyTest : FunSpec({
         }
         try {
             kotlinx.coroutines.coroutineScope {
-                val first = async { client.get("http://localhost/notes.v1.NoteService/ListNotes") }
-                val second = async { client.get("http://localhost/notes.v1.NoteService/ListNotes") }
+                val first = async { client.get("http://localhost/notes.v1.NoteService/GetNote") }
+                val second = async { client.get("http://localhost/notes.v1.NoteService/GetNote") }
                 first.await().status shouldBe HttpStatusCode.OK
                 second.await().status shouldBe HttpStatusCode.OK
             }

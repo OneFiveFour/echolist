@@ -11,18 +11,7 @@ internal class FakeCacheDataSource : CacheDataSource {
         notes[note.id] = note
     }
 
-    override suspend fun saveNotes(notes: List<Note>) {
-        notes.forEach { this.notes[it.id] = it }
-    }
-
     override suspend fun getNote(id: String): Note? = notes[id]
-
-    override suspend fun listNotes(parentDir: String): List<Note> =
-        if (parentDir.isEmpty()) {
-            notes.values.toList()
-        } else {
-            notes.values.filter { it.parentDir == parentDir }
-        }
 
     override suspend fun deleteNote(id: String) {
         notes.remove(id)

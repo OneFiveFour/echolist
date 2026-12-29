@@ -22,34 +22,9 @@ internal class CacheDataSourceImpl(
         )
     }
 
-    override suspend fun saveNotes(notes: List<Note>) {
-        val database = databaseProvider.get()
-        database.transaction {
-            notes.forEach { note ->
-                database.notesQueries.insertOrReplace(
-                    id = note.id,
-                    parentDir = note.parentDir,
-                    title = note.title,
-                    content = note.content,
-                    updatedAt = note.updatedAt,
-                    cachedAt = currentTimeMillis()
-                )
-            }
-        }
-    }
-
     override suspend fun getNote(id: String): Note? {
         val database = databaseProvider.get()
         return database.notesQueries.selectById(id).awaitAsOneOrNull()?.toDomain()
-    }
-
-    override suspend fun listNotes(parentDir: String): List<Note> {
-        val database = databaseProvider.get()
-        return if (parentDir.isEmpty()) {
-            database.notesQueries.selectAll().awaitAsList().map { it.toDomain() }
-        } else {
-            database.notesQueries.selectByParentDir(parentDir).awaitAsList().map { it.toDomain() }
-        }
     }
 
     override suspend fun deleteNote(id: String) {

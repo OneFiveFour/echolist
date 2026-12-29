@@ -62,9 +62,6 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
             return Result.success(note)
         }
 
-        override suspend fun listNotes(parentDir: String): Result<List<Note>> =
-            Result.success(emptyList())
-
         override suspend fun getNote(noteId: String): Result<Note> {
             getNoteCalls.add(noteId)
             return notes[noteId]?.let { Result.success(it) }
@@ -246,9 +243,6 @@ internal class EditNoteViewModelPropertyTest : FunSpec({
                     override suspend fun createNote(params: CreateNoteParams): Result<Note> {
                         return Result.failure(RuntimeException(errorMessage))
                     }
-
-                    override suspend fun listNotes(parentDir: String): Result<List<Note>> =
-                        Result.success(emptyList())
 
                     override suspend fun getNote(noteId: String): Result<Note> =
                         Result.failure(UnsupportedOperationException())
