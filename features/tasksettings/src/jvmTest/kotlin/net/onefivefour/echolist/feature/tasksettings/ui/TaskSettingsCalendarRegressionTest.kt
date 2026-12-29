@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
 import net.onefivefour.echolist.core.tasks.domain.TaskSettingsResultSink
 import net.onefivefour.echolist.core.tasks.domain.model.TaskSettingsChanges
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
 import net.onefivefour.echolist.testutil.NoOpNotificationPermissionChecker
 import net.onefivefour.echolist.testutil.NoOpNotificationPermissionRequester
 

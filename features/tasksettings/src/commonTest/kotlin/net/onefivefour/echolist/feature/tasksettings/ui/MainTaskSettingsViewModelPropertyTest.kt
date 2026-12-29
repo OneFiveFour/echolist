@@ -22,8 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
 
 /**
  * Feature: main-task-settings-screen

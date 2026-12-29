@@ -4,6 +4,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.datetime.DayOfWeek
+import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceInterval
+import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceState
 
 internal class RecurrencePatternTest : FunSpec({
 

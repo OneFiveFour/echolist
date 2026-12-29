@@ -10,10 +10,14 @@ internal fun String.toLocalDateOrNull(): LocalDate? =
     runCatching { LocalDate.parse(this) }.getOrNull()
 
 internal fun dueDateToUtcMillis(dueDate: String): Long? =
-    dueDate.toLocalDateOrNull()?.atStartOfDayIn(TimeZone.UTC)?.toEpochMilliseconds()
+    dueDate
+        .toLocalDateOrNull()
+        ?.atStartOfDayIn(TimeZone.UTC)
+        ?.toEpochMilliseconds()
 
 internal fun utcMillisToDueDate(utcMillis: Long): String =
-    Instant.fromEpochMilliseconds(utcMillis)
+    Instant
+        .fromEpochMilliseconds(utcMillis)
         .toLocalDateTime(TimeZone.UTC)
         .date
         .toString()

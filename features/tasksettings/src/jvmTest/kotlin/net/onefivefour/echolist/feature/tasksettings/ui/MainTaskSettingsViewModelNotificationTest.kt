@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionChecker
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionRequester
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
 
 /**
  * Unit tests (example-based) for MainTaskSettingsViewModel notification toggle logic.

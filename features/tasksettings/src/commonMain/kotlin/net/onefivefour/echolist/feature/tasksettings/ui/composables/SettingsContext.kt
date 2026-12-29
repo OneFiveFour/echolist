@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.tasksettings.ui
+package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement

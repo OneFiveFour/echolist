@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
+package net.onefivefour.echolist.feature.tasksettings.ui
 
 /**
  * Returns true if [input] contains only ASCII digits, or is empty.

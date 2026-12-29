@@ -1,6 +1,6 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
-package net.onefivefour.echolist.feature.tasksettings.ui
+package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -88,9 +88,15 @@ internal fun SettingsDueDate(
                         containerColor = EchoListTheme.materialColors.surfaceVariant,
                         contentColor = EchoListTheme.materialColors.onSurfaceVariant
                     ),
-                    contentPadding = PaddingValues(horizontal = EchoListTheme.dimensions.m, vertical = EchoListTheme.dimensions.xs)
+                    contentPadding = PaddingValues(
+                        horizontal = EchoListTheme.dimensions.m,
+                        vertical = EchoListTheme.dimensions.xs
+                    )
                 ) {
-                    Text(stringResource(Res.string.settings_clear_date), style = EchoListTheme.typography.labelSmall)
+                    Text(
+                        stringResource(Res.string.settings_clear_date),
+                        style = EchoListTheme.typography.labelSmall
+                    )
                 }
             }
         }

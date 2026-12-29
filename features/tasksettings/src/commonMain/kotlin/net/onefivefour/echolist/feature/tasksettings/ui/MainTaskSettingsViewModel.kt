@@ -10,15 +10,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionChecker
 import net.onefivefour.echolist.core.notifications.domain.NotificationPermissionRequester
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.hasValidDetails
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.selectedDaysOrDueWeekday
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.toggleDay
 
 internal class MainTaskSettingsViewModel(
     private val mainTaskId: String,

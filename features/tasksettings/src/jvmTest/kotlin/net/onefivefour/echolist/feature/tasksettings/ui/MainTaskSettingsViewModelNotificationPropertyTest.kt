@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
 
 /**
  * Property-based tests for MainTaskSettingsViewModel notification toggle logic.

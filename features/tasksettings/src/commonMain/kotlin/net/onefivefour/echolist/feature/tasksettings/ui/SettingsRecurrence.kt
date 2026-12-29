@@ -17,14 +17,10 @@ import net.onefivefour.echolist.feature.tasksettings.resources.settings_positive
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_recurrence
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_repeat_every
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_week_count
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.NumberStepper
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceIntervalPicker
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.WeekdayPicker
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.isValidDayOfMonth
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.isValidPositiveInt
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.selectedDaysOrDueWeekday
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.NumberStepper
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.RecurrenceIntervalPicker
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.SettingsSection
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.WeekdayPicker
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -97,6 +93,7 @@ internal fun SettingsRecurrence(
                         errorMessage = when {
                             uiState.showRecurrenceValidationErrors && !isValidDayOfMonth(recurrence.dayOfMonth) ->
                                 stringResource(Res.string.settings_day_of_month_required)
+
                             else -> null
                         }
                     )

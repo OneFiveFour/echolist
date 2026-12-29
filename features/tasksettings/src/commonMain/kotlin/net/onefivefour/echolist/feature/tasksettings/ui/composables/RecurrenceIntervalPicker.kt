@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
+package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +23,7 @@ import net.onefivefour.echolist.feature.tasksettings.resources.settings_monthly
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_none
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_weekly
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_yearly
+import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceInterval
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

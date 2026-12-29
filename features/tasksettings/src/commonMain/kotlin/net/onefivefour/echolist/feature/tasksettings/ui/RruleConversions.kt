@@ -3,7 +3,6 @@ package net.onefivefour.echolist.feature.tasksettings.ui
 import net.onefivefour.echolist.core.recurrence.domain.RecurrenceRule
 import net.onefivefour.echolist.core.recurrence.domain.rruleToRecurrenceRule
 import net.onefivefour.echolist.core.recurrence.domain.toRrule
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
 
 internal fun RecurrenceState.toRrule(): String = when (this) {
     RecurrenceState.Off -> RecurrenceRule.Off

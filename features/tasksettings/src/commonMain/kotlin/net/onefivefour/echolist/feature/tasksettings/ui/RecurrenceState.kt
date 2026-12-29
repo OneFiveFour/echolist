@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
+package net.onefivefour.echolist.feature.tasksettings.ui
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate

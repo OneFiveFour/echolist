@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.tasksettings.ui
+package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,9 +34,14 @@ import net.onefivefour.echolist.feature.tasksettings.resources.settings_applies_
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_scope
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_task_fallback
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_title
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.recurrenceIntervalLabel
+import net.onefivefour.echolist.feature.tasksettings.ui.MainTaskSettingsUiState
+import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceInterval
+import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceState
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.SettingsDueDate
+import net.onefivefour.echolist.feature.tasksettings.ui.SettingsRecurrence
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.SettingsReminder
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.settingsDueDateLabel
+import net.onefivefour.echolist.feature.tasksettings.ui.toLocalDateOrNull
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -61,7 +66,8 @@ internal fun MainTaskSettingsScreen(
     val readyState = uiState as? MainTaskSettingsUiState.Ready
     val selectedDate = readyState?.selectedDueDate?.toLocalDateOrNull()
     val dueDateLabel = settingsDueDateLabel(selectedDate)
-    val recurrenceLabel = recurrenceIntervalLabel(readyState?.recurrenceState?.interval ?: RecurrenceInterval.Off)
+    val recurrenceLabel =
+        recurrenceIntervalLabel(readyState?.recurrenceState?.interval ?: RecurrenceInterval.Off)
     val taskTitle = mainTaskTitle.ifBlank { stringResource(Res.string.settings_task_fallback) }
     val isReminderOn = readyState?.let { it.isNotificationEnabled && it.isNotificationToggleEnabled } == true
 

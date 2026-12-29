@@ -11,7 +11,6 @@ import io.kotest.property.arbitrary.of
 import io.kotest.property.arbitrary.set
 import io.kotest.property.checkAll
 import kotlinx.datetime.DayOfWeek
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
 
 /**
  * Feature: main-task-settings-screen, Property 1: RRULE round-trip

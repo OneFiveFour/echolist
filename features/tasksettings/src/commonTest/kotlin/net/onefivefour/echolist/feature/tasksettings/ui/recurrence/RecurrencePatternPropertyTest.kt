@@ -11,10 +11,16 @@ import io.kotest.property.arbitrary.flatMap
 import io.kotest.property.arbitrary.map
 import io.kotest.property.checkAll
 import kotlinx.datetime.DayOfWeek
+import net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceState
+import net.onefivefour.echolist.feature.tasksettings.ui.hasValidDetails
+import net.onefivefour.echolist.feature.tasksettings.ui.isEditableNumberInput
+import net.onefivefour.echolist.feature.tasksettings.ui.isValidDayOfMonth
+import net.onefivefour.echolist.feature.tasksettings.ui.isValidPositiveInt
+import net.onefivefour.echolist.feature.tasksettings.ui.toggleDay
 
 /**
  * Returns whether the given [state] treats the date as a base date (recurrence is active).
- * When the state is [RecurrenceState.Off], the date is a simple due date (returns false).
+ * When the state is [net.onefivefour.echolist.feature.tasksettings.ui.RecurrenceState.Off], the date is a simple due date (returns false).
  * For any non-Off variant, the date is a base date for recurrence calculation (returns true).
  */
 internal fun isBaseDate(state: RecurrenceState): Boolean {
@@ -25,7 +31,7 @@ internal class RecurrencePatternPropertyTest : FunSpec({
     /**
      * Feature: recurrence-pattern-picker, Property 7: Positive integer validation
      *
-     * *For any* string input, the validator [isValidPositiveInt] accepts it if and only if
+     * *For any* string input, the validator [net.onefivefour.echolist.feature.tasksettings.ui.isValidPositiveInt] accepts it if and only if
      * the string parses to an integer ≥ 1. This validator is shared by the week interval
      * and month interval inputs.
      *
@@ -72,7 +78,7 @@ internal class RecurrencePatternPropertyTest : FunSpec({
     /**
      * Feature: recurrence-pattern-picker, Property 8: Day-of-month range validation
      *
-     * *For any* integer input, the day-of-month validator [isValidDayOfMonth] accepts it
+     * *For any* integer input, the day-of-month validator [net.onefivefour.echolist.feature.tasksettings.ui.isValidDayOfMonth] accepts it
      * if and only if the value is in the range [1, 31] inclusive.
      *
      * **Validates: Requirements 7.4**

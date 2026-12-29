@@ -1,4 +1,4 @@
-package net.onefivefour.echolist.feature.tasksettings.ui.recurrence
+package net.onefivefour.echolist.feature.tasksettings.ui.composables
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +34,7 @@ import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.feature.tasksettings.resources.Res
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_decrease_value
 import net.onefivefour.echolist.feature.tasksettings.resources.settings_increase_value
+import net.onefivefour.echolist.feature.tasksettings.ui.isEditableNumberInput
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

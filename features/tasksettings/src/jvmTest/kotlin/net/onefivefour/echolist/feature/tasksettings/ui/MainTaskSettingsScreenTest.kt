@@ -15,8 +15,7 @@ import kotlinx.datetime.DayOfWeek
 import net.onefivefour.echolist.core.designsystem.ui.theme.EchoListTheme
 import net.onefivefour.echolist.core.designsystem.ui.theme.ThemeManager
 import net.onefivefour.echolist.core.designsystem.ui.theme.colorscheme.EchoListDefaultTheme
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceInterval
-import net.onefivefour.echolist.feature.tasksettings.ui.recurrence.RecurrenceState
+import net.onefivefour.echolist.feature.tasksettings.ui.composables.MainTaskSettingsScreen
 import java.io.File
 import javax.swing.SwingUtilities
 
