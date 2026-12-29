@@ -14,7 +14,7 @@ features/
   browser/          Folder listing and folder operations; previously Home
   taskssummary/     Open tasks in the selected browser directory
   tasklist/         Task-list editor and autosave
-  note/             Note editor, cache access and offline synchronization
+  note/             Note editor and cache access
   login/            Login form and validation
   tasksettings/     Due date, recurrence form and notification preferences
   reminderssummary/ Upcoming dated MainTasks and device-local notification toggles

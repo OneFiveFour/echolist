@@ -15,7 +15,7 @@ import net.onefivefour.echolist.feature.note.domain.model.UpdateNoteParams
 import net.onefivefour.echolist.feature.note.domain.repository.NotesRepository
 
 internal class EditNoteViewModel(
-    private val mode: EditNoteMode,
+    mode: EditNoteMode,
     private val notesRepository: NotesRepository
 ) : ViewModel() {
 

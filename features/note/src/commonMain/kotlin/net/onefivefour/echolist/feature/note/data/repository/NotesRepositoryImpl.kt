@@ -1,13 +1,12 @@
 package net.onefivefour.echolist.feature.note.data.repository
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.onefivefour.echolist.feature.note.data.mapper.NoteMapper
 import net.onefivefour.echolist.feature.note.domain.model.CreateNoteParams
@@ -29,9 +28,6 @@ internal class NotesRepositoryImpl(
     private val backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
 ) : NotesRepository, AutoCloseable {
 
-    private val mutex = Mutex()
-    private val pendingOperations = mutableListOf<PendingOperation>()
-
     override fun close() {
         backgroundScope.coroutineContext[Job]?.cancel()
     }
@@ -44,11 +40,9 @@ internal class NotesRepositoryImpl(
             cacheDataSource.saveNote(note)
             directoryChangeNotifier.notifyChanged(params.parentDir)
             Result.success(note)
-        } catch (e: NetworkException) {
-            // Queue for offline sync
-            mutex.withLock {
-                pendingOperations.add(PendingOperation.Create(params))
-            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }
@@ -90,11 +84,9 @@ internal class NotesRepositoryImpl(
             cacheDataSource.saveNote(note)
             directoryChangeNotifier.notifyChanged(note.parentDir)
             Result.success(note)
-        } catch (e: NetworkException) {
-            // Queue for offline sync
-            mutex.withLock {
-                pendingOperations.add(PendingOperation.Update(params))
-            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }
@@ -111,43 +103,6 @@ internal class NotesRepositoryImpl(
             Result.success(Unit)
         } catch (e: NetworkException) {
             Result.failure(e)
-        }
-    }
-
-    /**
-     * Returns a snapshot of pending offline operations.
-     */
-    internal suspend fun getPendingOperations(): List<PendingOperation> {
-        return mutex.withLock {
-            pendingOperations.toList()
-        }
-    }
-
-    /**
-     * Syncs all pending offline operations in FIFO order.
-     * Successfully synced operations are removed from the queue.
-     * Stops on the first failure and throws the exception.
-     */
-    internal suspend fun syncPendingOperations() = withContext(dispatcher) {
-        val ops = mutex.withLock { pendingOperations.toList() }
-        for (op in ops) {
-            when (op) {
-                is PendingOperation.Create -> {
-                    val request = NoteMapper.toProto(op.params)
-                    val response = noteRemoteDataSource.createNote(request)
-                    val note = NoteMapper.toDomain(response)
-                    cacheDataSource.saveNote(note)
-                }
-                is PendingOperation.Update -> {
-                    val request = NoteMapper.toProto(op.params)
-                    val response = noteRemoteDataSource.updateNote(request)
-                    val note = NoteMapper.toDomain(response)
-                    cacheDataSource.saveNote(note)
-                }
-            }
-            mutex.withLock {
-                pendingOperations.remove(op)
-            }
         }
     }
 }

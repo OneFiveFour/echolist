@@ -8,7 +8,6 @@ import io.kotest.property.Arb
 import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.element
-import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
@@ -316,60 +315,6 @@ internal class NotesRepositoryPropertyTest : FunSpec({
             fetched.title shouldBe note.title
             fetched.content shouldBe note.content
             fetched.updatedAt shouldBe note.updatedAt
-        }
-    }
-
-    // -- Property 16: Sync Queue Execution Order --
-
-    test("Property 16: Queued offline operations are synced in FIFO order") {
-        checkAll(PropTestConfig(iterations = 20), Arb.int(2..5)) { opCount ->
-            val db = createInMemoryDatabase()
-            val cache: CacheDataSource =
-                CacheDataSourceImpl(net.onefivefour.echolist.core.database.data.DatabaseProvider { db })
-            val mockNetwork = MockNoteRemoteDataSource()
-
-            // First: network fails so operations get queued
-            mockNetwork.createNoteHandler = { throw NetworkException.NetworkError("offline") }
-
-            val repo = NotesRepositoryImpl(mockNetwork, cache, FakeDirectoryChangeNotifier(), Dispatchers.Unconfined)
-
-            // Queue multiple create operations
-            val paramsList = (1..opCount).map { i ->
-                CreateNoteParams(title = "note-$i", content = "content-$i", parentDir = "path")
-            }
-            paramsList.forEach { params ->
-                repo.createNote(params) // will fail and queue
-            }
-
-            // Verify operations were queued
-            val pending = repo.getPendingOperations()
-            pending.size shouldBe opCount
-
-            // Now restore network and sync
-            val syncedOrder = mutableListOf<String>()
-            mockNetwork.createNoteHandler = { req ->
-                syncedOrder.add(req.title)
-                CreateNoteResponse(
-                    note = notes.v1.Note(
-                        id = "synced-${req.title}",
-                        parent_dir = req.parent_dir,
-                        title = req.title,
-                        content = req.content,
-                        updated_at = System.currentTimeMillis()
-                    )
-                )
-            }
-
-            repo.syncPendingOperations()
-
-            // Verify FIFO order
-            syncedOrder.size shouldBe opCount
-            syncedOrder.forEachIndexed { index, title ->
-                title shouldBe "note-${index + 1}"
-            }
-
-            // Verify queue is empty after sync
-            repo.getPendingOperations().size shouldBe 0
         }
     }
 
